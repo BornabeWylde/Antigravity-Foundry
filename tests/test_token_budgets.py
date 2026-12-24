@@ -63,10 +63,13 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
 
         mcp_html = REPO_ROOT / "standards" / "template" / "mcp" / "mission_control_app.html"
         if mcp_html.is_file():
+            mcp_html_txt = mcp_html.read_text(encoding="utf-8")
             self.assertIn(
                 "Off (Right Side Panel only) · opt in via /mission-control or foundry.config.json",
-                mcp_html.read_text(encoding="utf-8"),
+                mcp_html_txt,
             )
+            self.assertIn("color-scheme: dark;", mcp_html_txt)
+            self.assertIn("select option, select optgroup", mcp_html_txt)
 
     def test_hard_meta_airlock_and_progressive_autospawn_contracts(self) -> None:
         init_txt = (AGENTS_DIR / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")

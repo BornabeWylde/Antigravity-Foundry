@@ -22,7 +22,7 @@
     ".editorconfig": "a56d91b9c2a03f39bebfb655ae21771df03f20aac2f9079300ca10ca40b43d3c",
     ".github/workflows/ci.yml": "c5863ba862553412b5b5de195e411c392b33cdf13fbfaa6f137becf7b1a3d0b7",
     ".gitignore": "3461de8529917a015219af7416d1893d021d596cb7a179a39f4e24989665d906",
-    "CHANGELOG.md": "4e7629e3a28bd6f6ae9ccf121031fd09d345cfb742e3747ae1623eb907cf7e1a",
+    "CHANGELOG.md": "a0efb6577ae3abd967eeeae52a4ab21c5461d592fbc682c2e4d7001e9a6c9886",
     "LICENSE": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
     "README.md": "28f5862b447a4b403410effe88d5765ff5f199fa34798bcd9eba110553567cea",
     "archetypes/README.md": "22f93f404ebea93c8757879d19c3b04058e240535fed484d05b25f658e7dca07",
@@ -57,7 +57,7 @@
     "standards/template/hooks/scan-secrets-edit.py": "57958e1dea1a33450794ca7da4de26e906ede43bf37774b9fb22f591a4ce1a6a",
     "standards/template/hooks/session-start.py": "514c9a1572dd14a418af1c91b06b9e1007eec98c8859311115c9066d61460bc2",
     "standards/template/hooks.json.tmpl": "4529d49e917f021efbce59d9afd1de0d82334263d10fb1bf4f666a3dd493a262",
-    "standards/template/mcp/mission_control_app.html": "4e0a28687e9df830b4728e8da43fc18d9f1b8e86b04e1290b81b6032e0ad2162",
+    "standards/template/mcp/mission_control_app.html": "b9f260f1ec917770fd4081b8d19c1933ebcd5cf91e75143555aa523217a16f22",
     "standards/template/mcp/mission_control_server.py": "c145f415222fc9c6b7aacc3a9ee25495482bf205af6c6c37817410f052899e8c",
     "standards/template/mcp_config.json.tmpl": "da0dc405dbefd6b7d40a702bad9c40e285d9c0e0c91b8eda8049e4376b0d6ebe",
     "standards/template/plugin.json.tmpl": "18447c5d37a5c38a636d2c6e7edf308349bca1353e0753999aa003da82b9b89c",
@@ -157,7 +157,7 @@
     "tests/test_init_render.py": "76cb2f342cf76a4d1540ea613ac81219defca2417f18d838f4fb6576b2723f3f",
     "tests/test_sanitized.py": "25de342a20fa278bd183bbd48783bad0555f8c6536f74ac4124d7439c2e6ac25",
     "tests/test_sync_standards.py": "9430cbc374b8e30313aad686815b9ce3109545e0e103f2da4023beec9c819046",
-    "tests/test_token_budgets.py": "0eac40dcf015a2e2e53171d0adcf3f365e723b74305561fb52ebd79afe7430ce",
+    "tests/test_token_budgets.py": "f139cb77e599640aeaca7b6e0865bc714142b3da8e5e507c667a6dca1351b2c2",
     "tests/test_upgrade_foundry.py": "1f7a84cc4d4131cfc054f2694cae33be049f8cfdf735bf471862f69e3f95f880"
   }
 }

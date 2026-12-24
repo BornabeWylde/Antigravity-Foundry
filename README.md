@@ -56,7 +56,7 @@ Instead of cluttering your active coding repos with brainstorming notes, new-pro
 
 ## 🧭 How It Works
 
-Foundry keeps your Antigravity sidebar clutter-free by unlocking chats **only when you actually need them**—paired with the live right-pane **Foundry Mission Control** cockpit for real sidebar titles, in-pane plan previews (`Open Plan` + `/approve`), and `TODO.md` milestone progress:
+Foundry keeps your Antigravity sidebar clutter-free by unlocking chats **only when you actually need them**—paired with the live right-pane **Foundry Mission Control** cockpit for real sidebar titles, full in-pane rendered plans + Plan History (`/approve` + `Open Raw File`), and `TODO.md` milestone progress:
 
 ```mermaid
 flowchart LR

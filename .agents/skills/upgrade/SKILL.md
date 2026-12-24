@@ -25,7 +25,7 @@ Pull and apply newer **Antigravity-Foundry** releases (`BornabeWylde/Antigravity
 
 ### Beat 2 — Apply Manifest-Protected Upgrade (After Approval)
 1. Run `<python_cmd> scripts/upgrade-foundry.py --apply --json` (`BypassSandbox: true` for download; or `--zip "<path>"` offline) — backing up to `.Development/05-Archive/`, updating unmodified engine files, retiring unmodified obsolete pre-`v1.0` skill folders, staging any customized conflicts to `.Development/03-Planning/upgrade-v<new>/`, and re-running `init-render.py --apply --no-install`.
-2. If `"standards_scope": "global"`, run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`).
+2. If `"standards_scope": "global"`, run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`), then run a fail-open MCP refresh (`BypassSandbox: true`) so the updated 4-tab `Foundry Mission Control` MCP UI activates immediately without restarting Antigravity: `POST http://${ANTIGRAVITY_LS_ADDRESS:-localhost:5387}/exa.language_server_pb.LanguageServerService/RefreshMcpServers` with header `x-codeium-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN}` and JSON `{"serverName": "<standards_plugin_name>_mission-control"}` *(fail-open: if headless CLI or LS is unavailable, tell the user to click **MCP Servers → Refresh**)*.
 
 ### Beat 3 — Guided Merge of Any Customized Engine Files
 If `conflicts` is non-empty, list each staged file under `.Development/03-Planning/upgrade-v<new>/`, summarize upstream vs. local changes, merge only after `/approve`, and remove the staging folder once resolved.

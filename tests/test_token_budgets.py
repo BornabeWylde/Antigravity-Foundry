@@ -110,11 +110,32 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             self.assertIn("--model auto", txt, msg=f"Missing plan-agnostic --model auto in {label}")
             self.assertIsNone(re.search(r"gemini-4-", txt, re.I), msg=f"Hardcoded gemini-4-* ID in {label}")
 
-        # Shared-Kit Rule-of-Two & /hub boundary guardrail
+        # Shared-Kit Rule-of-Two, App #1 migration handoff & /hub boundary guardrail
         np_txt = (AGENTS_DIR / "skills" / "newproject" / "SKILL.md").read_text(encoding="utf-8")
         for label, txt in (("brainstorm", bs_txt), ("newproject", np_txt), ("hub", hub_txt)):
             self.assertIn("Rule-of-Two", txt, msg=f"Missing Shared-Kit Rule-of-Two in {label}")
             self.assertIn("-kit-", txt, msg=f"Missing <studio_slug>-kit-<lang> pattern in {label}")
+            self.assertIn("App #1 migration handoff", txt, msg=f"Missing App #1 migration handoff in {label}")
+            self.assertIn("Shared Dependencies", txt, msg=f"Missing Shared Dependencies in {label}")
+            self.assertIn("/upgrade-project", txt, msg=f"Missing /upgrade-project in {label}")
+
+        # Zero-waste on-demand inspection, opt-in Auto-Watch & sandbox read_file note
+        for label, txt in (("brainstorm", bs_txt), ("mission-control", mc_txt), ("hub", hub_txt)):
+            self.assertNotIn("DurationSeconds: 30", txt, msg=f"Stale 30s Auto-Watch polling in {label}")
+            self.assertNotIn("*/2 * * * *", txt, msg=f"Stale 2m Auto-Watch polling in {label}")
+            self.assertIn("read_file(..., StartLine=N)", txt, msg=f"Missing read_file StartLine guidance in {label}")
+            self.assertIn("exists=False", txt, msg=f"Missing sandbox isolation note in {label}")
+            self.assertIn("BypassSandbox: true", txt, msg=f"Missing BypassSandbox inspect note in {label}")
+
+        # Fail-open RefreshMcpServers RPC hint + version-agnostic init + Foundry Mission Control title
+        up_txt = (AGENTS_DIR / "skills" / "upgrade" / "SKILL.md").read_text(encoding="utf-8")
+        for label, txt in (("init", init_txt), ("upgrade", up_txt)):
+            self.assertIn("RefreshMcpServers", txt, msg=f"Missing RefreshMcpServers hint in {label}")
+            self.assertIn("x-codeium-csrf-token", txt, msg=f"Missing CSRF header in {label}")
+            self.assertIn("MCP Servers → Refresh", txt, msg=f"Missing UI fallback in {label}")
+        self.assertNotIn("v1.0.0", init_txt)
+        self.assertIn("# 🛰️ Workflow: Foundry Mission Control (`/mission-control`)", mc_txt)
+        self.assertNotIn("# 🛰️ Workflow: Studio Mission Control", mc_txt)
 
     def test_always_on_token_budgets_and_visual_joy_preserved(self) -> None:
         agent_md = AGENTS_DIR / "rules" / "agent.md"
@@ -230,6 +251,13 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["command"], "py")
                         self.assertEqual(srv["args"][0], "-3")
 
+                    rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
+                    self.assertEqual(rendered_plugin["version"], "1.0.2")
+
+                    qs_txt = (foundry / "QUICKSTART.md").read_text(encoding="utf-8")
+                    for tab_tok in ("🏠 Overview", "📄 Plans", "📡 Live Radar", "🏥 Host & Standards"):
+                        self.assertIn(tab_tok, qs_txt, msg=f"Missing QUICKSTART 4-tab cockpit intro token: {tab_tok}")
+
     def test_honest_disclaimers_and_v1_defaults(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         for required in (
@@ -252,8 +280,10 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             "<details>",
             "GPLv3",
             "Scaffold Output Exception",
+            "full in-pane rendered plans + Plan History (`/approve` + `Open Raw File`)",
         ):
             self.assertIn(required, readme, msg=f"Missing README disclaimer/front-door token: {required}")
+        self.assertNotIn("in-pane plan previews (`Open Plan` + `/approve`)", readme)
 
         # Quick Start must appear above technical disclaimers for first-10-seconds clarity
         self.assertLess(readme.index("## ⚡ Get Started in 60 Seconds"), readme.index("## 💬 What This Is (and Isn't)"))
@@ -272,6 +302,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertIn("_Legacy", cfg_ex.get("ignored_project_dirs", []))
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.0.2]", changelog)
         self.assertIn("## [1.0.1]", changelog)
         self.assertIn("Scaffold Output Exception", changelog)
         self.assertIn("## [1.0.0]", changelog)
@@ -279,7 +310,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.0.1")
+        self.assertEqual(ptmpl["version"], "1.0.2")
 
     def test_v101_cockpit_and_storefront_contracts(self) -> None:
         import importlib.util

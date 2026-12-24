@@ -4,6 +4,19 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-24
+
+### Added
+- **Shared-Kit App #1 Migration Handoff Loop:** When App #2 in the same language triggers `<studio_slug>-kit-<lang>` extraction, `/brainstorm`, `/newproject`, and `/hub` now also offer to queue a clean App #1 migration handoff (via `🛰️ Mission Control` / `agent.md` `Shared Dependencies` + `/upgrade-project`) so App #1 replaces its old local diagnostics/scrubber/chrome copy cleanly under `/approve` while respecting sibling-repo airlocks and never touching `private_projects`.
+- **Instant MCP Cockpit Refresh & `QUICKSTART.md` 4-Tab Callout:** Added a fail-open `RefreshMcpServers` LS RPC step (with **MCP Servers → Refresh** fallback) right after `sync-global-standards.py` in `/init` and `/upgrade` so the 4-tab `Foundry Mission Control` MCP UI activates immediately without restarting Antigravity, plus a concise 1-line 4-tab cockpit intro (`🏠 Overview`, `📄 Plans`, `📡 Live Radar`, `🏥 Host & Standards`) in generated `QUICKSTART.md`.
+
+### Changed
+- **Zero-Waste On-Demand Inspection & Strictly Opt-In Auto-Watch Default:** Replaced `DurationSeconds: 30`/`60` polling guidance across `/brainstorm`, `/mission-control`, and `/hub` with zero-polling default monitoring (native sidebar + completion notifications + 0-token right-pane 10s radar), explicit on-demand inspection via native `read_file(..., StartLine=N)` on compact `transcript.jsonl`, and strictly opt-in quiet `schedule` Auto-Watch (`DurationSeconds: 180`–`300` / `*/5 * * * *`) only when requested.
+
+### Fixed
+- **Sandbox `conversations_ctl.py inspect` Doc Trap:** Clarified across `/brainstorm`, `/mission-control`, and `/hub` that the shell sandbox isolates sibling brain folders (`exists=False` inside sandboxed `run_command`), making native `read_file(..., StartLine=N)` the zero-prompt sandboxed path while `conversations_ctl.py inspect <other-id>` requires `BypassSandbox: true`.
+- **Stale Pre-`v1.0.1` Strings & `init-render.py` Version Parity:** Fixed idle banner guidance in `mission_control_server.py`, updated `README.md` plan cockpit copy (`full in-pane rendered plans + Plan History`), removed hardcoded `v1.0.0` from `init/SKILL.md` and `init-render.py` (now preserving `plugin.json.tmpl`'s version), and unified `# 🛰️ Workflow: Foundry Mission Control` headings.
+
 ## [1.0.1] - 2026-12-24
 
 ### Added

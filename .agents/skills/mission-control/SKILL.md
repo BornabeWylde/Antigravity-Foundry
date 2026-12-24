@@ -6,7 +6,7 @@ description: >-
   hygiene. Use on /mission-control.
 ---
 
-# 🛰️ Workflow: Studio Mission Control (`/mission-control`)
+# 🛰️ Workflow: Foundry Mission Control (`/mission-control`)
 
 ## Step 0 — Initialization Guardrail
 Check whether `foundry.config.json` exists at the repository root. If **missing**, **STOP** and say: `"Foundry isn't initialized yet (foundry.config.json not found). Run /init first to configure your Foundry."`
@@ -19,7 +19,7 @@ Serve as Foundry HQ's single permanent pinned **`🛰️ Mission Control`** comm
 - **Read-Only Sibling & `_Legacy` Filesystems:** NEVER edit files inside `<projects_root>/<Other>` or `<projects_root>/_Legacy/<App>`. Cross-project work is dispatched via `conversations_ctl.py create --project-id <pid>` or queued PM handoffs (`--queue-handoffs`).
 - **Private-Repo Privacy Airlock:** Never extract, expose, or publish proprietary code, schemas, or transcript content from projects listed in `private_projects` (or marked `Proprietary` / `Private` in `agent.md`).
 - **Guardrail Style & Deletion Airlock:** In `structured` mode (`foundry.config.json`), wait for `/approve` or Plan **Proceed** before updating `registry/ecosystem.md`, running `sync-global-standards.py`, or writing the disabled `weekly-studio-pulse` sidecar. Confirm before batch-archiving; never call `delete <id> --yes` without explicit user confirmation.
-- **Sandbox Split:** Keep `conversations_ctl.py inspect`, `read_file` on `<appDataDir>/brain/<id>/`, and `audit-portfolio.py --check-host` **sandboxed**; elevate (`BypassSandbox: true`) ONLY for standalone `ConversationService` HTTP calls, cross-repo `audit-portfolio.py` scans, or `sync-global-standards.py`.
+- **Sandbox Split:** Keep native **`read_file(..., StartLine=N)`** on `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` + plan artifacts and `audit-portfolio.py --check-host` **sandboxed** (zero prompts); because the shell sandbox isolates sibling brain folders (`exists=False` inside sandboxed `run_command`), elevate (`BypassSandbox: true`) ONLY for standalone `conversations_ctl.py inspect <other-id>`, `ConversationService` HTTP calls, cross-repo `audit-portfolio.py` scans, or `sync-global-standards.py`.
 
 ## Shared Helper Path
 Read `host.python_cmd` and `standards_plugin_name` from `foundry.config.json`:
@@ -46,8 +46,9 @@ Read `host.python_cmd` and `standards_plugin_name` from `foundry.config.json`:
 - When `<standards_plugin_name>_mission-control` (`studio_dashboard`) is available, call `studio_dashboard` (`{}`) on entry so **Foundry Mission Control** opens/refreshes in the right Side Panel *(to opt in to the Left Sidebar shortcut too, set `"sidebar_dashboard_shortcut": true` in `foundry.config.json` or `STUDIO_DASHBOARD_SIDEBAR=1`)*.
 - List active conversations (`BypassSandbox: true`): `<ctl> list --all-pages --json`. Group by `projectId` / role (`RUNNING`/`NEEDS_ALLOW` workers, pinned `🛰️`/`💡`/`🎛️` hubs, and `✅` workers ready for **Advance & Archive**) with `[Title](conversation://<id>)` links. Offer `<ctl> update --current --title "🛰️ Mission Control" --pin` if not pinned yet.
 
-### 2. Cross-Project Plan & Transcript Review *(Read-Only, Sandboxed)*
-- Run `<ctl> inspect <conversation-id> --tail 8` (sandboxed) and read `<appDataDir>/brain/<id>/<artifact>.md` via `read_file`.
+### 2. On-Demand Plan & Transcript Review *(Zero-Prompt `read_file` First)*
+- **Default = zero unsolicited glances:** Antigravity's native sidebar, completion notifications, and the 0-token right-pane **Foundry Mission Control** 10s radar handle passive monitoring.
+- When the user explicitly asks to check or review a worker, read compact `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` via **native `read_file(..., StartLine=N)`** (~300–900 tokens, zero prompts) and `<appDataDir>/brain/<id>/<artifact>.md` directly via `read_file`. If a CLI summary is explicitly needed, `<ctl> inspect <conversation-id> --tail 8` requires **`BypassSandbox: true`** (the shell sandbox isolates sibling brain folders with `exists=False`).
 
 ### 3. Guided One-Step-at-a-Time Layer Gate & Advance & Archive Rhythm
 - **Guided One-Step-at-a-Time Layer Gate:** Before spawning `Phase N+1`, `Layer N+1`, or a dependent fleet wave, check live radar + target `.Development/{TODO,Bug-Ledger}.md` and `03-Planning/HANDOFF.md` (read-only) to confirm `Phase N` / `Layer N` is `✅` with zero `RUN_STATE_RUNNING` workers or blocking `🔴 Critical` / `🟠 High` bugs.
@@ -55,8 +56,9 @@ Read `host.python_cmd` and `standards_plugin_name` from `foundry.config.json`:
   1. **Archive** the completed chat (`<ctl> archive <completed-id>`, or `<ctl> complete <completed-id> --archive` if missing `✅`), and
   2. **Spawn** the next phase/wave worker (`<ctl> create --project-id "<pid>" --title "..." --model auto --prompt "..."`), placing the executable `/command` alone on the **very last line** (Trailing Slash-Command Rule) and returning `[Title](conversation://<new-id>)`.
 
-### 4. Optional Zero-Prompt Auto-Watch Pattern *(Native `schedule` + Sandboxed `read_file`)*
-- Schedule native **`schedule`** (`DurationSeconds: 30`/`60` or `*/2 * * * *`, `IsDaemon: false` — never shell `sleep`) and inspect `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` + plan artifacts via sandboxed `read_file` (or `<ctl> inspect <worker-id>`) with **zero per-UUID `BypassSandbox` prompts**; cancel via `manage_task` when done.
+### 4. Strictly Opt-In Auto-Watch Pattern *(Native `schedule` + `read_file`)*
+- **Default = OFF (zero polling):** Do **not** auto-schedule timers after spawning workers; rely on native sidebar/completion notifications + the 0-token right-pane 10s radar.
+- Only when the user **explicitly asks for hands-off watching**, schedule a quiet native **`schedule`** wakeup (`DurationSeconds: 180`–`300` or `*/5 * * * *`, `IsDaemon: false` — never shell `sleep`, never 30/60s spam), inspect compact `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` + plan artifacts via **native `read_file(..., StartLine=N)`** (~300–900 tokens, **zero `BypassSandbox` prompts**; `<ctl> inspect <other-id>` needs `BypassSandbox: true`), and cancel via `manage_task` when done.
 
 ### 5. Portfolio Audits, Host Truth, Releases, Lessons Loop & Weekly Pulse
 Load [references/portfolio-and-pulse.md](references/portfolio-and-pulse.md) whenever executing filesystem portfolio or standards operations:

@@ -57,9 +57,9 @@ If the user opted in to scanning their Projects root:
    ```bash
    <python_cmd> scripts/init-render.py --apply --answers-json "<temp_answers.json>" --no-install
    ```
-   *(Writes `foundry.config.json` with `"sidebar_dashboard_shortcut": false` default, stamps `<python_cmd>` into hooks & MCP config, renders `standards/<studio-slug>-standards/` v1.0.0 + Schema v2 `bundle/`, bootstraps `.Development/` + `01-References/Ideas.md`, and generates `QUICKSTART.md`.)*
+   *(Writes `foundry.config.json` with `"sidebar_dashboard_shortcut": false` default, stamps `<python_cmd>` into hooks & MCP config, renders `standards/<studio-slug>-standards/` + Schema v2 `bundle/`, bootstraps `.Development/` + `01-References/Ideas.md`, and generates `QUICKSTART.md`.)*
 2. Apply `standards_scope`:
-   - `standards_scope == "global"`: `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`)
+   - `standards_scope == "global"`: run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`), then run a fail-open MCP refresh (`BypassSandbox: true`) so the updated 4-tab `Foundry Mission Control` MCP UI activates immediately without restarting Antigravity: `POST http://${ANTIGRAVITY_LS_ADDRESS:-localhost:5387}/exa.language_server_pb.LanguageServerService/RefreshMcpServers` with header `x-codeium-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN}` and JSON `{"serverName": "<standards_plugin_name>_mission-control"}` *(fail-open: if headless CLI or LS is unavailable, tell the user to click **MCP Servers → Refresh**)*.
    - `standards_scope == "projects-only"`: skip global install (or run `<python_cmd> scripts/sync-global-standards.py --uninstall` if a global plugin was previously installed).
 3. **Progressive Auto-Spawn (`💡 Brainstorming` ONLY — No Empty `🛰️ Mission Control` Yet!):**
    - Check active Foundry chats via `<python_cmd> -B standards/<standards_plugin_name>/skills/hub/scripts/conversations_ctl.py list --current-project --all-pages --json` (`BypassSandbox: true`; graceful manual fallback if running in headless CLI / LS unavailable).

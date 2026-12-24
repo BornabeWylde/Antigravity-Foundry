@@ -1779,7 +1779,7 @@
               </span>
             </div>
             <div class="meter"><div class="meter-fill" style="width: ${pct}%;"></div></div>
-            <div class="meta-mono">Hold gate: &lt;= ${h.phase_hold_bytes || 20000} B · Plugin: ${escapeHtml(h.plugin_display_name || "")} v${escapeHtml(h.plugin_version || "1.0.1")}</div>
+            <div class="meta-mono">Hold gate: &lt;= ${h.phase_hold_bytes || 20000} B · Plugin: ${escapeHtml(h.plugin_display_name || "")} v${escapeHtml(h.plugin_version || "1.0.2")}</div>
           </div>
           <div class="list-row">
             <span>MCP Schema Diet (<code>&lt;= 2</code> tools, <code>&lt; ${h.schema_token_cap || 300}</code> tokens)</span>
@@ -1910,7 +1910,7 @@
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Foundry Mission Control", version: "1.0.1" },
+            appInfo: { name: "Foundry Mission Control", version: "1.0.2" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

@@ -435,6 +435,7 @@ def _render_quickstart(config: dict[str, Any], foundry_root: Path) -> str:
         "| 📐 Project Forge | `/newproject` | Disposable 1-per-project chat; scaffolds `<projects_root>/<Name>` -> archive. |\n"
         "| 🛰️ Mission Control | `/mission-control` | Auto-unlocked after Project #1; live radar, Side-Pane MCP App, audits & releases. |\n"
         "| 🎛️ Per-Project Hub | `/hub` | Open inside each forged project to pin its Hub & dispatch vertical layers. |\n\n"
+        "- **Side-Pane Cockpit (`Foundry Mission Control`):** 4-tab right-pane MCP UI — **`🏠 Overview`** (live milestones & 4-ledger switcher), **`📄 Plans`** (rendered plans & history), **`📡 Live Radar`** (real sidebar titles & status), and **`🏥 Host & Standards`** (token budgets & sync health).\n\n"
         "## 🔁 Everyday Project Loop\n\n"
         "1. **Start fresh** in any project chat with `/kickoff` (read-only 5-lens pulse).\n"
         "2. **Plan** features with `/new-feature` or diagnose bugs with `/triage`.\n"
@@ -567,7 +568,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = "1.0.0"
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.0.2")
     plugin_tmpl["description"] = (
         f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, Foundry Mission Control MCP App, and studio/workflow/stack skills for {studio_name}."
     )

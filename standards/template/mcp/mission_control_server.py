@@ -1893,7 +1893,7 @@ def _select_active_banner(conversations: list[dict[str, Any]]) -> dict[str, Any]
         "step_count": 0,
         "stage_pct": 100,
         "stage_label": "Idle",
-        "note": "Open Live Radar or Desk & Fleet to inspect recent sessions.",
+        "note": "Open Overview, Plans, or Live Radar in the 4-tab Foundry Mission Control cockpit.",
         "running_count": 0,
         "needs_allow_count": 0,
     }

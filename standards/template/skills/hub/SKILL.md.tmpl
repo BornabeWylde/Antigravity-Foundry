@@ -2,7 +2,7 @@
 name: hub
 description: >-
   Permanent pinned per-project 🎛️ Hub ($ANTIGRAVITY_PROJECT_ID): Desk v2 pulse,
-  Guided Layer Gate, pre-briefed worker dispatch, zero-prompt Auto-Watch, and
+  Guided Layer Gate, pre-briefed worker dispatch, opt-in Auto-Watch, and
   Advance & Archive. Use on /hub.
 ---
 
@@ -16,7 +16,7 @@ Serve as this project's permanent pinned **`🎛️ Hub`** conversation — keep
 - **Hard `/meta` Airlock (NEVER Edit Governance Here):** `/meta` is **NEVER** executed inside `🎛️ Hub`, `💡 Brainstorming`, or `🛰️ Mission Control`. If `/meta` is invoked here, politely decline in-place edits and offer to spawn a fresh disposable **`🛠️ Meta — <Topic>`** worker chat (`--current-project`, `--model auto`, `/meta` alone on the **very last line** of its starter prompt) scoped strictly to project-specific governance/overrides that Foundry doesn't manage globally.
 - **Keep Hub Clean (No Heavy Coding Here):** Handle ideas, triage routing, Desk v2 ledger updates, and worker coordination in `🎛️ Hub`. Spawn a fresh worker chat for multi-file implementation.
 - **Confirm Before Spawning or Mutating Chats:** Propose exact worker title, verified direct model ID, and concise starter brief before calling `create` (unless explicitly commanded to launch right away). Never call `delete` without explicit user confirmation (`--yes`).
-- **Sandbox Split:** `conversations_ctl.py inspect` and `read_file` on `<appDataDir>/brain/<id>/` run **sandboxed**. Only standalone `ConversationService` HTTP calls (`list`, `get`, `create`, `rename`, `complete`, `archive`, `update`, `delete`) use `BypassSandbox: true` when sandbox blocks localhost HTTP.
+- **Sandbox Split:** Native **`read_file(..., StartLine=N)`** on `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` and plan artifacts runs **sandboxed with zero prompts**. Because the shell sandbox isolates sibling brain folders (`exists=False` inside sandboxed `run_command`), `conversations_ctl.py inspect <other-id>` and standalone `ConversationService` HTTP calls (`list`, `get`, `create`, `rename`, `complete`, `archive`, `update`, `delete`) require `BypassSandbox: true`.
 
 ## Shared Helper Path
 Resolve `<skill_dir>` to this `SKILL.md`'s folder (either `{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub` in `global` mode or `.agents/skills/hub` in `projects-only` mode):
@@ -48,14 +48,16 @@ Resolve `<skill_dir>` to this `SKILL.md`'s folder (either `{{PLUGINS_DIR}}/{{STA
 Before launching `Layer N+1` (or `Phase N+1`), check whether `Layer N` still has a `RUN_STATE_RUNNING` worker, an unarchived `03-Planning/HANDOFF.md`, an unchecked item in `TODO.md`, or open blocking `🔴 Critical` / `🟠 High` bugs. If incomplete, **gently STOP** and link the active chat before jumping ahead.
 
 ### 3. Spawn Pre-Briefed Disposable Worker Chats
-- Include exact scope & acceptance criteria, **Shared-Kit Boundary & Rule-of-Two Guardrail** (brief workers on `<studio_slug>-kit-<lang>` vs. app-local boundaries, flag cross-app diagnostics/scrubber/chrome upgrades as shared-kit candidates rather than duplicating code locally, keep plumbing local on a 1st public app in a language, suggest `<studio_slug>-kit-<lang>` on the 2nd, and never share OSS kits into `private_projects`), adaptive `ui-ux` / `art-direction` + `generative_ui` mockup cue for UI tasks, `/approve` stop-gate reminder (in `{{GUARDRAIL_STYLE}}` mode), `/wrapup Mode: done` closure cue, and place the executable entry `/command` (`/kickoff`, `/new-feature`, `/triage`, `/meta`, `/audit`, `/review`, `/upgrade-project`) alone on the **very last line** (Trailing Slash-Command Rule).
+- Include exact scope & acceptance criteria, **Shared-Kit Boundary & Rule-of-Two Guardrail** (brief workers on `<studio_slug>-kit-<lang>` vs. app-local boundaries, flag cross-app diagnostics/scrubber/chrome upgrades as shared-kit candidates rather than duplicating code locally, keep plumbing local on a 1st public app in a language, suggest `<studio_slug>-kit-<lang>` on the 2nd **plus offering to queue an App #1 migration handoff via `🛰️ Mission Control` / `agent.md` `Shared Dependencies` + `/upgrade-project`** so App #1 replaces its old local copy cleanly under `/approve` while respecting sibling-repo airlocks and never touching `private_projects`), adaptive `ui-ux` / `art-direction` + `generative_ui` mockup cue for UI tasks, `/approve` stop-gate reminder (in `{{GUARDRAIL_STYLE}}` mode), `/wrapup Mode: done` closure cue, and place the executable entry `/command` (`/kickoff`, `/new-feature`, `/triage`, `/meta`, `/audit`, `/review`, `/upgrade-project`) alone on the **very last line** (Trailing Slash-Command Rule).
 - Launch with `--current-project --model auto` and return clickable **`[Title](conversation://<id>)`**.
 
-### 4. Optional Zero-Prompt Auto-Watch Pattern *(Native `schedule` + Sandboxed `read_file`)*
-- Schedule native **`schedule`** (`DurationSeconds: 30`/`60` or `*/2 * * * *`, `IsDaemon: false` — never shell `sleep`) and inspect `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` + plan artifacts via sandboxed `read_file` (or `conversations_ctl.py inspect <worker-id>`) with **zero per-UUID permission prompts**; cancel via `manage_task` once paused or done.
+### 4. Zero-Waste Inspection & Strictly Opt-In Auto-Watch *(Native `read_file` + Optional `schedule`)*
+- **Default = zero polling and zero unsolicited glances:** Antigravity's native sidebar + completion notifications + the 0-token right-pane **Foundry Mission Control** 10s radar handle passive monitoring — do **not** auto-schedule timers after spawning a worker.
+- **Explicit on-demand check:** When the user asks to check or review a worker, use **native `read_file(..., StartLine=N)`** on compact `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` + plan artifacts (~300–900 tokens, **zero `BypassSandbox` prompts**).
+- **Strictly opt-in `schedule` Auto-Watch:** Only when the user explicitly requests hands-off watching, schedule a quiet native **`schedule`** wakeup (`DurationSeconds: 180`–`300` or `*/5 * * * *`, `IsDaemon: false` — never shell `sleep`, never 30/60s spam), inspect via native `read_file(..., StartLine=N)`, and cancel via `manage_task` once paused or done.
 
 ### 5. Audit Completed Workers & Advance & Archive Rhythm
-- Run sandboxed `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" inspect <worker-id> --tail 6`; if the worker improved reusable diagnostics, scrubbing, or chrome across ≥2 public apps in that language, log a `<studio_slug>-kit-<lang>` candidate in `.Development/01-References/Standard-Candidates.md`.
+- Inspect any finished worker via **native `read_file(..., StartLine=N)`** on compact `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` (zero prompts, sandboxed) — or run `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" inspect <worker-id> --tail 6` with **`BypassSandbox: true`** (the shell sandbox isolates sibling brain folders with `exists=False`); if the worker improved reusable diagnostics, scrubbing, or chrome across ≥2 public apps in that language (excluding `private_projects`), log a `<studio_slug>-kit-<lang>` candidate in `.Development/01-References/Standard-Candidates.md` and offer to queue an **App #1 migration handoff** via `🛰️ Mission Control` (`agent.md` `Shared Dependencies` + `/upgrade-project`).
 - **Advance & Archive Rhythm:** Once the user confirms a `✅` worker is complete / ready for the next phase:
   1. **Archive** the completed chat (`archive <worker-id>`, or `complete <worker-id> --archive` if missing `✅`), and
   2. **Spawn** the next phase/layer worker cleanly (Step 3). Never rename or archive `🎛️ Hub`.

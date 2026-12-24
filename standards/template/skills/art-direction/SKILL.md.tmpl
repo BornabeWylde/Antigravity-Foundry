@@ -1,0 +1,86 @@
+---
+name: art-direction
+description: >-
+  {{STUDIO_NAME}} Art Direction, SVG/icon engine, image-generator style anchors,
+  dt-independent motion, optional game audio, and contact-sheet critique. Load
+  before creating visual assets.
+---
+
+# 🎨 {{STUDIO_NAME}} — Visual Art Direction, Asset Engine & Motion Standard
+
+> **Configured Visual Style:** **{{VISUAL_STYLE}}** (Dual-Track).  
+> Everything {{STUDIO_NAME}} ships should look intentional, cohesive, and crisp—never flat programmer clip-art or generic neon "AI SaaS" templates. Load alongside [`ui-ux`](../ui-ux/SKILL.md) whenever designing or polishing screens, assets, or games.
+
+---
+
+## 1. Visual Direction ({{VISUAL_STYLE}})
+
+{{VISUAL_STYLE_BLOCK}}
+
+### Expressiveness Dial (Dual-Track)
+
+| Track | Projects | Visual Balance |
+| :--- | :--- | :--- |
+| **Utility Track** | Desktop apps, extensions, developer tools, web productivity apps | **80% Native OS Calm / 20% Studio Signature** — Native controls paired with a crisp SVG app icon, sharp symbolic glyphs, welcoming empty-state art, and silent micro-motion. |
+| **Play & Creative Track** | Games, visualizers, RPG/illustration assets | **20% Quiet Chrome / 80% Expressive World** — Cohesive illustrated pieces & scenes tailored to the project's mood, `dt`-independent spring physics, and optional subtle game sound effects. |
+
+---
+
+## 2. Tiered Right-Tool Asset Engine Policy
+
+Route each asset to the engine with the highest quality ceiling:
+
+| Tier | Engine | Best For | Mandatory Guardrail |
+| :--- | :--- | :--- | :--- |
+| **Tier 1** | **Crafted SVG** | App icons, symbolic UI glyphs, HUD elements, empty-state illustrations, crisp game pieces (cards, tiles, tokens, boards). | Explicit `viewBox`; pixel-snapped `16px`/`24px` strokes or `128×128` icon grid; semantic `<g id="...">` animation layers; standard SVG 1.1 shapes, `<linearGradient>`/`<radialGradient>`, `<clipPath>` (avoid flaky CSS blend modes, external web fonts, or unsupported SVG filters). |
+| **Tier 2** | **Image Generator (`image-generator`)** | Rich game backgrounds/atmospheres, subtle surface textures, character portraits, storefront banners, concept moodboards. | Export optimized **2× WebP/PNG** (avoid bloated uncompressed blobs). **Style Anchor Consistency Lock:** Lock a 1-paragraph per-project **Style Prompt Block** (medium, lighting, palette, negative constraints) and pass the first approved hero asset back as a visual reference for sibling assets to prevent style drift. |
+| **Tier 3** | **Hybrid Concept-to-Vector** | Flagship app icons, brand emblems, complex mascots. | Generate a visual concept first to nail silhouette, pose, and lighting—then hand-craft or trace-and-clean (`inkscape` / `potrace` + manual semantic `<g id="...">` layering) into a razor-sharp SVG. |
+
+---
+
+## 3. Motion, Game-Feel & Optional Audio
+
+Great motion feels responsive and identical on 60Hz laptops and 165Hz desktops:
+
+- **Utility Track (Calm & Silent):** Fast, crisp **`100–200ms` critically-damped curves** (decisive start, magnetic stop, **zero bouncy overshoot**); subtle hover/press feedback and `200–250ms` view transitions; **100% silent**—never emit UI beeps in productivity apps.
+- **Play & Creative Track (Games & Visualizers):**
+  - **`dt`-Independent Spring Physics:** Drive motion from the frame clock (`requestAnimationFrame` on Web, `add_tick_callback` in GTK4, `_process(delta)` in Godot) so 60Hz and 165Hz feel equally tight.
+  - **Physical Touch & Drag Choreography:** Picked-up pieces subtly **lift**, tilt gently with drag velocity, cast a **softer/larger contact shadow**, and **snap with a crisp settle spring** on drop.
+  - **Staggered Choreography & Earned Juice:** Deals, reveals, and score tallies cascade at **`30–50ms` offsets**. Wins earn crisp geometric particles or shimmer bursts.
+  - **Optional Game Audio:** Pair physical actions with subtle, cohesive sound effects and an always-visible 1-click **Mute** toggle.
+- **Non-Negotiable Reduced Motion:** Always honor OS reduced-motion preferences (`prefers-reduced-motion` / OS animation toggle)—collapse springs, slides, and particles into instant swaps or gentle opacity fades.
+
+---
+
+## 4. Two-Lane Adaptive Quality Gate (Zero Blind Art)
+
+Never write SVG XML coordinates blind and ship Draft 1. Route every asset through its lane:
+
+### Lane 1 — Routine Assets *(UI glyphs, empty states, secondary game pieces)*
+1. **5-Line Art Brief:** Lock grid/`viewBox`, consistent lighting direction, palette (Light + Dark safe), renderer safety, and named `<g id="...">` animation layers.
+2. **Draft & Contact Sheet Render:** Generate a **Light + Dark Multi-Size Contact Sheet PNG** (`16, 32, 64, 256px`) with the zero-dependency stdlib helper (auto-detects `rsvg-convert`, `resvg`, or `inkscape`):
+   ```bash
+   {{PYTHON_CMD}} -B "{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/art-direction/scripts/render-contact-sheet.py" <asset.svg> -o /tmp/contact-sheet.png
+   ```
+   *(In `projects-only` mode, run `.agents/skills/art-direction/scripts/render-contact-sheet.py` instead; if no wrapper is mounted in a sandbox, fall back directly to `rsvg-convert -w <size> -h <size> --keep-aspect-ratio <asset.svg> -o /tmp/out-<size>.png`.)*
+3. **Vision Critique (`read_file`):** Inspect the rendered PNG ruthlessly: silhouette legibility at `16px`, optical centering, curve smoothness, lighting consistency, clipped strokes, and Light/Dark contrast.
+4. **Auto-Polish & Safe Optimize:** Run **≥ 1 refinement pass**, then optimize cleanly with `scour`:
+   ```bash
+   scour -i <in.svg> -o <out.svg> --remove-descriptive-elements --enable-id-stripping=false
+   ```
+   *(Always pass `--enable-id-stripping=false` so semantic `<g id="...">` animation hooks are preserved.)* Re-render and verify the final PNG before delivering.
+
+### Lane 2 — Flagship / Hero Assets *(App icons, game identities, card sets, hero art, major motion systems)*
+1. **Model Step-Up Check:** Only if not already on a high-reasoning model, briefly recommend stepping up for heavy creative direction / intricate SVG geometry, then remind to step back down afterward.
+2. **Concept Sheet First:** Pitch **2–3 distinct silhouette/mood concepts** side-by-side (`--strip` mode for SVGs, or image-generator concepts) so the user selects the strongest direction *before* deep polish.
+3. **Deep Critique Loop & Keyframe Strips:** Run **2–3 Render → Vision Critique → Refine loops**. For animated SVGs or canvas pieces, export and inspect **keyframe strips (`0% / 25% / 50% / 75% / 100%`)** via `--strip` to catch clipping, awkward pivots, or seam breaks before hand-off.
+
+---
+
+## 5. Pre-Ship Creative Checklist
+- [ ] Asset matches the project's chosen visual style (**{{VISUAL_STYLE}}**), with consistent lighting, strong contrast, and zero generic gradient slop.
+- [ ] Right engine used (**Tier 1 SVG** / **Tier 2 Image Generator + Style Anchor** / **Tier 3 Hybrid**).
+- [ ] Every delivered SVG was **visually inspected via `read_file` on a rendered PNG** (Light + Dark, multi-size).
+- [ ] Semantic `<g id="...">` animation hooks preserved (`--enable-id-stripping=false`).
+- [ ] Motion uses `dt`-independent springs (games) or `100–200ms` silent critically-damped curves (utilities), with `prefers-reduced-motion` fallback.
+- [ ] Game audio feedback (if present) includes an obvious 1-click **Mute** toggle.

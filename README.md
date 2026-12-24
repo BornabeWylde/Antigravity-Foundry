@@ -1,0 +1,149 @@
+<div align="center">
+
+# 🔨 Antigravity-Foundry
+
+**A standalone, cross-OS project hub, scaffolding factory, Side-Pane Mission Control MCP App, and 3-Layer standards system built for Google Antigravity (App, IDE, and CLI).**
+
+[![Release](https://img.shields.io/github/v/release/BornabeWylde/Antigravity-Foundry?style=flat-square&color=3584e4)](https://github.com/BornabeWylde/Antigravity-Foundry/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/BornabeWylde/Antigravity-Foundry/ci.yml?style=flat-square&label=CI)](https://github.com/BornabeWylde/Antigravity-Foundry/actions)
+[![License](https://img.shields.io/github/license/BornabeWylde/Antigravity-Foundry?style=flat-square)](./LICENSE)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-5e5c64?style=flat-square)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/EmadSpC82h)
+
+</div>
+
+<p align="center">
+  <img src="./assets/foundry-tour.gif" alt="Antigravity-Foundry guided onboarding, brainstorming, scaffolding, kickoff, and portfolio Mission Control" width="900" />
+</p>
+
+---
+
+Instead of cluttering your active coding repos with brainstorming notes, new-project setup, and cross-repo audits, keep them all in **one dedicated local Foundry folder**. Run `/init` once, and Foundry auto-spawns your pinned **`💡 Brainstorming`** chat—progressively unlocking **`📐 Forge`**, **`🛰️ Mission Control`** (with a zero-dependency Side-Pane MCP App dashboard), and per-project **`🎛️ Hub`** chats as your studio grows.
+
+> **New to coding?** Download the ZIP, open the folder in Google Antigravity, and type `/init` — Foundry guides you through plain-English choice cards with zero jargon. Experienced builders can pick **Intermediate** or **Senior** mode right in the same wizard.
+
+---
+
+## 💬 What This Is (and Isn't)
+
+1. **Opinionated & Not for Everyone:** Foundry encodes a structured, multi-chat Studio OS (separate ideation, clean-room scaffolding, Mission Control, per-project Hubs, bottom-up vertical layers, scrubbed self-diagnostics, and `.Development/` Desk v2 ledgers). If you prefer freeform single-chat prompting, you probably don't need this—though **Fast / Vibe Mode** removes `/approve` gates on routine edits.
+2. **Human-in-the-Loop — AI Isn't Magic:** Rules, hooks, and workflow skills dramatically reduce drift and AI slop, **not** human judgment. Models can still hallucinate APIs, miss edge cases, or misread intent—you stay in the loop reviewing plans, testing UI/UX, and approving releases.
+3. **100% Customizable & Cleanly Uninstallable (`/uninstall`):** Every rule, archetype, visual style, and script is local Markdown, JSON, and Python 3 stdlib you can inspect and edit freely. Choose **`projects-only`** mode for zero global footprint, or run **`/uninstall`** anytime to remove `~/.gemini/config/plugins/<studio>-standards/` in 5 seconds with zero residue in your existing repos or `~/.gemini/`.
+4. **Transparent, CI-Verified Always-On Token Footprint:**
+   - **`projects-only` mode:** **`0 B` (`0` tokens)** globally in non-Foundry workspaces.
+   - **`global` plugin mode:** Rendered `AGENTS.md <= 16,000 B` (`~3,500–4,000` tokens) + compact skill YAML descriptions capped at `<= 200 B` each + read-only Mission Control MCP schema `< 100` model-visible tokens (`< 300` total). Stack guides (`stack-*`), `references/` sub-files, and `.Development/` ledgers load **strictly on demand (`0` always-on tokens)**; Foundry's own `.agents/rules/agent.md` is capped at `<= 3,500 B`.
+5. **Independent Community Project:** Built independently by **BornabeWylde** under the MIT License—**not affiliated with, endorsed by, or sponsored by Google or the Google Antigravity team**.
+
+---
+
+## ⚡ Get Started in 60 Seconds
+
+### Option A — Local Tool *(Recommended for most people)*
+1. Click **Code → Download ZIP** on GitHub and extract it anywhere (e.g., `~/Projects/Foundry` or `C:\Projects\Foundry`) — **or** clone it:
+   ```bash
+   git clone https://github.com/BornabeWylde/Antigravity-Foundry.git Foundry
+   ```
+2. Open that folder in **Google Antigravity** (App, IDE, or CLI).
+3. Start a new chat and run:
+   ```text
+   /init
+   ```
+
+### Option B — Your Own Private GitHub Backup *(Optional)*
+1. Click **Use this template → Create a new repository** on GitHub and choose **Private** *(recommended—your rendered `standards/<studio>-standards/` plugin contains your local host paths and project list)*.
+2. Clone your private repo locally, open it in Google Antigravity, and run `/init`.
+
+*(Zero third-party Python dependencies. Works on Linux, macOS, and Windows with Python 3.10+.)*
+
+---
+
+## 🧭 Progressive Auto-Spawn Lifecycle
+
+Foundry keeps your Antigravity sidebar clutter-free by unlocking chats **only when you actually need them**:
+
+| Chat Role | Command | Lifecycle | What Happens Automatically |
+| :--- | :--- | :--- | :--- |
+| **💡 Brainstorming** | `/brainstorm` | Pinned *(self-rotating)* | Auto-spawned & pinned by `/init` (no empty Mission Control yet). Prevents duplicates via `registry/ecosystem.md`, researches any stack (`search_web` + `context7`), spawns `📐 Forge: <Name>`, watches/recovers it via zero-prompt `read_file` Auto-Watch, unlocks `🛰️ Mission Control` after Project #1 scaffolds, flushes remaining sparks to `.Development/01-References/Ideas.md`, archives itself as `✅ Brainstorm — <Name>`, and spawns a fresh pinned `💡 Brainstorming`. |
+| **📐 Forge: `<Name>`** | `/newproject` | Disposable *(1 per repo → `✅` + archive)* | Guided 4-beat wizard across **17 built-in archetypes** + on-demand `stack-<slug>` synthesis + **Clean-Room Re-Forge** (`_Legacy/<App>` → `Legacy-Lessons.md`); verifies `0` drift on Day 1. |
+| **🛰️ Mission Control** | `/mission-control` | Permanent pinned HQ | Live cross-project conversation radar + right-pane **Foundry Mission Control** MCP App (`studio_dashboard`), Guided One-Step Layer Gate, Advance & Archive hygiene, read-only `audit-portfolio.py` / `--check-host` / `--release` / `--queue-handoffs`, Cross-Project Lessons Loop (`Standard-Candidates.md`), and disabled-by-default Weekly Studio Pulse. |
+| **🎛️ Per-Project Hub** | `/hub` | Permanent pinned *(per project)* | Open any forged project and type `/hub` to pin its project-scoped Command Hub, track Desk v2 ledgers, and dispatch disposable layer/feature/fix workers. |
+| **🛠️ Meta** | `/meta` | Disposable *(never inside hubs)* | **Hard `/meta` Airlock:** `/meta` never runs inside `💡`, `🛰️`, or `🎛️` hubs—invoking `/meta` in any hub declines in-place edits and offers a clean disposable `🛠️ Meta` worker chat. |
+
+Inside every project, you also have **`/kickoff`** (read-only 5-lens pulse), **`/new-feature`** (Smart-Defaults + Co-Designer Elevation), **`/triage`** (`Ctrl+Shift+L` / `--diagnostics` first), **`/verify`** (3-Tier QA + Zero-Leak proof), **`/wrapup`** (Desk v2 + `HANDOFF.md` pause/resume + `✅` worker rename), **`/upgrade-project`** (Schema v2 drift & baseline sync), **`/audit`** (`run_workflow` parallel 7-Pass hardening ladder), **`/review`** (`run_workflow` parallel 4-lens product review), **`ui-ux`**, and **`art-direction`** (`render-contact-sheet.py`).
+
+---
+
+## 🛡️ Zero-Risk Setup, Updating & `v0.1.x`/`v0.2.0` → `v1.0.0` Migration
+
+- **Adaptive Scope (`/init`):** Detects existing Antigravity setups read-only and recommends **`projects-only`** (`0` global files; copies rendered rules/hooks/skills only into newly forged projects) vs. **`global`** (`~/.gemini/config/plugins/<studio>-standards/`). The Mission Control MCP App defaults to the right Side Panel (`"sidebar_dashboard_shortcut": false` in `foundry.config.json`).
+- **Routine Updates (`/upgrade`):** Manifest-protected SHA-256 upgrader backs up to `.Development/05-Archive/`, updates unmodified engine files, retires obsolete pre-`v1.0` skill folders cleanly, stages any customized files for guided merge, and **never** touches `foundry.config.json`, `registry/ecosystem.md`, or `.Development/`.
+- **2-Step Migration for Existing `v0.1.x` / `v0.2.0` Users (`v1.0.0` Clean-Slate Relaunch):**
+  1. **Step 1:** Run **`/upgrade`** inside Foundry (downloads the `v1.0.0` Release ZIP independently of git history while preserving `foundry.config.json`, `registry/ecosystem.md`, and `.Development/`) — **or** if syncing a `git clone` against the clean-slate `v1.0.0` `main` branch, back up tracked `registry/ecosystem.md` (`cp registry/ecosystem.md .Development/ecosystem.bak.md`), run `git fetch origin main && git reset --hard origin/main`, and restore `cp .Development/ecosystem.bak.md registry/ecosystem.md` (gitignored `foundry.config.json` and `.Development/` stay untouched).
+  2. **Step 2:** Re-render & sync your local setup via `python3 scripts/init-render.py --apply` (replace `python3` with `python` or `py -3` on Windows) so your hooks, MCP App config, `standards/<studio>-standards/`, and `QUICKSTART.md` refresh to `v1.0.0`.
+
+---
+
+## 🧩 17 Built-In Archetypes *(+ Universal Unknown-Stack Synthesis)*
+
+| Archetype | Target OS / Host | Primary Stack |
+| :--- | :--- | :--- |
+| [`web-ts`](./archetypes/web-ts.md) | Browser / Server | TypeScript + Vite/React/Svelte/Astro/Next or Node/Bun |
+| [`python-app`](./archetypes/python-app.md) | Linux / macOS / Windows | Python 3.12+ (`uv`, `ruff`, `pytest`) |
+| [`rust-cli-daemon`](./archetypes/rust-cli-daemon.md) | Linux / macOS / Windows | Rust (`clap`, `ratatui`, `tokio`) |
+| [`go-app`](./archetypes/go-app.md) | Linux / macOS / Windows / Containers | Go 1.24+ (`cobra`, `slog`, `bubbletea`, `net/http`) |
+| [`cross-platform-desktop`](./archetypes/cross-platform-desktop.md) | Linux + Windows + macOS | Tauri v2 / Rust `iced` or `Slint` / Flutter |
+| [`rust-gtk4`](./archetypes/rust-gtk4.md) | Linux Desktop | Rust + GTK4 / Libadwaita |
+| [`gnome-shell-gjs`](./archetypes/gnome-shell-gjs.md) | GNOME Shell Linux | GJS ESM + St/Clutter + optional Rust D-Bus |
+| [`android-kotlin`](./archetypes/android-kotlin.md) | Android | Kotlin + Jetpack Compose + Material 3 + Gradle |
+| [`mobile-cross-platform`](./archetypes/mobile-cross-platform.md) | Android + iOS | Flutter (Dart) or Kotlin/Compose Multiplatform |
+| [`browser-extension`](./archetypes/browser-extension.md) | Chrome / Firefox / Edge | TypeScript + WXT/Vite + Manifest V3 |
+| [`godot-game`](./archetypes/godot-game.md) | Multi-OS + Web/Mobile | Godot 4 (GDScript / optional Rust `gdext`) |
+| [`lua-addon-mod`](./archetypes/lua-addon-mod.md) | Game / Editor Hosts | Lua / Luau (`stylua`, `luacheck`/`selene`, `busted`, LuaLS) |
+| [`csharp-dotnet`](./archetypes/csharp-dotnet.md) | Cross-OS / Game Hosts | C# & .NET 9/10 (Unity, Godot C#, Avalonia, ASP.NET, Harmony mods) |
+| [`cpp-native`](./archetypes/cpp-native.md) | Cross-OS / Native Hosts | Modern C++20/23 (`CMake` + `Ninja`, `clang-tidy`, VST3/CLAP, Unreal) |
+| [`java-mod-jvm`](./archetypes/java-mod-jvm.md) | Cross-OS / JVM Hosts | Java 21/25 LTS + Gradle (Minecraft Fabric/NeoForge, Hytale, JVM) |
+| [`infra-iac`](./archetypes/infra-iac.md) | Linux / Cloud / Containers | Podman/Docker Compose & Quadlets, OpenTofu, Ansible, CI |
+| [`agy-plugin-mcp`](./archetypes/agy-plugin-mcp.md) | Google Antigravity (All OSes) | Antigravity Plugin (`plugin.json`, rules, skills, hooks, MCP Apps) |
+
+---
+
+## 📂 Repository Structure
+
+- `.agents/` — Thin Foundry charter (`<= 3,500 B`), cross-OS safety hooks, and 9 Foundry skills (`/init`, `/upgrade`, `/brainstorm`, `/newproject`, `/mission-control`, `/meta`, `/approve`, `/wrapup`, `/uninstall`).
+- `archetypes/` — **17 built-in stack, game, mod & infra blueprints** + quick-picker matrix (`README.md`).
+- `profiles/` — **15 Antigravity IDE profiles** & extension catalog (`ide-profiles.md`).
+- `registry/` — Starter ecosystem registry (`ecosystem.md`).
+- `standards/template/` — Source templates rendered by `/init` into `standards/<studio>-standards/` (`rules/AGENTS.md <= 16,000 B`, 4 root lifecycle hooks, Side-Pane `Foundry Mission Control` MCP App, 7 studio skills, 7 dynamic workflow skills, and 4 live Layer 2 `stack-*` skills).
+- `templates/` — `templates/common/` (Schema v2 rules, Desk v2 ledgers + optional `01-References/` templates, storefront `README.md.tmpl`), `templates/stacks/` (10 dormant Layer 2 stack blueprints), `templates/baselines/` (Rust, TS & 15 `.vscode/` baselines), and `templates/automations/` (disabled-by-default Weekly Studio Pulse).
+- `scripts/` — 100% Python 3 stdlib tooling (`foundry_lib.py`, `init-render.py`, `upgrade-foundry.py`, `sync-global-standards.py`, `audit-portfolio.py`, `check-sanitized.py`).
+- `tests/` — Cross-OS `unittest` suite (including automated byte-budget & leak checks) run in GitHub Actions.
+
+---
+
+<details>
+<summary><strong>For Contributors & Maintainers: Verification & CI</strong></summary>
+
+```bash
+# Strict template/CI sanitization check (before initialization)
+python3 scripts/check-sanitized.py
+
+# User-mode check (after running /init locally)
+python3 scripts/check-sanitized.py --user-mode
+
+# Cross-OS unit & token-budget tests
+python3 -B -m unittest discover -s tests -v
+```
+
+</details>
+
+---
+
+## 📄 License
+
+MIT License — Copyright (c) 2026 **BornabeWylde**. See [LICENSE](./LICENSE). Release history in [CHANGELOG.md](./CHANGELOG.md).
+
+---
+
+<div align="center">
+<sub>Independent community project by <strong>BornabeWylde</strong> (not affiliated with Google) · <a href="https://github.com/BornabeWylde">View all projects</a> · <a href="https://discord.gg/EmadSpC82h">Join our Discord</a></sub>
+</div>

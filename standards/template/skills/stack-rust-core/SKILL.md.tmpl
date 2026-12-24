@@ -1,0 +1,18 @@
+---
+name: stack-rust-core
+description: >-
+  Layer 2 Rust 2024 Core, CLI & Daemon SSoT: OS-agnostic *-core crates, Clippy
+  guardrails, thiserror/? errors, atomic state dirs, scrubbed diagnostics, and
+  proptest. Load before editing Rust code.
+---
+
+# 🦀 Layer 2 Standard — Rust Core, CLI & Daemon (`stack-rust-core`)
+
+## Toolchain & Workspace Layout
+- **Edition & Structure:** Rust `2024` Cargo workspace separating pure OS-agnostic `crates/<app>-core` domain crates (zero OS/UI imports) from thin CLI/TUI (`clap`/`ratatui`), daemon (`tokio`/`zbus`), or GUI adapter crates.
+- **Compiler Guardrails (`[workspace.lints.clippy]` + `clippy.toml`):** Deny/warn `unwrap_used`, `dbg_macro`, `todo`, and `undocumented_unsafe_blocks` in production code (`allow-unwrap-in-tests = true`, `allow-expect-in-tests = true` in root `clippy.toml`).
+
+## Craftsmanship, Diagnostics & Privacy (Pillars A, B, D, F)
+- **Errors & Contracts:** Propagate typed errors via `thiserror` + `?` (`anyhow` at binary `main` boundaries only). Document public fallible/unsafe APIs with `///` rustdoc (`# Errors`, `# Panics`) and `// SAFETY:` invariants.
+- **Persistence & Zero-Leak Diagnostics:** Use standard OS directories (`directories`/`xdg`) with atomic temp-file + `rename` writes. Route bounded rotating logs, `last-crash.log` panic hooks, and headless read-only `--diagnostics` through unit-tested `scrub_sensitive_text()`.
+- **Verification Ladder:** `cargo fmt --all -- --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo test --workspace` (escalating pure parsers/state machines to `proptest` or surgical Kani proofs).

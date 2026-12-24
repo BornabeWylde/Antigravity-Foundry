@@ -1,0 +1,26 @@
+# Canonical Studio Rust Workspace Lints (Pillar F)
+# Place in root Cargo.toml and inherit in each member crate with:
+# [lints]
+# workspace = true
+
+[workspace.lints.rust]
+unsafe_code = "warn" # Escalate to "forbid" in pure safe-Rust workspaces without FFI
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+
+# Standalone single-crate daemon/CLI variant (when not using [workspace]):
+# [lints.rust]
+# unsafe_code = "warn"
+# [lints.clippy]
+# all = { level = "warn", priority = -1 }
+# unwrap_used = "warn"
+# expect_used = "warn"
+# dbg_macro = "warn"
+# todo = "warn"
+# undocumented_unsafe_blocks = "warn"

@@ -1,0 +1,18 @@
+---
+name: stack-web-ts
+description: >-
+  Layer 2 TypeScript, Web/PWA, Node ESM, Bot & MV3 Extension SSoT: strict TS +
+  noUncheckedIndexedAccess, runtime schema validation, domain isolation, and web
+  security. Load before editing TS/web code.
+---
+
+# 🌐 Layer 2 Standard — TypeScript, Web/PWA, Node ESM & MV3 (`stack-web-ts`)
+
+## Type Safety, Architecture & Validation
+- **Compiler Guardrails (`tsconfig.json`):** Enforce `"strict": true`, `"noUncheckedIndexedAccess": true`, `"noImplicitOverride": true`, and `"verbatimModuleSyntax": true`. Zero untyped `any` or `@ts-ignore` without inline justification.
+- **Domain Isolation & Runtime Schemas:** Keep pure business rules in framework-free `src/core/` or `packages/core/`; validate every external HTTP/env/storage/message boundary at runtime (`zod`/`valibot`).
+
+## Surface-Specific Rules & Security
+- **Web / PWA (SvelteKit, Next, Astro, React, Vite):** Never import server-only secrets/DB clients into client bundles; enforce CSRF, strict CSP, HttpOnly/Secure session cookies or WebAuthn, parameterized ORM/SQL queries, and semantic accessible HTML (`ui-ux`).
+- **Node/Bun Daemons & Bots (e.g., Discord.js v14):** Never log bot tokens, webhooks, or raw user DMs; handle rate limits and graceful `SIGTERM` shutdown; expose scrubbed `/diag` health summaries.
+- **Manifest V3 Browser Extensions (WXT / Vite):** Request minimal `permissions` / `host_permissions`, keep MV3 service workers ephemeral (persist state via `browser.storage` + `chrome.alarms`, never module globals), and isolate untrusted page DOM from extension messaging.

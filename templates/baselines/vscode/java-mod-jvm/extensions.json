@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "pkief.material-icon-theme",
+    "usernamehw.errorlens",
+    "bierner.markdown-preview-github-styles",
+    "redhat.java",
+    "vscjava.vscode-java-debug",
+    "vscjava.vscode-java-test",
+    "vscjava.vscode-gradle"
+  ]
+}

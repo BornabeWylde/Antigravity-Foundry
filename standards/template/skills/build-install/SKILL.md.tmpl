@@ -1,0 +1,19 @@
+---
+name: build-install
+description: >-
+  Build the active project locally inside the sandbox and install or refresh its
+  local runtime artifacts on the developer host. Use on /build-install.
+---
+
+# 🏗️ Workflow: Build & Local Install (`/build-install`)
+
+> **Workspace Override:** If the active workspace defines `.agents/skills/build-install/SKILL.md`, stop and follow that workspace-local override instead of this global skill.
+
+## Purpose
+Compile or bundle the active project cleanly inside the sandbox, then install only the target runtime artifacts onto the developer host.
+
+## Execution Steps
+1. **Stage Declaration:** State `[Stage: Build | Mode: install]`.
+2. **Sandbox Build & Verify First:** Read `.agents/rules/agent.md` to resolve **Build**, **Verify**, and **Install** targets. Run build and verification inside Standard Sandbox Mode (`BypassSandbox: false`). Halt immediately if build or verification fails.
+3. **Host Install (`BypassSandbox: true` Only When Needed):** Elevate **only** the final standalone install step if it writes outside the workspace (e.g., `~/.local/bin`, user extensions/plugins).
+4. **Report:** Confirm installed paths/versions and provide one directory-safe launch or verification command starting with `cd "<project_path>"`.

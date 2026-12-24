@@ -1,0 +1,24 @@
+# 🔌 Archetype: Google Antigravity Plugin & MCP Server (`agy-plugin-mcp`)
+
+- **Best For:** Reusable Google Antigravity plugins bundling skills, rules, subagents, lifecycle hooks, and/or MCP servers (Stdio or Streamable HTTP).
+- **Stack:** Official Antigravity Plugin bundle (`plugin.json` + optional `rules/`, `skills/`, `agents/`, `hooks.json`, `mcp_config.json`, `assets/logo.svg`). For MCP server code: TypeScript/Node (`@modelcontextprotocol/sdk`), Python 3.12+ (`uv`, `mcp` SDK or stdlib JSON-RPC), Go, or Rust.
+- **Pre-Flight Tool Checks:** `python3 --version` (or `python`/`py -3` on Windows), `git --version`, plus `node`/`pnpm` or `uv` or `cargo`/`go` depending on MCP runtime.
+- **Tracked Skeleton:**
+  - `plugin.json` — strictly official top-level fields only (`name`, `displayName`, `description`, `version`, `author`, `homepage`, `repository`, `logo`, `suggestedPrompts`, `disabled`). Unknown top-level fields are silently discarded by the loader.
+  - `README.md` — user-facing docs (not injected into agent context).
+  - `rules/AGENTS.md` *(optional)* — plain markdown with **no YAML frontmatter**, strictly **≤ 24,000 bytes**.
+  - `skills/<skill>/SKILL.md` *(optional)* — progressive-disclosure skills with YAML frontmatter (`name`, `description`).
+  - `agents/<agent>.md` *(optional)* — custom subagent definitions.
+  - `hooks.json` *(optional)* — named-hook schema with cross-OS `command` entries (run via `sh -c` on Unix, `cmd /c` on Windows; CWD is plugin root; `PLUGIN_ROOT` and `PLUGIN_DATA` env vars available).
+  - `mcp_config.json` *(optional)* — `mcpServers` map with plugin-prefixed server names (global namespace collision protection).
+  - `assets/logo.svg` *(optional)* — square relative path (`.svg`/`.png`/`.jpg`/`.jpeg`/`.webp`, ≥ 128×128, ~10% empty margin; verify SVGs via Light+Dark multi-size contact sheet using `render-contact-sheet.py` per `art-direction`).
+  - `src/` + `tests/` *(if shipping an MCP server binary/script)*.
+- **Install Target:** `~/.gemini/config/plugins/<dir>/` (`%USERPROFILE%\.gemini\config\plugins\<dir>\` on Windows). Never hand-edit `~/.gemini/config/config.json`; link users to `[<name>](customization://<dir>)` keyed on install directory `<dir>`, never `plugin.json`'s `name`.
+- **Domain Rule Key Points (Critical Reality Checks):**
+  - **MCP Transport Rules:** Use **Stdio** (local command + args) or **Streamable HTTP** (`"url": "https://.../mcp"`). Legacy HTTP+SSE transport (2024-11-05 `/sse`) is unsupported.
+  - **Stdio Cleanliness & Zero-Leak Privacy:** Log diagnostics strictly to **stderr** (stdout is reserved exclusively for JSON-RPC frames in Stdio MCP servers), routed through unit-tested `scrub_sensitive_text()` so tokens, hostnames, usernames, IPs, emails, and home paths are never leaked.
+  - **Global Namespace Safety:** Prefix plugin `name` (lowercase kebab-case) and MCP server identifiers to avoid silent collisions across installed plugins.
+  - **Cross-OS Hooks:** Avoid bash-only scripts when targeting Windows/macOS/Linux; prefer Python 3 stdlib scripts with relative paths and atomic state writes under `PLUGIN_DATA`.
+  - **Secret Hygiene:** Never hardcode tokens or secrets in `mcp_config.json` or `plugin.json`.
+  - **Verification:** Validate JSON schemas, check `rules/AGENTS.md` byte length (`<= 24000`), verify logo/skill paths exist, and run unit tests for any MCP server tools and hooks.
+- **AGY IDE Profile:** `Default` (or `Web & TS` / `Python` / `Rust` / `Go` matching your MCP server language).

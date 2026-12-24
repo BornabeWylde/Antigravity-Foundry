@@ -1,0 +1,8 @@
+# 📦 Foundry — Canonical Templates, Stack Blueprints & Tooling Baselines
+
+Foundry organizes reusable scaffolding assets into four clean directories so every project forged by `/newproject` (or aligned via `/upgrade-project`) starts with zero drift and zero always-on token bloat:
+
+1. **`templates/common/`** — Universal scaffold core (thin Schema v2 rules, Desk v2 `.Development/` ledgers + optional on-demand `01-References/{Decisions,Visual-Brand,QA-Playbook}.md` templates, canonical `README.md.tmpl` storefront, cross-OS safety hooks, and 7 base project skills).
+2. **`templates/stacks/`** — **10 dormant Layer 2 stack blueprints** (`stack-python`, `stack-go`, `stack-kotlin-android`, `stack-flutter`, `stack-godot`, `stack-lua-addon-mod`, `stack-csharp-dotnet`, `stack-cpp-native`, `stack-java-mod-jvm`, `stack-infra-iac`), auto-promoted into `standards/<studio>-standards/skills/` when `/newproject` forges the first repo of that stack (`0 B` `AGENTS.md` cost). *(Live stack blueprints for Rust, GTK4, GNOME GJS, and Web/TS live in `standards/template/skills/stack-*/`; unlisted stacks are synthesized on demand via `/newproject`.)*
+3. **`templates/baselines/`** — Canonical compiler/linter configs (`rust/{clippy,workspace-lints,cargo-config,rustfmt}.toml`, `ts/tsconfig.base.json`) and **15 per-stack `.vscode/` baseline pairs** copied Day 1 by `/newproject` and packaged into `/upgrade-project/bundle/baselines/`.
+4. **`templates/automations/`** — Opt-in Antigravity scheduled sidecar blueprint (`weekly-studio-pulse.sidecar.json.tmpl`), installed strictly **DISABLED** by default via `/mission-control` or `/automation`.

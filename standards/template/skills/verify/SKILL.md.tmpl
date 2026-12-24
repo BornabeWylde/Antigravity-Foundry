@@ -1,0 +1,24 @@
+---
+name: verify
+description: >-
+  Run the project's 3-Tier quality gate: Tier 1 sandbox lints/tests/Pillar F,
+  Tier 2 headless smoke & --diagnostics zero-leak proof, Tier 3 1-case-per-turn
+  manual QA. Use on /verify.
+---
+
+# ✅ Workflow: Verify Workspace (`/verify`)
+
+> **Workspace Override:** If the active workspace defines `.agents/skills/verify/SKILL.md`, stop and follow that workspace-local override instead of this global skill.
+
+## Purpose
+Run the active project's **3-Tier Developer Quality Gate** inside Standard Sandbox Mode (`BypassSandbox: false`) before advancing vertical layers, committing, or cutting a release.
+
+## Execution Steps
+1. **Stage Declaration:** State `[Stage: Verify | Mode: quality-gate]`. Read `.agents/rules/agent.md` (`Verify`, `Diagnostics`, `License`).
+2. **Tier 1 — Sandboxed Compiler, Linter, Test & Pillar F Gate:**
+   - Run formatter check, strict compiler/linter/typechecker, and unit/property tests in the sandbox.
+   - Confirm Pillar F hygiene (boundary contracts, canonical file order, zero dead code or undocumented suppressions) and **Pre-Public Privacy & Portability Check** (no personal usernames, personal hostnames, local machine paths, secrets, or single-distro assumptions in tracked files).
+3. **Tier 2 — Headless Smoke & Zero-Leak `--diagnostics` Proof:**
+   - Verify subsystem `INFO`/`WARN`/`ERROR` lifecycle logging and run headless read-only `--diagnostics` / `/diag` (when implemented) to confirm `0` unredacted sensitive tokens and intact `last-crash.log` handling.
+4. **Tier 3 — One-Case-Per-Turn Manual QA (GUI / Hardware / Host Changes Only):**
+   - Never launch blocking interactive GUI windows in headless commands; present **strictly 1 manual test case per turn** (`Prerequisites`, `Trigger`, `PASS`, `FAIL`) and wait for `Pass` / `Fail` / `Skip`.

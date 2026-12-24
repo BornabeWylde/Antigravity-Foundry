@@ -1,0 +1,38 @@
+---
+name: kickoff
+description: >-
+  Read-only fresh-chat partner kickoff: inspects rules, architecture, Desk v2
+  ledgers, HANDOFF.md, and git state across 5 engineering lenses to recommend
+  the smartest next move. Use on /kickoff.
+---
+
+# 🚀 Workflow: Fresh Session Partner Kickoff (`/kickoff`)
+
+## Purpose
+Orient a fresh chat quickly and act as a proactive engineering partner—never just parroting line 1 of `TODO.md`, and never editing files before the user chooses a direction.
+
+## Strict Airlocks
+- **Strictly Read-Only:** Do NOT edit code, `.agents/`, or `.Development/` files during `/kickoff`.
+- **Foundry Isolation:** Never read, modify, or run commands inside `{{FOUNDRY_PATH}}` from a sibling project session.
+
+## Execution Steps
+1. **Stage Declaration & Project Pulse (Read-Only):**
+   - State `[Stage: Discover | Mode: kickoff]`.
+   - Read `.agents/rules/agent.md` and `.agents/rules/architecture.md` (if present).
+   - Read all 4 `.Development/` ledgers (`TODO.md`, `Bug-Ledger.md`, `Friction-Log.md`, `Technical-Debt.md`) if present.
+   - Check for `.Development/03-Planning/HANDOFF.md` (and any active non-archived files in `03-Planning/` or `04-QA-Triage/`); read `HANDOFF.md` first if present.
+   - Run sandboxed read-only `git status -s` and `git log -5 --oneline`.
+
+2. **Evaluate All 5 Engineering Lenses:**
+   1. **Stability & Unfinished WIP:** Active `.Development/03-Planning/HANDOFF.md` pause checkpoint, dirty working tree, open bugs in `Bug-Ledger.md`, or regressions.
+   2. **Code Hygiene, Optimization & Tech Debt:** `Technical-Debt.md`, Pillar F cleanup, bottlenecks, or structural tightening.
+   3. **Tooling & Workflow Friction:** Open items in `Friction-Log.md` slowing day-to-day velocity.
+   4. **Product Momentum:** Next unchecked priority in `TODO.md` (`## 🚀 Now` first, then top of `### 📦 Product-Epics`) or a high-leverage vertical slice.
+   5. **Research, Brainstorming & Modernization:** UX/architecture brainstorming, dependency research, or cross-project integration opportunities.
+
+3. **Deliver a Crisp Kickoff Brief (~20–30 lines):**
+   - **Where We're At:** Active `HANDOFF.md` checkpoint (if present, surface first), git cleanliness, latest commit momentum, and open `T / B / F / D` counts.
+   - **My Honest Recommendation:** Lead directly with the **1 smartest move** right now and *why* (default to resuming an active `HANDOFF.md` unless a higher-severity blocker overrides it).
+   - **2–3 Smart Alternatives:** Compact table (`Lane | Why Consider It | Entry Skill / Mode`) mapping to `/new-feature`, `/triage`, `/audit`, `/review`, `/meta`, `/verify`, or open brainstorming/research.
+   - **Model Check:** Only if the recommended lane involves heavy greenfield architecture, security/schema design, flagship art, or gnarly OS/multi-file bugs (and the session is not already on a higher-reasoning model), add a 1-line note recommending stepping up per `AGENTS.md`.
+   - Stop and ask which lane the user wants to take.

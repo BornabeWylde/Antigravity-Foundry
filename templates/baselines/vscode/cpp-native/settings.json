@@ -1,0 +1,45 @@
+{
+  "workbench.editorAssociations": {
+    "*.md": "vscode.markdown.preview.editor"
+  },
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true,
+  "[cpp]": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+  },
+  "[c]": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+  },
+  "[json]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=iwyu"
+  ],
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/out": true,
+    "**/Binaries": true,
+    "**/Intermediate": true,
+    "**/DerivedDataCache": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/out/**": true,
+    "**/Binaries/**": true,
+    "**/Intermediate/**": true,
+    "**/DerivedDataCache/**": true
+  }
+}

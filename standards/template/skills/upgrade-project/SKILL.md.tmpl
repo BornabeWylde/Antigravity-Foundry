@@ -1,0 +1,45 @@
+---
+name: upgrade-project
+description: >-
+  Align this workspace to Studio Standards 3-Layer SSoT: hash-safe duplicate
+  pruning, agent.md Schema v2, stack baselines, Desk v2 ledgers, and queued PM
+  handoffs. Use on /upgrade-project.
+---
+
+# 🔄 Workflow: Upgrade Project (`/upgrade-project`)
+
+## Purpose
+Deterministically align **this project** to the 3-Layer Single Source of Truth packaged inside `{{STANDARDS_PLUGIN_NAME}}` — migrating `agent.md` to Schema v2, safely pruning unmodified duplicate local skills/hooks in `global` mode (while preserving self-contained local hooks/skills in `projects-only` mode), checking per-stack baselines, syncing Desk v2 ledgers, and applying queued PM handoffs with **zero copy-paste prompts and zero silent data loss**.
+
+> **Strict Isolation:** **NEVER** read, modify, or run commands inside `{{FOUNDRY_PATH}}`. Read strictly from this skill's own `bundle/` directory (`bundle/manifest.json`, `bundle/templates/`, `bundle/baselines/`, and `bundle/handoffs/`).
+
+## 4-Beat Upgrade Flow
+
+### Beat 1 — Inspect Read-Only
+1. State `[Stage: Meta | Mode: upgrade-project]`.
+2. Run this skill's bundled inspector read-only (resolve `<skill_dir>` to this `SKILL.md`'s folder inside `{{STANDARDS_PLUGIN_NAME}}` or `.agents/skills/upgrade-project`):
+   ```bash
+   {{PYTHON_CMD}} "<skill_dir>/scripts/inspect-project.py" --project-dir . --bundle "<skill_dir>/bundle" --json
+   ```
+3. If `up_to_date` is `true` and `pruning.review_custom`, `pruning.review_rules`, and `hygiene_warnings` are all empty, report that this project is fully aligned at `target_version` (`sync v2`, `agent v2`, `desk v2`, zero pending handoffs) and **stop**.
+
+### Beat 2 — Present Delta & Safety Review
+Show a concise delta summary before modifying anything:
+- **Version & Schemas:** `standards_version` (`<current> → <target>`) · `sync v2` · `agent v2` · `desk v2`
+- **Adaptive Pruning vs. Local Updates:**
+  - In **`global` mode (`pruning`):** list unmodified duplicates safe to prune (`pruning.safe_prune`), explicitly confirm preserved custom/override skills & domain rules (`pruning.preserved`), and flag any customized files (`pruning.review_custom`, `pruning.review_rules`) for review.
+  - In **`projects-only` mode (`template_drift`):** list local verbatim hooks/base skills needing refresh from `bundle/templates/` without pruning local skills.
+- **`agent.md` Schema v2 & Stack Baselines:** missing Schema v2 fields (`Stack Standard`, `Build`, `Verify`, `Install`, `Diagnostics`, `License`), `stack_drift`, `baseline_drift`, and `missing_vscode_extensions`.
+- **Desk v2 & Queued PM Handoffs (`desk_drift`, `pending_handoffs`)** + **Private Airlock** (`is_private == true` skips OSS licenses & public storefront badges).
+
+In `{{GUARDRAIL_STYLE}}` mode, **STOP** and wait strictly for `/approve` (or **Proceed** on a Plan Artifact) before modifying or deleting files.
+
+### Beat 3 — Apply Approved Migration, Baselines & Handoffs
+1. **Migrate `agent.md` to Schema v2 FIRST:** Preserve all project-specific ethic/compatibility bullets and extracted commands using `bundle/templates/rules/agent.md.tmpl`. Ensure `.agents/rules/architecture.md` exists and `.gitignore` ignores `.agents/`, `.Development/`, and `.vscode/`.
+2. **Apply Approved Pruning (`global`) or Template Refresh (`projects-only`):** Never delete `pruning.preserved` or unapproved `review_custom` items.
+3. **Stack Baselines & Desk v2 (Zero Lost Data):** Add `missing_vscode_extensions` to `.vscode/extensions.json`, apply approved compiler baselines from `bundle/baselines/`, upgrade drifted ledgers preserving **100%** of open items & history (seeding optional `01-References/{Decisions,Visual-Brand,QA-Playbook}.md.tmpl` only on opt-in), and execute approved `pending_handoffs`.
+
+### Beat 4 — Re-Verify & Stamp `.agents/.foundry-sync.json` v2
+1. Validate `.vscode/extensions.json` (and `.agents/hooks.json` + `py_compile` on `.agents/hooks/*.py` if local hooks exist).
+2. Write `.agents/.foundry-sync.json` atomically (`sync_schema: 2`, `agent_schema: 2`, `standards_plugin: "{{STANDARDS_PLUGIN_NAME}}"`, `standards_version: "<target_version>"`, `desk_schema: 2`, `stack_standards`, `applied_handoffs`, `synced_at`).
+3. Re-run `inspect-project.py` to confirm **`UP TO DATE` (`up_to_date: true`)** and check `git status --short`.

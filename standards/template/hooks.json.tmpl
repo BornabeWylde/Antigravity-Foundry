@@ -1,0 +1,57 @@
+{
+  "dangerous-git": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B ./hooks/dangerous-git.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "scan-secrets-edit": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B ./hooks/scan-secrets-edit.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "autoformat": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B ./hooks/autoformat.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "session-start": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B ./hooks/session-start.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

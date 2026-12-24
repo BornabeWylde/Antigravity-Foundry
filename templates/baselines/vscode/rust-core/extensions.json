@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "pkief.material-icon-theme",
+    "usernamehw.errorlens",
+    "bierner.markdown-preview-github-styles",
+    "rust-lang.rust-analyzer",
+    "tamasfe.even-better-toml",
+    "fill-labs.dependi",
+    "vadimcn.vscode-lldb"
+  ]
+}

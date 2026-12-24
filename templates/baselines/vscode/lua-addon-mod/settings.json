@@ -1,0 +1,31 @@
+{
+  "workbench.editorAssociations": {
+    "*.md": "vscode.markdown.preview.editor"
+  },
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "[lua]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.defaultFormatter": "JohnnyMorganz.stylua"
+  },
+  "[json]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true
+  },
+  "search.exclude": {
+    "**/SavedVariables": true,
+    "**/dist": true,
+    "**/release": true
+  },
+  "files.watcherExclude": {
+    "**/SavedVariables/**": true,
+    "**/dist/**": true,
+    "**/release/**": true
+  }
+}

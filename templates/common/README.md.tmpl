@@ -1,0 +1,106 @@
+<div align="center">
+
+<!-- Omit icon for pure CLI/template repos; keep vector SVG at 96–128px -->
+<img src="{{ICON_PATH}}" width="112" alt="{{PROJECT_NAME}} icon" />
+
+# {{PROJECT_NAME}}
+
+**{{ONE_LINE_TAGLINE}}**
+
+[![Release](https://img.shields.io/github/v/release/{{GITHUB_HANDLE}}/{{REPO_NAME}}?style=flat-square&color=3584e4)](https://github.com/{{GITHUB_HANDLE}}/{{REPO_NAME}}/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/{{GITHUB_HANDLE}}/{{REPO_NAME}}/ci.yml?style=flat-square&label=CI)](https://github.com/{{GITHUB_HANDLE}}/{{REPO_NAME}}/actions)
+[![License](https://img.shields.io/github/license/{{GITHUB_HANDLE}}/{{REPO_NAME}}?style=flat-square)](./LICENSE)
+![Platform](https://img.shields.io/badge/platform-{{PLATFORM_BADGE}}-5e5c64?style=flat-square)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)]({{COMMUNITY_URL}})
+
+<br />
+
+<!-- Omit for headless tools; 1 clean screenshot or short WebP/GIF -->
+<img src="docs/screenshots/main-window.png" width="760" alt="{{PROJECT_NAME}} screenshot" />
+
+</div>
+
+---
+
+## ✨ Highlights
+
+- **{{HIGHLIGHT_1_TITLE}}** — {{HIGHLIGHT_1_DESC}}
+- **{{HIGHLIGHT_2_TITLE}}** — {{HIGHLIGHT_2_DESC}}
+- **Cross-Distro & Portable** — Built for standard desktops without single-machine assumptions.
+- **Privacy-First** — Zero telemetry, local-first config, and Zero-Leak scrubbed diagnostics.
+
+---
+
+## 📦 Installation
+
+### Option 1 — Flathub / Store / Extension *(Recommended — omit if N/A)*
+```bash
+{{INSTALL_STORE_CMD}}
+```
+
+### Option 2 — GitHub Releases *(Single Source of Truth)*
+Download the latest release package or binary from [GitHub Releases](https://github.com/{{GITHUB_HANDLE}}/{{REPO_NAME}}/releases/latest).
+
+### Option 3 — Community Packages *(Optional — omit if N/A)*
+```bash
+{{INSTALL_COMMUNITY_CMD}}
+```
+
+---
+
+## 🚀 Quick Start
+
+1. {{QUICK_START_STEP_1}}
+2. {{QUICK_START_STEP_2}}
+3. {{QUICK_START_STEP_3}}
+
+---
+
+## 🖥️ Platform & Compatibility *(Omit if N/A)*
+
+| Environment | Status | Notes |
+| :--- | :--- | :--- |
+| **Linux (Wayland & X11)** | ✅ Supported | GNOME, KDE Plasma, Hyprland, Sway, Xfce |
+| **Hardware / Permissions** | ℹ️ Note | {{PLATFORM_NOTES}} |
+
+---
+
+## 🩺 Diagnostics & Bug Reports
+
+Hit a bug? Export a **read-only, privacy-scrubbed diagnostics report** (never collects personal content, and automatically redacts hostnames, usernames, home paths, IPs/MACs, emails, hardware serials, and tokens/secrets) in two clicks:
+- **Desktop / In-App (`Ctrl+Shift+L`):** Open **Logs & Diagnostics** → click **Copy Report** (or **Save Report…**)
+- **CLI / Headless / Bot:** `{{DIAGNOSTICS_CMD}}`
+
+Paste or attach the scrubbed report when opening a [GitHub Issue](https://github.com/{{GITHUB_HANDLE}}/{{REPO_NAME}}/issues) or posting in [Discord Support]({{COMMUNITY_URL}}).
+
+---
+
+<details>
+<summary><strong>🛠️ Building from Source & Development</strong></summary>
+
+### Prerequisites
+- **Debian / Ubuntu:** `{{DEPS_DEBIAN}}`
+- **Fedora:** `{{DEPS_FEDORA}}`
+- **Arch Linux:** `{{DEPS_ARCH}}`
+
+### Build & Test
+```bash
+git clone https://github.com/{{GITHUB_HANDLE}}/{{REPO_NAME}}.git
+cd {{REPO_NAME}}
+{{BUILD_TEST_CMDS}}
+```
+
+</details>
+
+---
+
+## 📄 License
+
+Licensed under **[{{LICENSE_NAME}}](./LICENSE)** — see [CHANGELOG.md](./CHANGELOG.md) for release history.
+<!-- Optional for projects with third-party art/icons: Asset credits in [ASSETS_LICENSE.md](./ASSETS_LICENSE.md). -->
+
+---
+
+<div align="center">
+<sub>Part of the <strong>{{STUDIO_NAME}}</strong> open-source suite · <a href="https://github.com/{{GITHUB_HANDLE}}">View all projects</a> · <a href="{{COMMUNITY_URL}}">Join our Discord</a></sub>
+</div>

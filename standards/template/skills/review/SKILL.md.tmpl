@@ -1,0 +1,42 @@
+---
+name: review
+description: >-
+  Read-only holistic product, UX, and competitive benchmark review powered by
+  run_workflow parallel 4-lens fan-out/fan-in (with single-agent fallback). Use
+  on /review.
+---
+
+# 🧭 Workflow: Objective Product & Benchmark Review (`/review`)
+
+## Purpose
+Step back from day-to-day coding and evaluate the **entire project** objectively against top-rated similar projects, first-10-seconds UX/art standards, and real human user feedback—surfacing high-ROI gaps, strengths to protect, and bloat to deliberately avoid.
+
+## Strict Airlocks
+- **Strictly Read-Only on Code:** NEVER edit source code, configs, or governance files during `/review`. *(Only park user-selected ideas into `.Development/TODO.md` when asked at the end.)*
+- **Privacy & Proprietary Search Airlock:** Web queries use strictly general category terms and public competitor names—**NEVER** include private source code, unpublished schemas, internal paths, or secrets in `search_web`.
+- **Product-Ethic Filter (No Strategy Whiplash):** Judge external ideas against `.agents/rules/agent.md`'s Product Ethic; never chase competitor bloat.
+- **Foundry Isolation:** Never read, modify, or run commands inside `{{FOUNDRY_PATH}}` from a sibling project session.
+
+## 4-Step Evidence Pipeline
+
+### 1. Stage Declaration & Parallel 4-Lens Recon (`run_workflow`)
+- State `[Stage: Discover | Mode: review]`.
+- Read `.agents/rules/agent.md`, `.agents/rules/architecture.md`, `README.md`, `.Development/TODO.md`, `Bug-Ledger.md`, and `Technical-Debt.md`.
+- When Antigravity's `run_workflow` tool is available (read the built-in `run-workflow` skill first), fan out 4 read-only review lenses via `await parallel(...)` (`subagent_type="research"`, `workspace="inherit"`):
+  1. **`"First-10-Seconds UX & Visual Reviewer"`** — evaluates onboarding, empty/error states, accessibility, and `ui-ux` / `art-direction` craft.
+  2. **`"Core Product Depth & Reliability Reviewer"`** — inspects feature completeness, edge-case handling, and open ledger items.
+  3. **`"Portability, Diagnostics Loop & Ecosystem Synergy Reviewer"`** — audits cross-OS portability, `Ctrl+Shift+L` / `--diagnostics` support loop, and sibling touchpoints.
+  4. **`"Storefront & Documentation Reviewer"`** — evaluates `README.md` clarity, install friction, and beginner friendliness.
+- **Single-Agent Fallback:** If `run_workflow` is unavailable, inspect all 4 lenses directly read-only in this session.
+
+### 2. Competitive & Real-User-Sentiment Research (`search_web`)
+- Identify **2–4 top-rated competing or adjacent projects** in the category and search for **real human reviews, complaints, community feedback, and top-upvoted GitHub feature requests**.
+
+### 3. Objective 3-Bucket Synthesis (with Citations)
+- **🔴 Table-Stakes Gaps:** High-frequency real user pain points not solved yet.
+- **🟢 Differentiation Wins:** Areas where this project already beats alternatives *(highlight in `README.md`)*.
+- **🚫 Deliberate Non-Goals:** Competitor bloat to intentionally refuse.
+- **🔗 Ecosystem Synergy & Modernization:** Clean integration opportunities with sibling projects in your Ecosystem Matrix.
+
+### 4. Prioritized Recommendations & Handoff
+- End with a compact table (`Priority | Idea | User Evidence / Why | Effort`) of the **Top 3–5 highest-ROI moves**, and ask which ideas to park in `.Development/TODO.md` or take into `/new-feature`.

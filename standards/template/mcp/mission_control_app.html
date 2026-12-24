@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Mission Control</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-primary: var(--color-background-primary, #ffffff);
+      --bg-secondary: var(--color-background-secondary, #f5f6f8);
+      --bg-tertiary: var(--color-background-tertiary, #eceef2);
+      --bg-info: var(--color-background-info, #e8f0fe);
+      --bg-warning: var(--color-background-warning, #fef7e0);
+      --bg-success: var(--color-background-success, #e6f4ea);
+      --bg-danger: var(--color-background-danger, #fce8e6);
+      --fg-primary: var(--color-text-primary, #1b1d21);
+      --fg-secondary: var(--color-text-secondary, #5a6069);
+      --fg-tertiary: var(--color-text-tertiary, #767d87);
+      --fg-inverse: var(--color-text-inverse, #ffffff);
+      --fg-info: var(--color-text-info, #1967d2);
+      --fg-warning: var(--color-text-warning, #b06000);
+      --fg-success: var(--color-text-success, #137333);
+      --fg-danger: var(--color-text-danger, #c5221f);
+      --border-primary: var(--color-border-primary, #dadce0);
+      --border-secondary: var(--color-border-secondary, #e6e8ec);
+      --border-info: var(--color-border-info, #8ab4f8);
+      --border-warning: var(--color-border-warning, #fbbc04);
+      --border-success: var(--color-border-success, #81c995);
+      --border-danger: var(--color-border-danger, #f28b82);
+      --ring-primary: var(--color-ring-primary, #1a73e8);
+      --font-ui: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+      --font-code: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-primary: var(--color-background-primary, #14161a);
+        --bg-secondary: var(--color-background-secondary, #1c1f26);
+        --bg-tertiary: var(--color-background-tertiary, #252932);
+        --bg-info: var(--color-background-info, #18273d);
+        --bg-warning: var(--color-background-warning, #33260d);
+        --bg-success: var(--color-background-success, #142e1f);
+        --bg-danger: var(--color-background-danger, #361717);
+        --fg-primary: var(--color-text-primary, #e8eaed);
+        --fg-secondary: var(--color-text-secondary, #9aa0a6);
+        --fg-tertiary: var(--color-text-tertiary, #7f868e);
+        --fg-inverse: var(--color-text-inverse, #14161a);
+        --fg-info: var(--color-text-info, #8ab4f8);
+        --fg-warning: var(--color-text-warning, #fdd663);
+        --fg-success: var(--color-text-success, #81c995);
+        --fg-danger: var(--color-text-danger, #f28b82);
+        --border-primary: var(--color-border-primary, #2e333d);
+        --border-secondary: var(--color-border-secondary, #252932);
+        --ring-primary: var(--color-ring-primary, #8ab4f8);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: var(--color-background-primary, #14161a);
+      --bg-secondary: var(--color-background-secondary, #1c1f26);
+      --bg-tertiary: var(--color-background-tertiary, #252932);
+      --bg-info: var(--color-background-info, #18273d);
+      --bg-warning: var(--color-background-warning, #33260d);
+      --bg-success: var(--color-background-success, #142e1f);
+      --bg-danger: var(--color-background-danger, #361717);
+      --fg-primary: var(--color-text-primary, #e8eaed);
+      --fg-secondary: var(--color-text-secondary, #9aa0a6);
+      --fg-tertiary: var(--color-text-tertiary, #7f868e);
+      --fg-inverse: var(--color-text-inverse, #14161a);
+      --fg-info: var(--color-text-info, #8ab4f8);
+      --fg-warning: var(--color-text-warning, #fdd663);
+      --fg-success: var(--color-text-success, #81c995);
+      --fg-danger: var(--color-text-danger, #f28b82);
+      --border-primary: var(--color-border-primary, #2e333d);
+      --border-secondary: var(--color-border-secondary, #252932);
+      --ring-primary: var(--color-ring-primary, #8ab4f8);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg-primary);
+      color: var(--fg-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta-mono {
+      font-family: var(--font-code);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    select, button, input[type="search"] {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--fg-primary);
+      padding: 4px 8px;
+      line-height: 1.3;
+      transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+    button { cursor: pointer; }
+    button:hover, select:hover { background: var(--bg-tertiary); }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--ring-primary);
+      outline-offset: 1px;
+    }
+    .btn-primary {
+      background: var(--fg-info);
+      color: var(--fg-inverse);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .btn-primary:hover { opacity: 0.9; background: var(--fg-info); }
+    .btn-flat {
+      background: transparent;
+      border-color: transparent;
+      color: var(--fg-secondary);
+    }
+    .btn-flat:hover {
+      background: var(--bg-secondary);
+      color: var(--fg-primary);
+    }
+
+    .banner {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .banner-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--fg-secondary);
+      white-space: nowrap;
+    }
+    .badge-warn {
+      background: var(--bg-warning);
+      color: var(--fg-warning);
+      border-color: var(--border-warning);
+    }
+    .badge-run {
+      background: var(--bg-info);
+      color: var(--fg-info);
+      border-color: var(--border-info);
+    }
+    .badge-ok {
+      background: var(--bg-success);
+      color: var(--fg-success);
+      border-color: var(--border-success);
+    }
+    .badge-err {
+      background: var(--bg-danger);
+      color: var(--fg-danger);
+      border-color: var(--border-danger);
+    }
+    .chip {
+      font-family: var(--font-code);
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      color: var(--fg-secondary);
+      white-space: nowrap;
+    }
+
+    .jump-link {
+      color: var(--fg-info);
+      text-decoration: none;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 360px;
+    }
+    .jump-link:hover { text-decoration: underline; }
+
+    .track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      height: 6px;
+      background: transparent;
+    }
+    .seg {
+      border-radius: 3px;
+      background: var(--bg-tertiary);
+      overflow: hidden;
+    }
+    .seg-done { background: var(--fg-info); }
+    .seg-warn { background: var(--fg-warning); }
+    .seg-active {
+      background: var(--fg-info);
+      animation: pulseOpacity 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseOpacity {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.48; }
+    }
+    .track-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--fg-secondary);
+      overflow-x: auto;
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-primary);
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .tabs-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-secondary);
+    }
+    .tab-btn:hover {
+      background: transparent;
+      color: var(--fg-primary);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--fg-primary);
+      font-weight: 600;
+      border-bottom-color: var(--fg-info);
+    }
+
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .boxed-list {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      overflow: hidden;
+    }
+    .list-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-secondary);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:hover { background: var(--bg-tertiary); }
+
+    .drawer {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .kpi-box {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      padding: 8px 10px;
+    }
+    .kpi-label { font-size: 12px; color: var(--fg-secondary); }
+    .kpi-val {
+      font-family: var(--font-code);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    th {
+      padding: 7px 10px;
+      color: var(--fg-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-primary);
+      white-space: nowrap;
+    }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-secondary);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-tertiary); }
+
+    .meter {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-tertiary);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--fg-success);
+    }
+
+    .state-panel {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      padding: 18px 14px;
+      text-align: center;
+      color: var(--fg-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="15" height="15" rx="3.5" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M5.8 12.6L8.9 9.5L11.4 11.4L14.4 7.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1 class="brand-title">Foundry Mission Control</h1>
+        <span id="updatedStamp" class="meta-mono">Connecting…</span>
+      </div>
+
+      <div class="controls">
+        <select id="projectSelect" aria-label="Filter by project" title="Filter dashboard by project">
+          <option value="ALL">All Projects</option>
+        </select>
+        <button id="autoBtn" type="button" title="Toggle 10-second auto-refresh (pauses automatically when hidden)" aria-label="Toggle auto-refresh">
+          Auto: 10s ●
+        </button>
+        <button id="refreshBtn" type="button" class="btn-primary" title="Refresh live transcripts and Desk v2 counts (Shortcut: R)" aria-label="Refresh dashboard">
+          ↻ Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Global-View Tip Banner (Shown only when opened from Left Sidebar with no active chat pane) -->
+    <div id="globalSurfaceTip" class="list-row hidden" style="border: 1px solid var(--border-info); border-radius: 6px; background: var(--bg-info); color: var(--fg-info); font-size: 12px;">
+      <span>💡 Left-sidebar view — open <strong>+ → Foundry Mission Control</strong> in a conversation's right Side Panel for 1-click <code>TODO.md</code> previews and chat pinning.</span>
+    </div>
+
+    <!-- Live Top Progress Banner -->
+    <section id="topBanner" class="banner" aria-label="Active phase and worker progress">
+      <div class="banner-row">
+        <div class="banner-left">
+          <span id="bannerBadge" class="badge">⏸ Loading</span>
+          <span id="bannerProject" class="chip">Studio</span>
+          <a id="bannerLink" href="#" target="_top" class="jump-link" title="Jump to conversation">Initializing Mission Control…</a>
+        </div>
+        <div class="controls">
+          <span id="bannerMeta" class="meta-mono"></span>
+          <button id="bannerCopyBtn" type="button" class="hidden" title="Copy Markdown conversation:// jump pill" aria-label="Copy conversation link">📋 Copy</button>
+          <button id="bannerPinBtn" type="button" class="hidden" title="Attach worker summary to active chat composer" aria-label="Pin worker context to chat">Pin to Chat</button>
+          <button id="bannerInspectBtn" type="button" class="hidden" title="Inspect worker steps in place" aria-label="Inspect worker details">Inspect</button>
+        </div>
+      </div>
+      <div class="track" aria-hidden="true">
+        <div id="trackSeg1" class="seg"></div>
+        <div id="trackSeg2" class="seg"></div>
+        <div id="trackSeg3" class="seg"></div>
+        <div id="trackSeg4" class="seg"></div>
+      </div>
+      <div class="track-labels">
+        <span>1. Recon</span>
+        <span id="bannerStageText">2. Plan / Gate</span>
+        <span>3. Build &amp; Verify</span>
+        <span>4. Wrapup</span>
+      </div>
+    </section>
+
+    <!-- Error State Banner -->
+    <div id="errorBox" class="state-panel hidden" role="alert">
+      <div id="errorText" style="color: var(--fg-danger); font-weight: 600;">Unable to refresh Foundry Mission Control.</div>
+      <button id="retryBtn" type="button" class="btn-primary">Retry Refresh</button>
+    </div>
+
+    <!-- Single-Pane Internal Tabs -->
+    <nav class="tabs-bar" role="tablist" aria-label="Mission Control views">
+      <div class="tabs-group">
+        <button type="button" role="tab" class="tab-btn" data-tab="radar" aria-selected="true" title="Active and recent Antigravity conversations (Shortcut: 1)">
+          🛰️ Live Radar <span id="radarCount" class="meta-mono">(0)</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="desk" aria-selected="false" title="Desk v2 T/B/F/D counts across registered projects (Shortcut: 2)">
+          📋 Desk &amp; Fleet <span id="deskCount" class="meta-mono">(0)</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="health" aria-selected="false" title="Global plugin SSoT byte/token budgets and host toolchains (Shortcut: 3)">
+          🩺 Host &amp; Standards
+        </button>
+      </div>
+      <span id="toastLabel" class="meta-mono" style="color: var(--fg-success);" aria-live="polite"></span>
+    </nav>
+
+    <!-- TAB 1: LIVE RADAR -->
+    <main id="panel-radar">
+      <div class="filter-strip" style="margin-bottom: 8px;">
+        <div class="controls">
+          <button type="button" class="pulse-filter" data-pfilter="ALL" aria-pressed="true">All</button>
+          <button type="button" class="pulse-filter btn-flat" data-pfilter="NEEDS_ALLOW" aria-pressed="false">⚠️ Needs Allow</button>
+          <button type="button" class="pulse-filter btn-flat" data-pfilter="RUNNING" aria-pressed="false">⚡ Running</button>
+          <button type="button" class="pulse-filter btn-flat" data-pfilter="HUBS" aria-pressed="false">🎛️ Control Hubs</button>
+        </div>
+        <input id="radarSearch" type="search" placeholder="Filter chats…" aria-label="Filter conversations by title or project" />
+      </div>
+
+      <div id="radarContainer"></div>
+
+      <aside id="detailDrawer" class="drawer hidden" style="margin-top: 8px;" aria-label="In-place conversation inspector">
+        <div class="drawer-head">
+          <span id="drawerTitle">Session Details</span>
+          <button id="drawerCloseBtn" type="button" class="btn-flat" title="Close inspector (Esc)" aria-label="Close inspector">✕ Esc</button>
+        </div>
+        <div id="drawerContent" class="meta-mono" style="display: flex; flex-direction: column; gap: 4px;"></div>
+      </aside>
+    </main>
+
+    <!-- TAB 2: DESK & FLEET -->
+    <section id="panel-desk" class="hidden">
+      <div id="deskKpis" class="kpi-grid" style="margin-bottom: 8px;"></div>
+      <div class="boxed-list table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>T / B / F / D</th>
+              <th>Sync &amp; Git</th>
+              <th>Focus &amp; Ledger</th>
+            </tr>
+          </thead>
+          <tbody id="deskTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: HOST & STANDARDS -->
+    <section id="panel-health" class="hidden">
+      <div id="healthList" class="boxed-list"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PROTOCOL_VERSION = "2026-01-26";
+      const AUTO_INTERVAL_MS = 10000;
+
+      let rpcNextId = 1;
+      const pendingRpc = new Map();
+      let hostCapabilities = {};
+      let hostContext = {};
+      let isConnected = false;
+
+      let snapshot = null;
+      let activeTab = "radar";
+      let selectedProject = "ALL";
+      let pulseFilter = "ALL";
+      let searchQuery = "";
+      let autoRefresh = true;
+      let autoTimer = null;
+      let refreshInFlight = false;
+
+      function escapeHtml(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastLabel");
+        if (!el) return;
+        el.textContent = msg;
+        setTimeout(() => {
+          if (el.textContent === msg) el.textContent = "";
+        }, 1800);
+      }
+
+      function isGlobalSurface() {
+        return Boolean(
+          isConnected &&
+          (!hostCapabilities || (!hostCapabilities.message && !hostCapabilities.updateModelContext))
+        );
+      }
+
+      function syncSurfaceChrome() {
+        const tip = document.getElementById("globalSurfaceTip");
+        if (tip) tip.classList.toggle("hidden", !isGlobalSurface());
+      }
+
+      async function openProjectTodo(todoUri) {
+        if (!todoUri || isGlobalSurface()) return;
+        try {
+          const res = await sendRpcRequest("com.google.antigravity/toggle-aux-pane", {
+            tabType: "fileView",
+            uri: todoUri,
+          });
+          if (res && res.isError) {
+            showToast("Open in a chat Side Panel");
+          } else {
+            showToast("Opened TODO.md ✓");
+          }
+        } catch (_) {
+          showToast("Side panel unavailable");
+        }
+      }
+
+      function applyDocumentTheme(theme) {
+        if (theme !== "light" && theme !== "dark") return;
+        const root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+      }
+
+      function applyHostStyleVariables(vars) {
+        if (!vars || typeof vars !== "object") return;
+        const rootStyle = document.documentElement.style;
+        Object.keys(vars).forEach((key) => {
+          if (key.startsWith("--") && typeof vars[key] === "string") {
+            rootStyle.setProperty(key, vars[key]);
+          }
+        });
+      }
+
+      function applyHostContext(ctx) {
+        if (!ctx || typeof ctx !== "object") return;
+        hostContext = Object.assign({}, hostContext, ctx);
+        if (ctx.theme) applyDocumentTheme(ctx.theme);
+        if (ctx.styles && ctx.styles.variables) applyHostStyleVariables(ctx.styles.variables);
+        if (ctx.safeAreaInsets) {
+          const root = document.getElementById("appRoot");
+          if (root) {
+            root.style.paddingTop = (ctx.safeAreaInsets.top || 0) + "px";
+            root.style.paddingRight = (ctx.safeAreaInsets.right || 0) + "px";
+            root.style.paddingBottom = (ctx.safeAreaInsets.bottom || 0) + "px";
+            root.style.paddingLeft = (ctx.safeAreaInsets.left || 0) + "px";
+          }
+        }
+      }
+
+      function postToHost(payload) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, "*");
+        }
+      }
+
+      function sendRpcRequest(method, params) {
+        return new Promise((resolve, reject) => {
+          const id = rpcNextId++;
+          pendingRpc.set(id, { resolve, reject });
+          postToHost({ jsonrpc: "2.0", id, method, params: params || {} });
+        });
+      }
+
+      function sendRpcNotification(method, params) {
+        const msg = { jsonrpc: "2.0", method };
+        if (params !== undefined) msg.params = params;
+        postToHost(msg);
+      }
+
+      window.addEventListener("message", (event) => {
+        if (window.parent && event.source !== window.parent) return;
+        const data = event.data;
+        if (!data || data.jsonrpc !== "2.0") return;
+
+        if (Object.prototype.hasOwnProperty.call(data, "id") && !data.method) {
+          const entry = pendingRpc.get(data.id);
+          if (!entry) return;
+          pendingRpc.delete(data.id);
+          if (data.error) entry.reject(data.error);
+          else entry.resolve(data.result);
+          return;
+        }
+
+        if (data.method === "ping" && Object.prototype.hasOwnProperty.call(data, "id")) {
+          postToHost({ jsonrpc: "2.0", id: data.id, result: {} });
+          return;
+        }
+
+        if (data.method === "ui/resource-teardown" && Object.prototype.hasOwnProperty.call(data, "id")) {
+          stopAutoTimer();
+          postToHost({ jsonrpc: "2.0", id: data.id, result: {} });
+          return;
+        }
+
+        const params = data.params || {};
+        if (data.method === "ui/notifications/host-context-changed") {
+          applyHostContext(params);
+        } else if (data.method === "ui/notifications/tool-input") {
+          const args = params.arguments || {};
+          if (args.tab && ["radar", "desk", "health"].includes(args.tab)) {
+            setActiveTab(args.tab);
+          }
+          if (args.project) {
+            selectedProject = args.project;
+          }
+        } else if (data.method === "ui/notifications/tool-result") {
+          if (params.isError) {
+            showError("Tool execution reported an error.");
+          } else if (params.structuredContent) {
+            hideError();
+            renderSnapshot(params.structuredContent);
+          }
+        }
+      });
+
+      async function callPulse(extraArgs) {
+        if (!isConnected || refreshInFlight) return;
+        refreshInFlight = true;
+        try {
+          const args = Object.assign(
+            {},
+            selectedProject !== "ALL" ? { project: selectedProject } : {},
+            extraArgs || {}
+          );
+          const res = await sendRpcRequest("tools/call", {
+            name: "studio_pulse",
+            arguments: args,
+          });
+          if (res && res.structuredContent) {
+            hideError();
+            renderSnapshot(res.structuredContent);
+          }
+        } catch (err) {
+          showError(err && err.message ? err.message : "Failed to poll studio_pulse.");
+        } finally {
+          refreshInFlight = false;
+        }
+      }
+
+      async function pinConversationContext(conv) {
+        if (!hostCapabilities || !hostCapabilities.updateModelContext || !conv) return;
+        try {
+          await sendRpcRequest("ui/update-model-context", {
+            content: [
+              {
+                type: "text",
+                text: `Referenced session: ${conv.markdown_pill} (${conv.project} · ${conv.pulse} · ${conv.stage_label})`,
+                _meta: { "com.google.antigravity/ui": { label: conv.title } },
+              },
+            ],
+          });
+          showToast("Pinned to chat ✓");
+        } catch (_) {
+          showToast("Context unavailable");
+        }
+      }
+
+      function copyJumpPill(pillText) {
+        if (!pillText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pillText).then(
+            () => showToast("Copied pill ✓"),
+            () => showToast("Clipboard blocked")
+          );
+        }
+      }
+
+      function pulseBadgeSpec(pulse) {
+        if (pulse === "NEEDS_ALLOW") return { cls: "badge badge-warn", text: "⚠️ Needs Allow" };
+        if (pulse === "RUNNING") return { cls: "badge badge-run", text: "⚡ RUNNING" };
+        return { cls: "badge", text: "⏸ IDLE" };
+      }
+
+      function showError(msg) {
+        const box = document.getElementById("errorBox");
+        const txt = document.getElementById("errorText");
+        if (txt) txt.textContent = msg;
+        if (box) box.classList.remove("hidden");
+      }
+
+      function hideError() {
+        const box = document.getElementById("errorBox");
+        if (box) box.classList.add("hidden");
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.setAttribute("aria-selected", btn.dataset.tab === tab ? "true" : "false");
+        });
+        ["radar", "desk", "health"].forEach((name) => {
+          const panel = document.getElementById("panel-" + name);
+          if (panel) panel.classList.toggle("hidden", name !== tab);
+        });
+      }
+
+      function renderProjectDropdown(data) {
+        const sel = document.getElementById("projectSelect");
+        const projects = Array.isArray(data.available_projects) ? data.available_projects : [];
+        const current = data.selected_project || selectedProject || "ALL";
+        selectedProject = current;
+
+        const opts = [`<option value="ALL">All Projects (${projects.length})</option>`];
+        projects.forEach((name) => {
+          const selected = name.toLowerCase() === current.toLowerCase() ? " selected" : "";
+          opts.push(`<option value="${escapeHtml(name)}"${selected}>${escapeHtml(name)}</option>`);
+        });
+        sel.innerHTML = opts.join("");
+      }
+
+      function renderBanner(data) {
+        const b = data.banner || {};
+        const badge = document.getElementById("bannerBadge");
+        const proj = document.getElementById("bannerProject");
+        const link = document.getElementById("bannerLink");
+        const meta = document.getElementById("bannerMeta");
+        const stageTxt = document.getElementById("bannerStageText");
+        const copyBtn = document.getElementById("bannerCopyBtn");
+        const pinBtn = document.getElementById("bannerPinBtn");
+        const inspectBtn = document.getElementById("bannerInspectBtn");
+        const segs = [1, 2, 3, 4].map((i) => document.getElementById("trackSeg" + i));
+
+        const spec = pulseBadgeSpec(b.pulse);
+        badge.className = spec.cls;
+        badge.textContent = b.active ? spec.text : "⏸ All Lanes Idle";
+        proj.textContent = b.project || "Studio";
+        link.textContent = b.title || "No active worker chats";
+
+        if (b.active && b.link) {
+          link.href = b.link;
+          const waveExtra =
+            (b.running_count || 0) + (b.needs_allow_count || 0) > 1
+              ? ` · Wave: ${b.needs_allow_count} Allow / ${b.running_count} Run`
+              : "";
+          meta.textContent = `${(b.model || "").replace("gemini-4-", "")} · Step ${b.step_count || 0}${waveExtra}`;
+          stageTxt.textContent = `${b.stage_label || "Active"} (${b.stage_pct || 25}%)`;
+
+          copyBtn.classList.remove("hidden");
+          copyBtn.onclick = () => copyJumpPill(b.markdown_pill);
+
+          inspectBtn.classList.remove("hidden");
+          inspectBtn.onclick = () => inspectConversationInPlace(b.conversation_id);
+
+          if (hostCapabilities && hostCapabilities.updateModelContext) {
+            pinBtn.classList.remove("hidden");
+            pinBtn.onclick = () => pinConversationContext(b);
+          } else {
+            pinBtn.classList.add("hidden");
+          }
+
+          const filled = Math.max(1, Math.min(4, Math.round((b.stage_pct || 25) / 25)));
+          segs.forEach((seg, idx) => {
+            if (idx < filled - 1) seg.className = "seg seg-done";
+            else if (idx === filled - 1) {
+              seg.className = b.pulse === "NEEDS_ALLOW" ? "seg seg-warn" : "seg seg-active";
+            } else {
+              seg.className = "seg";
+            }
+          });
+        } else {
+          link.removeAttribute("href");
+          meta.textContent = `${(data.totals && data.totals.project_count) || 0} repos monitored`;
+          stageTxt.textContent = "Idle";
+          copyBtn.classList.add("hidden");
+          pinBtn.classList.add("hidden");
+          inspectBtn.classList.add("hidden");
+          segs.forEach((seg) => {
+            seg.className = "seg";
+          });
+        }
+      }
+
+      function renderRadar(data) {
+        const all = Array.isArray(data.conversations) ? data.conversations : [];
+        document.getElementById("radarCount").textContent = `(${all.length})`;
+
+        const filtered = all.filter((c) => {
+          if (pulseFilter === "NEEDS_ALLOW" && c.pulse !== "NEEDS_ALLOW") return false;
+          if (pulseFilter === "RUNNING" && c.pulse !== "RUNNING") return false;
+          if (pulseFilter === "HUBS" && !c.is_control_hub) return false;
+          if (searchQuery) {
+            const hay = `${c.project} ${c.title} ${c.pulse}`.toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        });
+
+        const container = document.getElementById("radarContainer");
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="state-panel">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <div>No conversations match the active filter.</div>
+              <button type="button" id="emptyResetBtn">Show All Sessions</button>
+            </div>`;
+          const resetBtn = document.getElementById("emptyResetBtn");
+          if (resetBtn) {
+            resetBtn.onclick = () => {
+              pulseFilter = "ALL";
+              searchQuery = "";
+              document.getElementById("radarSearch").value = "";
+              syncPulseFilterButtons();
+              renderRadar(snapshot);
+            };
+          }
+          return;
+        }
+
+        const canPin = Boolean(hostCapabilities && hostCapabilities.updateModelContext);
+        const rowsHtml = filtered
+          .map((c) => {
+            const spec = pulseBadgeSpec(c.pulse);
+            const privIcon = c.is_private ? ' <span title="Closed-source privacy airlock">🔒</span>' : "";
+            const pinHtml = canPin
+              ? `<button type="button" data-pin="${escapeHtml(c.conversation_id)}" title="Pin session pill to chat">Pin</button>`
+              : "";
+            return `
+              <div class="list-row">
+                <div class="banner-left">
+                  <span class="${spec.cls}">${spec.text}</span>
+                  <span class="chip">${escapeHtml(c.project)}${privIcon}</span>
+                  <a href="${escapeHtml(c.link)}" target="_top" class="jump-link" title="Jump to ${escapeHtml(c.title)}">${escapeHtml(c.title)}</a>
+                </div>
+                <div class="controls">
+                  <span class="meta-mono">${c.step_count} steps · ${escapeHtml(c.updated_at)}</span>
+                  <button type="button" data-copy="${escapeHtml(c.conversation_id)}" title="Copy Markdown conversation:// jump pill" aria-label="Copy link">📋</button>
+                  ${pinHtml}
+                  <button type="button" data-inspect="${escapeHtml(c.conversation_id)}" title="Inspect transcript progress in place">Details</button>
+                </div>
+              </div>`;
+          })
+          .join("");
+
+        container.innerHTML = `<div class="boxed-list">${rowsHtml}</div>`;
+
+        container.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.onclick = () => {
+            const target = all.find((x) => x.conversation_id === btn.dataset.copy);
+            if (target) copyJumpPill(target.markdown_pill);
+          };
+        });
+        container.querySelectorAll("[data-pin]").forEach((btn) => {
+          btn.onclick = () => {
+            const target = all.find((x) => x.conversation_id === btn.dataset.pin);
+            if (target) pinConversationContext(target);
+          };
+        });
+        container.querySelectorAll("[data-inspect]").forEach((btn) => {
+          btn.onclick = () => inspectConversationInPlace(btn.dataset.inspect);
+        });
+      }
+
+      async function inspectConversationInPlace(cid) {
+        if (!cid || !snapshot) return;
+        const local = (snapshot.conversations || []).find((x) => x.conversation_id === cid);
+        if (local) renderDrawer(local);
+        if (isConnected && local && !local.is_private) {
+          await callPulse({ conversation_id: cid });
+        }
+      }
+
+      function renderDrawer(conv) {
+        const drawer = document.getElementById("detailDrawer");
+        const heading = document.getElementById("drawerTitle");
+        const body = document.getElementById("drawerContent");
+        if (!drawer || !conv) return;
+
+        heading.textContent = `${conv.project} — ${conv.title} (${conv.conversation_id.slice(0, 8)})`;
+        const artText = conv.is_private
+          ? `Artifacts: ${conv.artifact_count} (filenames hidden by closed-source privacy airlock)`
+          : `Artifacts (${conv.artifact_count}): ${(conv.artifacts || []).join(", ") || "none"}`;
+
+        const stepsHtml =
+          !conv.is_private && Array.isArray(conv.recent_steps) && conv.recent_steps.length
+            ? conv.recent_steps
+                .map(
+                  (s) =>
+                    `<div>#${s.step_index} [${escapeHtml(s.type)}] ${escapeHtml(s.status)}${s.snippet ? " — " + escapeHtml(s.snippet) : ""}</div>`
+                )
+                .join("")
+            : "";
+
+        body.innerHTML = `
+          <div>Model: ${escapeHtml(conv.model)} · Stage: ${escapeHtml(conv.stage_label)} (${conv.stage_pct}%) · Errors: ${conv.error_steps}</div>
+          <div>Pulse: ${escapeHtml(conv.pulse)} — ${escapeHtml(conv.pulse_note)}</div>
+          <div>${escapeHtml(artText)}</div>
+          ${stepsHtml}`;
+        drawer.classList.remove("hidden");
+      }
+
+      function renderDesk(data) {
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const t = data.totals || {};
+        document.getElementById("deskCount").textContent = `(${projects.length})`;
+
+        document.getElementById("deskKpis").innerHTML = `
+          <div class="kpi-box">
+            <div class="kpi-label">Monitored Repos</div>
+            <div class="kpi-val">${t.clean_count || 0} / ${t.project_count || 0} Clean</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Open TODOs (T)</div>
+            <div class="kpi-val">${t.todo || 0}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Bugs / Friction (B / F)</div>
+            <div class="kpi-val">${t.bugs || 0} / ${t.friction || 0}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Tech Debt / Private</div>
+            <div class="kpi-val">${t.debt || 0} D · ${t.private_count || 0} 🔒</div>
+          </div>`;
+
+        const canOpenTodo = !isGlobalSurface();
+        const tbody = document.getElementById("deskTableBody");
+        tbody.innerHTML = projects
+          .map((p) => {
+            const c = p.counts || {};
+            const lock = p.is_private ? ' <span title="Closed-source repository">🔒</span>' : "";
+            const treeLabel = p.clean_tree ? "Clean" : `${p.dirty_count} dirty`;
+            const treeBadge = p.clean_tree ? "badge-ok" : "badge-warn";
+            const handoffTag = p.handoff_active ? ' <span class="badge badge-warn">HANDOFF</span>' : "";
+            const todoBtn =
+              canOpenTodo && !p.is_private && p.todo_uri
+                ? `<button type="button" data-open-todo="${escapeHtml(p.todo_uri)}" title="Open ${escapeHtml(p.name)} .Development/TODO.md in Side Panel">Open TODO.md</button>`
+                : "";
+            return `
+              <tr>
+                <td><strong>${escapeHtml(p.name)}</strong>${lock}${handoffTag}</td>
+                <td class="meta-mono">${c.todo || 0} / ${c.bugs || 0} / ${c.friction || 0} / ${c.debt || 0}</td>
+                <td><span class="badge ${treeBadge}">${escapeHtml(p.standards_version)} · ${escapeHtml(treeLabel)}</span></td>
+                <td>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <span style="color: var(--fg-secondary);">${escapeHtml(p.top_focus)}</span>
+                    ${todoBtn}
+                  </div>
+                </td>
+              </tr>`;
+          })
+          .join("");
+
+        tbody.querySelectorAll("[data-open-todo]").forEach((btn) => {
+          btn.onclick = () => openProjectTodo(btn.dataset.openTodo);
+        });
+      }
+
+      function renderHealth(data) {
+        const h = data.health || {};
+        const pct = Math.min(100, Math.round(((h.agents_md_bytes || 0) / (h.max_rule_bytes || 24000)) * 1000) / 10);
+        const holdOk = h.within_phase_hold !== false;
+        const syncOk = h.in_sync !== false;
+        const toolsMap = h.host_tools || {};
+        const toolChips = Object.keys(toolsMap)
+          .map(
+            (name) =>
+              `<span class="badge ${toolsMap[name] ? "badge-ok" : "badge-warn"}">${escapeHtml(name)} ${toolsMap[name] ? "✓" : "–"}</span>`
+          )
+          .join(" ");
+
+        document.getElementById("healthList").innerHTML = `
+          <div class="list-row" style="flex-direction: column; align-items: stretch;">
+            <div class="banner-row">
+              <strong>Global Rule Budget (<code>AGENTS.md</code>)</strong>
+              <span class="meta-mono" style="color: ${holdOk ? "var(--fg-success)" : "var(--fg-warning)"};">
+                ${h.agents_md_bytes || 0} / ${h.max_rule_bytes || 24000} B (${h.headroom_bytes || 0} B headroom)
+              </span>
+            </div>
+            <div class="meter"><div class="meter-fill" style="width: ${pct}%;"></div></div>
+            <div class="meta-mono">Hold gate: &lt;= ${h.phase_hold_bytes || 20000} B · Plugin: ${escapeHtml(h.plugin_display_name || "")} v${escapeHtml(h.plugin_version || "1.0.0")}</div>
+          </div>
+          <div class="list-row">
+            <span>MCP Schema Diet (<code>&lt;= 2</code> tools, <code>&lt; ${h.schema_token_cap || 300}</code> tokens)</span>
+            <span class="badge badge-ok">${h.mcp_tool_count || 2} tools · ~${h.model_schema_tokens || 0} model / ~${h.total_schema_tokens || 0} total tokens</span>
+          </div>
+          <div class="list-row">
+            <span>Global Plugin Inventory &amp; Sync Parity</span>
+            <span class="badge ${syncOk ? "badge-ok" : "badge-warn"}">${h.skill_count || 0} skills · ${h.hook_count || 0} hooks · ${h.mcp_server_count || 1} MCP (${syncOk ? "Synced ✓" : "Drift"})</span>
+          </div>
+          <div class="list-row">
+            <span>Sidebar Shortcut</span>
+            <span class="meta-mono">${
+              h.sidebar_shortcut_enabled
+                ? "On (Left Sidebar + Right Side Panel)"
+                : "Off (Right Side Panel only) · opt in via /mission-control or foundry.config.json"
+            }</span>
+          </div>
+          <div class="list-row">
+            <span>Conversation Radar Data Source</span>
+            <span class="meta-mono">${escapeHtml(h.radar_mode || "Zero-Prompt Brain Transcript Mode")}</span>
+          </div>
+          <div class="list-row">
+            <span>Host Toolchains</span>
+            <div class="controls">${toolChips}</div>
+          </div>`;
+      }
+
+      function renderSnapshot(data) {
+        snapshot = data;
+        if (data.generated_at) {
+          document.getElementById("updatedStamp").textContent = "Updated " + data.generated_at.slice(11, 19) + "Z";
+        }
+        renderProjectDropdown(data);
+        renderBanner(data);
+        renderRadar(data);
+        renderDesk(data);
+        renderHealth(data);
+        if (data.selected_conversation) {
+          renderDrawer(data.selected_conversation);
+        }
+      }
+
+      function syncPulseFilterButtons() {
+        document.querySelectorAll(".pulse-filter").forEach((btn) => {
+          const active = btn.dataset.pfilter === pulseFilter;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+          btn.classList.toggle("btn-flat", !active);
+        });
+      }
+
+      function startAutoTimer() {
+        stopAutoTimer();
+        if (!autoRefresh || document.hidden) return;
+        autoTimer = setInterval(() => {
+          if (!document.hidden && autoRefresh) {
+            callPulse();
+          }
+        }, AUTO_INTERVAL_MS);
+      }
+
+      function stopAutoTimer() {
+        if (autoTimer !== null) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.onclick = () => setActiveTab(btn.dataset.tab);
+      });
+      document.querySelectorAll(".pulse-filter").forEach((btn) => {
+        btn.onclick = () => {
+          pulseFilter = btn.dataset.pfilter;
+          syncPulseFilterButtons();
+          if (snapshot) renderRadar(snapshot);
+        };
+      });
+      document.getElementById("radarSearch").oninput = (e) => {
+        searchQuery = String(e.target.value || "").trim().toLowerCase();
+        if (snapshot) renderRadar(snapshot);
+      };
+      document.getElementById("projectSelect").onchange = (e) => {
+        selectedProject = e.target.value;
+        callPulse();
+      };
+      document.getElementById("autoBtn").onclick = (e) => {
+        autoRefresh = !autoRefresh;
+        e.currentTarget.textContent = autoRefresh ? "Auto: 10s ●" : "Auto: Off ○";
+        if (autoRefresh) startAutoTimer();
+        else stopAutoTimer();
+      };
+      document.getElementById("refreshBtn").onclick = () => callPulse();
+      document.getElementById("retryBtn").onclick = () => callPulse();
+      document.getElementById("drawerCloseBtn").onclick = () => {
+        document.getElementById("detailDrawer").classList.add("hidden");
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopAutoTimer();
+        else if (autoRefresh) startAutoTimer();
+      });
+      window.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        if (e.key === "Escape") {
+          document.getElementById("detailDrawer").classList.add("hidden");
+          return;
+        }
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        if (e.key === "r" || e.key === "R") callPulse();
+        else if (e.key === "1") setActiveTab("radar");
+        else if (e.key === "2") setActiveTab("desk");
+        else if (e.key === "3") setActiveTab("health");
+      });
+
+      async function connectHost() {
+        try {
+          const initRes = await sendRpcRequest("ui/initialize", {
+            protocolVersion: PROTOCOL_VERSION,
+            appInfo: { name: "Foundry Mission Control", version: "0.4.0" },
+            appCapabilities: { availableDisplayModes: ["inline"] },
+          });
+          isConnected = true;
+          if (initRes && typeof initRes === "object") {
+            hostCapabilities = initRes.hostCapabilities || {};
+            if (initRes.hostContext) applyHostContext(initRes.hostContext);
+          }
+          syncSurfaceChrome();
+          if (snapshot) renderDesk(snapshot);
+          sendRpcNotification("ui/notifications/initialized");
+          startAutoTimer();
+          setTimeout(() => {
+            if (!snapshot) callPulse();
+          }, 350);
+        } catch (_) {
+          document.getElementById("updatedStamp").textContent = "Standalone preview";
+        }
+      }
+
+      connectHost();
+    })();
+  </script>
+</body>
+</html>

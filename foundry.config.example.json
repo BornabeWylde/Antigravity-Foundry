@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "studio_name": "Your Studio",
+  "studio_slug": "your-studio",
+  "author_name": "Your Name",
+  "github_handle": "",
+  "projects_root": "~/Projects",
+  "clones_root": "~/Projects/Clones",
+  "foundry_path": "",
+  "default_license": "MIT",
+  "guardrail_style": "structured",
+  "standards_scope": "global",
+  "experience_level": "guided",
+  "visual_style": "native-clean",
+  "sidebar_dashboard_shortcut": false,
+  "antigravity_surfaces": ["app", "ide"],
+  "host": {
+    "os": "linux",
+    "os_display": "Linux",
+    "shell": "bash",
+    "python_cmd": "python3",
+    "container_engine": "docker",
+    "toolchains": {}
+  },
+  "plugins_dir": "~/.gemini/config/plugins",
+  "standards_plugin_name": "your-studio-standards",
+  "private_projects": [],
+  "ignored_project_dirs": ["Foundry", "Clones", "Exports", "_Legacy"]
+}

@@ -1,0 +1,46 @@
+---
+name: audit
+description: >-
+  Run the gated 7-Pass Codebase Audit Ladder with run_workflow parallel
+  read-only recon, per-pass /approve gates, Logic-Frozen commits, and Zero
+  Invented Churn. Use on /audit.
+---
+
+# 🔍 Workflow: Periodic 7-Pass Codebase Audit (`/audit`)
+
+## Purpose
+Prevent long-term entropy without mega-refactor regressions by combining fast **native `run_workflow` parallel read-only multi-agent recon** with a disciplined **7-Pass Audit Ladder**—applying, verifying, and committing strictly **one pass at a time** with state persisted in `.Development/04-QA-Triage/Audit-YYYY-MM-DD.md`.
+
+## Strict Airlocks
+- **Zero Invented Churn ("Clean Pass" Rule):** Never fabricate nitpicks or pointless refactors. If a pass has no real issues, state **`✅ Clean — no action needed`** and advance cleanly.
+- **Strict `/approve` Gate:** Every pass runs **read-only** first, presents findings, and **STOPS** for `/approve` (or skip/defer) before editing code.
+- **Separate Commit Risk Modes:** Never mix **Logic-Frozen** passes (`2`, `3`, `6`) with **Behavior-Changing** passes (`4`, `5`) in one commit.
+- **Foundry Isolation:** Never read, modify, or run commands inside `{{FOUNDRY_PATH}}` from a sibling project session.
+
+## Entry, Parallel Read-Only Recon (`run_workflow`) & Tracker
+1. State `[Stage: Verify | Mode: audit]`.
+2. Check `.Development/04-QA-Triage/` for an active `Audit-*.md` tracker (offer to resume if found); otherwise ask whether to run **Full 7-Pass Audit**, **Mini-Audit (Passes 2 → 6 → 7)**, or **Single Pass (`1`–`7`)**.
+3. **Parallel Read-Only Baseline Recon (`run_workflow`):** When Antigravity's `run_workflow` tool is available (read the built-in `run-workflow` skill first), fan out 4 read-only recon lenses via `await parallel(...)` (`subagent_type="research"`, `workspace="inherit"`): (1) Dead Code & Duplication, (2) Architecture & File Order, (3) Security, Zero-Leak Privacy & Portability, and (4) Hot-Path Performance & Type Contracts.
+   - **Single-Agent Fallback:** If `run_workflow` is unavailable or running a Single Pass, execute the read-only scan directly in this agent with identical output tables.
+4. Create/update `.Development/04-QA-Triage/Audit-YYYY-MM-DD.md` tracking each pass (`pending` / `clean` / `done` / `skipped`) and commit hash.
+
+## Model Pacing Stop-Gap
+- **Passes 1, 2, 6, 7** → Run on your default model.
+- **Passes 3, 4, 5** → **Only if not already on a higher-reasoning model**, **STOP** once before Pass 3 with `> [!IMPORTANT]` recommending a higher-reasoning tier (`continue` / `stay`), and emit a 1-line `> [!TIP]` reminder to step back down before Pass 6.
+
+## The 7-Pass Audit Ladder (Strict Order)
+
+| Pass | Name | Risk Mode | Scope |
+| :--- | :--- | :--- | :--- |
+| **1** | **Baseline, Deps & Test Safety Net** | Read-Only → Tests | Verify clean build/tests; flag unused/vulnerable deps; add characterization tests before refactoring. |
+| **2** | **Dead Code, Duplication & Entropy** | Logic-Frozen | Unused files/exports/CSS/assets; dead commented code; Hub-on-Second-Consumer deduplication. |
+| **3** | **Architecture & Structural Hygiene** | Logic-Frozen | Pure OS-agnostic core vs. thin adapters; god-files; circular imports; canonical top-to-bottom file order; `architecture.md` parity. |
+| **4** | **Correctness, Security, Privacy & Portability** | Behavior-Changing | Non-test `.unwrap()`/empty `catch {}`/races; single-machine assumptions; atomic state writes; **P0 Zero-Leak Privacy Gate:** zero-collection audit + unit-tested `scrub_sensitive_text()` (hostnames, usernames/home paths, IPs/MACs, emails, serials, tokens/JWTs/keys/DB URLs) + read-only `--diagnostics` zero-leak proof. |
+| **5** | **Performance, Memory & Hot Paths** | Targeted Optimization | UI/audio/main-loop blocking I/O, busy polling, hot-path clones/allocations, N+1 queries, leaked signals/timers. |
+| **6** | **Type Contracts, Annotations & Anti-Slop** | Logic-Frozen | Kill `any`; machine-readable boundary contracts (LuaLS, JSDoc, PEP 484, `///` rustdoc, strict TS/GDScript, Go doc, C# `Nullable`, `clang-tidy`, `@NullMarked`); strip narration comments. |
+| **7** | **Storefront, Metadata & Desk Sync** | Docs & Assets | `README.md` spine/badges, `CHANGELOG.md`, `LICENSE`, `ui-ux` 10-pillar & `art-direction` SVG/contact-sheet hygiene, Desk v2 cleanup, and full `/verify`. |
+
+## Per-Pass Gate Loop
+1. Report `Severity | File:Line | Issue | Proposed Fix` (or `✅ Clean — no action needed`).
+2. **STOP** for `/approve` (apply), skip, or defer to `.Development/Technical-Debt.md`.
+3. Apply strictly within Pass `N`'s risk mode, run `/verify`, commit Pass `N` separately, update `Audit-YYYY-MM-DD.md`, and **STOP** before Pass `N+1`.

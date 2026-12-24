@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "pkief.material-icon-theme",
+    "usernamehw.errorlens",
+    "bierner.markdown-preview-github-styles",
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "tamasfe.even-better-toml"
+  ]
+}

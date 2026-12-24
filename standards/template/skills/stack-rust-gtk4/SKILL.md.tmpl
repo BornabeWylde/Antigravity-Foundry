@@ -1,0 +1,17 @@
+---
+name: stack-rust-gtk4
+description: >-
+  Layer 2 Rust + GTK4 / Libadwaita SSoT: modern Adw 1.x widgets, Pango markup
+  safety, non-blocking GLib main loop, Wayland portability, and Freedesktop
+  metadata. Load before editing GTK4 code.
+---
+
+# 🖥️ Layer 2 Standard — Rust + GTK4 / Libadwaita (`stack-rust-gtk4`)
+
+*Pair with `stack-rust-core` (workspace lints, `*-core` boundary, scrubbed diagnostics) and `ui-ux`.*
+
+## Widget, Threading & Wayland Rules
+- **Modern Libadwaita:** Use `AdwToolbarView`, `AdwNavigationSplitView`, `AdwPreferencesDialog`, `AdwAlertDialog`, `AdwToastOverlay`, and `AdwStatusPage` (avoid deprecated GTK3-era `GtkDialog` or nested frame walls).
+- **Pango Markup Safety:** Escape dynamic strings (`glib::markup_escape_text`) before setting `ActionRow`/`ExpanderRow` titles or subtitles (`&`, `<`, `>` crash/corrupt Pango parsing if unescaped).
+- **Non-Blocking GLib Main Loop & Zero Idle CPU:** Never run blocking file/network/subprocess I/O on the GTK thread; dispatch off-thread and deliver updates via `glib::MainContext` channels. Attach animations to widget frame clocks only while active (`0%` idle CPU) and honor `gtk-enable-animations` / reduced motion.
+- **Wayland & Cross-DE Portability:** Never assume global window coordinates, X11 `xdotool`, or a single Linux distro/GPU; use `ashpd` (`xdg-desktop-portal`) and standard `data/<app-id>.{desktop,metainfo.xml,svg}` Freedesktop metadata (`appstreamcli validate`, `desktop-file-validate`).

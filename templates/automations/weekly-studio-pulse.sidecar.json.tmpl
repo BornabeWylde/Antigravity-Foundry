@@ -1,0 +1,22 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=America/New_York 0 9 * * 1",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Inside {{FOUNDRY_PATH}}, run a strictly read-only Weekly Studio Pulse: (1) execute `{{PYTHON_CMD}} \"{{FOUNDRY_PATH}}/scripts/audit-portfolio.py\"` and `{{PYTHON_CMD}} \"{{FOUNDRY_PATH}}/scripts/audit-portfolio.py\" --check-host`, (2) inspect sibling `{{PROJECTS_ROOT}}/*/.Development/01-References/Standard-Candidates.md` files read-only (strictly respecting private_projects closed-source privacy — never surface proprietary schemas, business logic, or internal code), and (3) output a concise dashboard covering Portfolio PASS/WARN/FAIL drift, Host Toolchain drift, and pending Studio Standard candidates without modifying any files."
+  ],
+  "restart_policy": "always",
+  "display_name": "Weekly Studio Pulse",
+  "description": "Every Monday at 9:00 AM, runs a strictly read-only Foundry portfolio drift audit, host toolchain check, and Studio Standard candidate harvest.",
+  "agent_permissions": {
+    "workspace_uris": [
+      "file://{{FOUNDRY_PATH}}"
+    ],
+    "access_grants": [
+      "command({{PYTHON_CMD}} {{FOUNDRY_PATH}}/scripts/audit-portfolio.py)",
+      "read_file({{PROJECTS_ROOT}})"
+    ]
+  }
+}

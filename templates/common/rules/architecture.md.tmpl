@@ -1,0 +1,25 @@
+---
+trigger: always_on
+---
+
+# 🏗️ {{PROJECT_NAME}} — Codebase Architecture & Canonical Hub Map
+
+## ⚖️ Architectural Principles
+1. **Thin Core & Hub-on-Second-Consumer (YAGNI):** Keep helpers module-private until a second domain module genuinely needs them. Promote shared utilities into canonical hubs only on the second consumer.
+2. **OS-Agnostic Core Boundary:** Keep pure domain/business logic free of OS-specific or UI toolkit imports so future cross-OS expansion never requires a rewrite.
+3. **Full-Loop Self-Diagnostics & Zero-Leak First-Class:** Route subsystem lifecycle logs (`INFO`/`WARN`/`ERROR`), atomic `last-crash.log` panic capture, and read-only diagnostics bundles through a dedicated diagnostics + `scrub_sensitive_text()` module (never scatter ad-hoc log scrubbing).
+
+## 🗺️ Canonical Hub Map
+*(Update this table whenever a canonical module or public hub is added, renamed, or retired.)*
+
+| Module / Path | Owns | Key Consumers |
+| :--- | :--- | :--- |
+| `{{CORE_MODULE}}` | Core domain logic & state | UI / CLI / Daemon adapters |
+| `{{DIAGNOSTICS_MODULE}}` | Bounded rotating logs, `last-crash.log`, read-only bundle, Zero-Leak `scrub_sensitive_text()` | UI / CLI / `/triage` |
+| `{{ADAPTER_MODULE}}` | OS / UI / transport adapter | Entry point |
+
+## 📚 Ground Truth Research Ladder
+1. Local source code & tests in this workspace.
+2. Installed crate/package manifests and lockfiles (`Cargo.toml` / `package.json` / `go.mod` / `pyproject.toml`).
+3. Read-only upstream reference repos under `{{CLONES_PATH}}` (if any).
+4. Official upstream documentation (`search_web` only when local truth is insufficient).

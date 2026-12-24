@@ -1,0 +1,21 @@
+---
+name: approve
+description: >-
+  Execute the pending direct-chat proposal or approved plan artifact strictly
+  within scope. Use when the user invokes /approve.
+---
+
+# ⚡ Workflow: Approve Proposal (`/approve`)
+
+> **Workspace Override:** If the active workspace defines `.agents/skills/approve/SKILL.md`, stop and follow that workspace-local override instead of this global skill.
+
+## Purpose
+Unlock product code or workspace governance edits to execute the exact pending proposal or `implementation_plan_{slug}.md` presented in the immediately preceding turn.
+
+## Execution Rules
+1. **Verify Pending Proposal:** If there is NO pending proposal or plan artifact from the prior turn, **HALT** and state: `"No pending proposal found to approve."`
+2. **Execute Strictly Within Scope:**
+   - State `[Stage: Build | Mode: approved]` (or `[Stage: Meta | Mode: approved]` for `/meta` governance).
+   - Read `.agents/rules/agent.md` to resolve **Stack Standard**, **Verify**, and **License** (plus declared `stack-*`, `ui-ux`, or `art-direction` skills when relevant).
+   - Edit strictly the approved files following Pillar F contracts, canonical top-to-bottom file order, and Zero-Leak `scrub_sensitive_text()` hygiene.
+3. **Close-of-Batch Verification:** Run the workspace's sandboxed verification checks from `.agents/rules/agent.md`, update `.Development/` ledgers if items completed, and report verification results concisely.

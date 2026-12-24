@@ -1,0 +1,27 @@
+# Machine-local Foundry config & personalized quickstart
+# (Comment these out only if you want to commit machine config in a private fork.)
+# Keep any personal GitHub backup of Foundry PRIVATE: standards/<studio>-standards/
+# contains your local host paths and ecosystem matrix.
+foundry.config.json
+QUICKSTART.md
+
+# Local-only desk and editor configs (.agents/ IS tracked in Antigravity-Foundry)
+.Development/
+.vscode/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Editor / OS artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/

@@ -1,0 +1,26 @@
+---
+name: triage
+description: >-
+  Inspect Ctrl+Shift+L support report bundles, --diagnostics, crash logs, and
+  Zero-Leak ScrubCounts to diagnose root causes and propose minimal fixes
+  (DIAGNOSIS ONLY). Use on /triage.
+---
+
+# 🩺 Workflow: Self-Diagnostics & End-User Support Triage (`/triage`)
+
+> **Workspace Override:** If the active workspace defines `.agents/skills/triage/SKILL.md`, stop and follow that workspace-local override instead of this global skill.
+
+## Purpose
+Close the **End-User → Developer Support Loop** cleanly: turn a **`Ctrl+Shift+L`** (**Logs & Diagnostics → Copy / Save Report**) bundle, `--diagnostics` / `/diag` output, or local crash log into an exact `file:line` root-cause diagnosis without prematurely modifying code.
+
+## Execution Steps
+1. **Stage Declaration (DIAGNOSIS ONLY):** State `[Stage: Verify | Mode: triage]`. Do **NOT** edit product code during `/triage`.
+2. **Inspect `--diagnostics`, Support Bundles & Crash Logs First:**
+   - Read `.agents/rules/agent.md` to resolve **Diagnostics** targets.
+   - Inspect any user-pasted support bundle, `last-crash.log`, rotating state-dir logs, or headless read-only `--diagnostics` / `/diag` output FIRST.
+   - **Zero-Leak Scrubber Audit:** Confirm `scrub_sensitive_text()` redacted hostnames, usernames/home paths, IPs/MACs, emails, serials, and tokens/keys cleanly (flag any leak immediately as a `🔴 Critical` P0 bug!).
+3. **Evidence-Based Root-Cause Trace & Sibling Sweep:**
+   - Trace the exact `file:line` failure path (labeling any unverified deduction `Hypothesis`).
+   - Grep the workspace for sibling occurrences of the same API/state bug so all occurrences get fixed together.
+4. **Propose Minimal Fix + Regression Test & STOP:**
+   - Log confirmed bugs in `.Development/Bug-Ledger.md` (`🔴`/`🟠`/`🟡`/`⚪` + `Where:` + `Logged:`), propose the minimal fix + regression test, and **STOP** for `/approve` before editing code.

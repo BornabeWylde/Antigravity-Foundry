@@ -1,0 +1,61 @@
+---
+name: hub
+description: >-
+  Permanent pinned per-project 🎛️ Hub ($ANTIGRAVITY_PROJECT_ID): Desk v2 pulse,
+  Guided Layer Gate, pre-briefed worker dispatch, zero-prompt Auto-Watch, and
+  Advance & Archive. Use on /hub.
+---
+
+# 🎛️ Workflow: Per-Project Command Hub (`/hub`)
+
+## Purpose
+Serve as this project's permanent pinned **`🎛️ Hub`** conversation — keeping brainstorming, prioritization, Desk v2 ledgers, and progress tracking clean forever while delegating feature, fix, meta, audit, and upgrade execution into fresh, disposable, pre-briefed worker chats.
+
+## Strict Airlocks
+- **Strict Project Scope & Foundry Isolation:** EVERY `ConversationService` command MUST pass `--current-project` (`$ANTIGRAVITY_PROJECT_ID`). NEVER list, inspect, spawn, rename, or archive conversations belonging to any other project, and NEVER read, modify, or run commands inside `{{FOUNDRY_PATH}}`.
+- **Hard `/meta` Airlock (NEVER Edit Governance Here):** `/meta` is **NEVER** executed inside `🎛️ Hub`, `💡 Brainstorming`, or `🛰️ Mission Control`. If `/meta` is invoked here, politely decline in-place edits and offer to spawn a fresh disposable **`🛠️ Meta — <Topic>`** worker chat (`--current-project`, `--model auto`, `/meta` alone on the **very last line** of its starter prompt) scoped strictly to project-specific governance/overrides that Foundry doesn't manage globally.
+- **Keep Hub Clean (No Heavy Coding Here):** Handle ideas, triage routing, Desk v2 ledger updates, and worker coordination in `🎛️ Hub`. Spawn a fresh worker chat for multi-file implementation.
+- **Confirm Before Spawning or Mutating Chats:** Propose exact worker title, verified direct model ID, and concise starter brief before calling `create` (unless explicitly commanded to launch right away). Never call `delete` without explicit user confirmation (`--yes`).
+- **Sandbox Split:** `conversations_ctl.py inspect` and `read_file` on `<appDataDir>/brain/<id>/` run **sandboxed**. Only standalone `ConversationService` HTTP calls (`list`, `get`, `create`, `rename`, `complete`, `archive`, `update`, `delete`) use `BypassSandbox: true` when sandbox blocks localhost HTTP.
+
+## Shared Helper Path
+Resolve `<skill_dir>` to this `SKILL.md`'s folder (either `{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub` in `global` mode or `.agents/skills/hub` in `projects-only` mode):
+```bash
+{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py"
+```
+
+## Standardized Sidebar Naming & Plan-Agnostic Models
+
+| Role / Lane | Standard Title Pattern | On `/wrapup` (`Mode: done`) | Default Model Flag |
+| :--- | :--- | :--- | :--- |
+| **Permanent Hub *(pinned)*** | `🎛️ Hub` | Protected *(never auto-renamed/archived)* | *(Current chat)* |
+| **Ordered Phase / Layer** | `📐 Phase N` · `🚀 Layer N — <Topic>` | `✅ Phase N` · `✅ Layer N — <Topic>` | `--model auto` *(or `pro` / higher-reasoning tier for heavy arch)* |
+| **Feature / Fix / Meta** | `🚀 Feature — <Topic>` · `🩺 Fix — <Topic>` · `🛠️ Meta — <Topic>` | `✅ Feature` · `✅ Fix` · `✅ Meta — <Topic>` | `--model auto` *(or `pro` / higher-reasoning tier for deep bugs)* |
+| **Audit / Review / Upgrade** | `🔍 Audit — <YYYY-MM>` · `🧭 Review — <Topic>` · `🔄 Upgrade — vX.Y.Z` | Leading `✅` | `--model auto` *(or `pro` for Passes 3–5)* |
+
+---
+
+## Execution Steps
+
+### 1. Project Pulse & Hub Pin Check
+- State `[Stage: Manage | Mode: hub]`.
+- When the `{{STANDARDS_PLUGIN_NAME}}_mission-control` MCP server (`studio_dashboard`) is available, call `studio_dashboard` scoped to this project (`{"project": "<ProjectName>"}`) on entry so **Foundry Mission Control** opens/refreshes in the right Side Panel.
+- Read `.agents/rules/agent.md`, `.Development/TODO.md`, `.Development/Bug-Ledger.md`, `.Development/Friction-Log.md`, `.Development/Technical-Debt.md`, and `.Development/03-Planning/HANDOFF.md` (if present).
+- List this project's active chats (`BypassSandbox: true`): `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" list --current-project --all-pages`.
+- If not titled `🎛️ Hub` / pinned yet, offer `update --current --title "🎛️ Hub" --pin`. Render a compact **Project Hub Pulse** (`T/B/F/D` counts, `HANDOFF.md`, live `[Title](conversation://<id>)` links).
+
+### 2. Guided One-Step-at-a-Time Layer Gate *(Mandatory Before Spawning Layer N+1)*
+Before launching `Layer N+1` (or `Phase N+1`), check whether `Layer N` still has a `RUN_STATE_RUNNING` worker, an unarchived `03-Planning/HANDOFF.md`, an unchecked item in `TODO.md`, or open blocking `🔴 Critical` / `🟠 High` bugs. If incomplete, **gently STOP** and link the active chat before jumping ahead.
+
+### 3. Spawn Pre-Briefed Disposable Worker Chats
+- Include exact scope & acceptance criteria, **Shared-Kit Boundary & Rule-of-Two Guardrail** (brief workers on `<studio_slug>-kit-<lang>` vs. app-local boundaries, flag cross-app diagnostics/scrubber/chrome upgrades as shared-kit candidates rather than duplicating code locally, keep plumbing local on a 1st public app in a language, suggest `<studio_slug>-kit-<lang>` on the 2nd, and never share OSS kits into `private_projects`), adaptive `ui-ux` / `art-direction` + `generative_ui` mockup cue for UI tasks, `/approve` stop-gate reminder (in `{{GUARDRAIL_STYLE}}` mode), `/wrapup Mode: done` closure cue, and place the executable entry `/command` (`/kickoff`, `/new-feature`, `/triage`, `/meta`, `/audit`, `/review`, `/upgrade-project`) alone on the **very last line** (Trailing Slash-Command Rule).
+- Launch with `--current-project --model auto` and return clickable **`[Title](conversation://<id>)`**.
+
+### 4. Optional Zero-Prompt Auto-Watch Pattern *(Native `schedule` + Sandboxed `read_file`)*
+- Schedule native **`schedule`** (`DurationSeconds: 30`/`60` or `*/2 * * * *`, `IsDaemon: false` — never shell `sleep`) and inspect `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` + plan artifacts via sandboxed `read_file` (or `conversations_ctl.py inspect <worker-id>`) with **zero per-UUID permission prompts**; cancel via `manage_task` once paused or done.
+
+### 5. Audit Completed Workers & Advance & Archive Rhythm
+- Run sandboxed `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" inspect <worker-id> --tail 6`; if the worker improved reusable diagnostics, scrubbing, or chrome across ≥2 public apps in that language, log a `<studio_slug>-kit-<lang>` candidate in `.Development/01-References/Standard-Candidates.md`.
+- **Advance & Archive Rhythm:** Once the user confirms a `✅` worker is complete / ready for the next phase:
+  1. **Archive** the completed chat (`archive <worker-id>`, or `complete <worker-id> --archive` if missing `✅`), and
+  2. **Spawn** the next phase/layer worker cleanly (Step 3). Never rename or archive `🎛️ Hub`.

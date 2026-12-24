@@ -1,0 +1,31 @@
+---
+trigger: always_on
+---
+
+# 📋 {{PROJECT_NAME}} — Project Charter & Local Boundaries
+
+> **Global Standards Inherited:** Machine host truth, universal agent operating rules (stance, pacing, airlocks, QA, triage, desk format), the 6 Craftsmanship Pillars (A–F), and your Ecosystem Matrix are automatically loaded from **`{{STANDARDS_PLUGIN}}`** (`~/.gemini/config/plugins/{{STANDARDS_PLUGIN}}/rules/AGENTS.md`).  
+> Do **NOT** duplicate global rules here. Never read, modify, or run commands inside `{{FOUNDRY_PATH}}`.
+
+## 🎯 Project Profile
+- **Purpose:** {{ONE_LINE_PURPOSE}}
+- **Archetype:** `{{ARCHETYPE}}` — {{PRIMARY_STACK}}
+- **IDE Profile:** `{{IDE_PROFILE}}`
+- **Stack Standard:** {{STACK_STANDARDS}}
+- **Identifiers:** App ID `{{APP_ID}}` · Binary/Entry `{{BINARY_OR_ENTRY}}` · Config/Data `{{CONFIG_DATA_PATHS}}`
+- **Portability Profile:** {{PORTABILITY_PROFILE}} *(never assume this developer machine is required for end users)*
+- **License:** {{LICENSE_POLICY}} *(MIT/GPLv3/Apache-2.0 — or Strictly Proprietary / Closed-Source)*
+- **Distribution:** {{DISTRIBUTION_PATH}}
+- **Cross-Project Touchpoints:** {{COMPATIBILITY_TOUCHPOINTS}}
+
+## 🧭 Product Ethic & Domain Guardrails
+- {{PRODUCT_ETHIC_BULLET_1}}
+- {{PRODUCT_ETHIC_BULLET_2}}
+
+## 💻 Runtime & Workflow Targets
+- **Build:** {{BUILD_COMMANDS}}
+- **Verify:** {{VERIFY_COMMANDS}}
+- **Install:** {{INSTALL_TARGETS}}
+- **Diagnostics:** {{DIAGNOSTICS_SOURCES}}
+- **Reference Clones (`{{CLONES_PATH}}`):** {{REFERENCE_CLONES}}
+- **Workspace Zones:** Application code in repo root (`{{SOURCE_DIRS}}`); `.agents/` holds local charter/domain rules/overrides; `.Development/` is gitignored agent-managed desk only.

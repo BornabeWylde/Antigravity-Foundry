@@ -1,0 +1,26 @@
+---
+name: meta
+description: >-
+  Unlock project-local governance files (.agents/, .vscode/, root configs) in a
+  disposable Meta chat and resolve .Development/Friction-Log.md. Use on /meta.
+---
+
+# 🛠️ Workflow: Meta Maintenance (`/meta`)
+
+> **Workspace Override:** If the active workspace defines `.agents/skills/meta/SKILL.md`, stop and follow that workspace-local override instead of this global skill.
+
+## Step 0 — Hard Permanent Hub Airlock
+`/meta` is **NEVER** executed inside **`🎛️ Hub`**, **`💡 Brainstorming`**, or **`🛰️ Mission Control`**.
+- Check whether this conversation is a permanent pinned hub (via current chat context or `{{PYTHON_CMD}} -B "{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub/scripts/conversations_ctl.py" get --current --json` when `$ANTIGRAVITY_CONVERSATION_ID` is set; fail-open if offline/CLI).
+- If inside `🎛️ Hub` (or any permanent hub), **STOP** immediately (`0` governance edits): politely decline running `/meta` inside the permanent hub and offer to spawn a fresh disposable **`🛠️ Meta — <Topic>`** worker chat (`conversations_ctl.py create --current-project --title "🛠️ Meta — <Topic>" --model auto`, placing `/meta` alone on the **very last line** of its starter prompt).
+
+## Purpose
+Review, edit, or optimize **project-specific** workspace governance files (`.agents/rules/<domain>.md`, `agent.md` project fields, `WORKSPACE OVERRIDE` or custom skills, additive hooks, `.vscode/`, `.gitignore`, `.editorconfig`) that Foundry does not manage globally.
+
+*(Note: Machine-global host truth, universal operating rules, Pillars A–F, and your Ecosystem Matrix are managed inside Foundry (`{{FOUNDRY_PATH}}`)—never duplicate them here and never read, modify, or run commands inside `{{FOUNDRY_PATH}}` from a sibling project workspace.)*
+
+## Execution Steps
+1. **Stage Declaration:** State `[Stage: Meta | Mode: governance]`.
+2. **Inspect Friction Log & Scope:** Read `.Development/Friction-Log.md` (`## 🚀 Now`) and `.agents/rules/agent.md`.
+3. **Review & Propose:** Present proposed adjustments concisely with clear tradeoffs. In `{{GUARDRAIL_STYLE}}` mode, **STOP** and wait strictly for `/approve` (or **Proceed** on a Plan Artifact) before modifying governance files.
+4. **Apply & Verify:** Apply approved edits, validate modified JSON/TOML/Python/shell files, and check off `[x]` / move resolved items in `.Development/Friction-Log.md` to `## ✅ Done` with `(YYYY-MM-DD)`.

@@ -1,0 +1,15 @@
+---
+name: stack-gnome-gjs
+description: >-
+  Layer 2 GNOME Shell (GJS ESM) Extension SSoT: compositor process airlock, St
+  CSS limits, extension coexistence, lock-screen disable symmetry, and Adw
+  prefs.js. Load before editing GNOME extensions.
+---
+
+# 🧩 Layer 2 Standard — GNOME Shell / GJS ESM (`stack-gnome-gjs`)
+
+## Process Airlock & Extension Lifecycle Rules
+- **GNOME 45+ ES Modules:** `extension.js` (`Extension` subclass) and `prefs.js` (`ExtensionPreferences` subclass using GTK4/Libadwaita) run in **strictly separate processes**—never import `gi://Gtk` or `gi://Adw` inside `extension.js`, and never import `gi://Meta`, `gi://St`, or `gi://Shell` inside `prefs.js`.
+- **Compositor Thread Safety:** `extension.js` runs inside the live `gnome-shell` compositor—zero synchronous `GLib.spawn_command_line_sync`, blocking file/network I/O, or unhandled promise rejections. Offload heavy I/O to async `Gio.Subprocess` / `Soup` or an isolated D-Bus companion daemon.
+- **`St` Stylesheet Limits:** GNOME Shell `St` CSS does **not** support full browser CSS (`var(--*)` custom properties, complex `calc()`, CSS Grid, `@media`). Use explicit `St` classes, `em`/`px` spacing, and clean light/dark classes that coexist peacefully with Blur My Shell and sibling panel indicators.
+- **EGO `enable()` / `disable()` Symmetry:** Disconnect every `connectObject`/signal, remove every `GLib.timeout_add` source (`GLib.Source.remove`), destroy every actor, and nullify references in `disable()` (honoring `unlock-dialog` session-mode safety for extensions.gnome.org review).

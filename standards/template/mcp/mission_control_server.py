@@ -41,7 +41,15 @@ MAX_RULE_BYTES = 24000
 PHASE_HOLD_RULE_BYTES = 20000
 SCHEMA_TOKEN_BUDGET_CAP = 300
 MAX_BRAIN_CONVERSATIONS = 25
+MAX_ARCHIVED_CONVERSATIONS = 15
+MAX_BRAIN_SCAN_CANDIDATES = 80
 TRANSCRIPT_READ_CAP_BYTES = 262144
+PLAN_READ_CAP_BYTES = 65536
+PLAN_PREVIEW_CHAR_CAP = 1800
+PLAN_FULL_CHAR_CAP = 24000
+LEDGER_READ_CAP_BYTES = 16384
+LEDGER_CHAR_CAP = 2600
+MAX_PLAN_HISTORY = 25
 NEEDS_ALLOW_IDLE_SECS = 4.0
 ACTIVE_MTIME_WINDOW_SECS = 15.0
 UUID_DIR_RE = re.compile(
@@ -112,7 +120,7 @@ def build_tool_definitions(*, include_global_sidebar: bool = False) -> list[dict
                 "type": "object",
                 "properties": {
                     "project": {"type": "string"},
-                    "tab": {"type": "string", "enum": ["radar", "desk", "health"]},
+                    "tab": {"type": "string", "enum": ["overview", "plans", "radar", "health"]},
                 },
             },
             "annotations": {"readOnlyHint": True},
@@ -135,6 +143,7 @@ def build_tool_definitions(*, include_global_sidebar: bool = False) -> list[dict
                 "properties": {
                     "project": {"type": "string"},
                     "conversation_id": {"type": "string"},
+                    "plan_id": {"type": "string"},
                 },
             },
             "annotations": {"readOnlyHint": True},
@@ -229,15 +238,27 @@ def load_app_html(plugin_root: Path | None = None, html_path: Path | None = None
     return target.read_text(encoding="utf-8")
 
 
+def resolve_radar_cache_path(cache_path: Path | None = None) -> Path:
+    """Resolve the local sidebar-title & archive cache path (overridable via FOUNDRY_RADAR_CACHE_PATH)."""
+    if cache_path is not None:
+        return cache_path.expanduser()
+    env_override = os.environ.get("FOUNDRY_RADAR_CACHE_PATH", "").strip()
+    if env_override:
+        return Path(env_override).expanduser()
+    return Path.home() / ".cache" / "foundry-radar-titles.json"
+
+
 def collect_dashboard_snapshot(
     *,
     plugin_root: Path | None = None,
     foundry_root: Path | None = None,
     projects_root: Path | None = None,
     brain_root: Path | None = None,
+    radar_cache_path: Path | None = None,
     project_filter: str | None = None,
     active_tab: str | None = None,
     conversation_id: str | None = None,
+    plan_id: str | None = None,
     ls_conversations: list[dict[str, Any]] | None = None,
     now_ts: float | None = None,
 ) -> dict[str, Any]:
@@ -249,6 +270,7 @@ def collect_dashboard_snapshot(
         projects_root=projects_root,
     )
     resolved_brain = _resolve_brain_root(brain_root)
+    resolved_cache = resolve_radar_cache_path(radar_cache_path)
     ref_now = time.time() if now_ts is None else float(now_ts)
 
     private_names = _discover_private_projects(resolved_plugin, resolved_foundry, resolved_projects)
@@ -260,11 +282,12 @@ def collect_dashboard_snapshot(
     known_project_names = [p["name"] for p in projects]
 
     live_ls = ls_conversations if ls_conversations is not None else _try_list_ls_conversations()
-    conversations, ls_connected = _scan_brain_conversations(
+    conversations, ls_connected, cache_loaded = _scan_brain_conversations(
         resolved_brain,
         known_projects=known_project_names,
         private_names=private_names,
         ls_conversations=live_ls,
+        radar_cache_path=resolved_cache,
         detail_conversation_id=(conversation_id or "").strip() or None,
         now_ts=ref_now,
     )
@@ -278,13 +301,19 @@ def collect_dashboard_snapshot(
         filtered_convs = conversations
         filtered_projects = projects
 
-    banner = _select_active_banner(filtered_convs)
+    active_convs = [c for c in filtered_convs if not c.get("archived")]
+    banner = _select_active_banner(active_convs)
     health = _scan_plugin_and_host_health(
         resolved_plugin,
         resolved_foundry,
         ls_connected=ls_connected,
+        cache_loaded=cache_loaded,
         brain_root=resolved_brain,
     )
+
+    shipped_ms = sum(p["milestones"]["shipped"] for p in filtered_projects)
+    total_ms = sum(p["milestones"]["total"] for p in filtered_projects)
+    milestone_pct = round((shipped_ms / total_ms) * 100.0, 1) if total_ms > 0 else 0.0
 
     totals = {
         "project_count": len(filtered_projects),
@@ -295,9 +324,13 @@ def collect_dashboard_snapshot(
         "bugs": sum(p["counts"]["bugs"] for p in filtered_projects),
         "friction": sum(p["counts"]["friction"] for p in filtered_projects),
         "debt": sum(p["counts"]["debt"] for p in filtered_projects),
-        "running_chats": sum(1 for c in filtered_convs if c["pulse"] == "RUNNING"),
-        "needs_allow_chats": sum(1 for c in filtered_convs if c["pulse"] == "NEEDS_ALLOW"),
-        "idle_chats": sum(1 for c in filtered_convs if c["pulse"] == "IDLE"),
+        "shipped_milestones": shipped_ms,
+        "total_milestones": total_ms,
+        "milestone_pct": milestone_pct,
+        "running_chats": sum(1 for c in active_convs if c["pulse"] == "RUNNING"),
+        "needs_allow_chats": sum(1 for c in active_convs if c["pulse"] == "NEEDS_ALLOW"),
+        "idle_chats": sum(1 for c in active_convs if c["pulse"] == "IDLE"),
+        "archived_chats": sum(1 for c in filtered_convs if c.get("archived")),
     }
 
     selected_detail = None
@@ -305,7 +338,17 @@ def collect_dashboard_snapshot(
         cid = conversation_id.strip()
         selected_detail = next((c for c in conversations if c["conversation_id"] == cid), None)
 
-    tab_choice = active_tab if active_tab in {"radar", "desk", "health"} else "radar"
+    plans, active_plan = _collect_non_private_plans(
+        resolved_brain,
+        filtered_convs,
+        selected_plan_id=(plan_id or "").strip() or None,
+    )
+    totals["plan_count"] = len(plans)
+
+    raw_tab = (active_tab or "").strip().lower()
+    if raw_tab == "desk":
+        raw_tab = "overview"
+    tab_choice = raw_tab if raw_tab in {"overview", "plans", "radar", "health"} else "overview"
     generated_iso = datetime.fromtimestamp(ref_now, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     return {
@@ -317,6 +360,8 @@ def collect_dashboard_snapshot(
         "totals": totals,
         "conversations": filtered_convs,
         "selected_conversation": selected_detail,
+        "plans": plans,
+        "active_plan": active_plan,
         "projects": filtered_projects,
         "health": health,
     }
@@ -329,6 +374,7 @@ def handle_jsonrpc_message(
     foundry_root: Path | None = None,
     projects_root: Path | None = None,
     brain_root: Path | None = None,
+    radar_cache_path: Path | None = None,
     html_path: Path | None = None,
     now_ts: float | None = None,
 ) -> dict[str, Any] | None:
@@ -432,9 +478,11 @@ def handle_jsonrpc_message(
             foundry_root=foundry_root,
             projects_root=projects_root,
             brain_root=brain_root,
+            radar_cache_path=radar_cache_path,
             project_filter=str(args.get("project") or "") or None,
             active_tab=str(args.get("tab") or "") or None,
             conversation_id=str(args.get("conversation_id") or "") or None,
+            plan_id=str(args.get("plan_id") or "") or None,
             now_ts=now_ts,
         )
         t = snapshot["totals"]
@@ -726,7 +774,7 @@ def _parse_registry_project_names(foundry_root: Path | None) -> list[str]:
     return names
 
 
-def _count_ledger_items(path: Path) -> tuple[int, list[str]]:
+def _count_ledger_items(path: Path, *, max_titles: int = 2) -> tuple[int, list[str]]:
     if not path.is_file():
         return 0, []
     titles: list[str] = []
@@ -734,12 +782,169 @@ def _count_ledger_items(path: Path) -> tuple[int, list[str]]:
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         if re.match(r"^\s*-\s*\[\s\]", line):
             count += 1
-            if len(titles) < 2:
+            if len(titles) < max_titles:
                 m_bold = re.search(r"\*\*([^*]+)\*\*", line)
                 raw_title = m_bold.group(1).strip() if m_bold else re.sub(r"^\s*-\s*\[\s\]\s*", "", line).strip()
                 if raw_title:
                     titles.append(_truncate(scrub_sensitive_text(raw_title), 90))
     return count, titles
+
+
+def _extract_checkbox_title(line: str) -> str:
+    m_bold = re.search(r"\*\*([^*]+)\*\*", line)
+    raw = m_bold.group(1).strip() if m_bold else re.sub(r"^\s*-\s*\[[ xX]\]\s*", "", line).strip()
+    return _truncate(scrub_sensitive_text(raw), 96) if raw else ""
+
+
+def _parse_todo_roadmap(todo_path: Path) -> dict[str, Any]:
+    """Parse TODO.md into shipped/open milestone counts and bounded Now/Epics highlights."""
+    empty = {
+        "shipped": 0,
+        "open": 0,
+        "total": 0,
+        "progress_pct": 0.0,
+        "now": [],
+        "epics": [],
+    }
+    if not todo_path.is_file():
+        return empty
+    try:
+        lines = todo_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return empty
+
+    section = "header"
+    in_done_details = False
+    seen_archive_sep = False
+    now_items: list[str] = []
+    epic_items: list[str] = []
+    open_count = 0
+    shipped_count = 0
+
+    for line in lines:
+        stripped = line.strip()
+        low = stripped.lower()
+        if stripped.startswith("## "):
+            in_done_details = False
+            seen_archive_sep = False
+            if "now" in low:
+                section = "now"
+            elif "later" in low or "epic" in low:
+                section = "epics"
+            elif "done" in low or "shipped" in low:
+                section = "done"
+            elif "parked" in low:
+                section = "parked"
+            else:
+                section = "other"
+            continue
+        if stripped.startswith("### "):
+            if section in {"epics", "other"} and "epic" in low:
+                section = "epics"
+            continue
+
+        if section == "parked":
+            continue
+
+        if section == "done":
+            if "<details" in low:
+                in_done_details = True
+                seen_archive_sep = False
+                continue
+            if "</details>" in low:
+                in_done_details = False
+                seen_archive_sep = False
+                continue
+            if re.match(r"^\s*-\s*\[[xX]\]", line):
+                shipped_count += 1
+                continue
+            if in_done_details and stripped.startswith("|") and stripped.endswith("|"):
+                if re.match(r"^\|\s*:?-{3,}", stripped):
+                    seen_archive_sep = True
+                elif seen_archive_sep:
+                    shipped_count += 1
+            continue
+
+        if re.match(r"^\s*-\s*\[\s\]", line):
+            open_count += 1
+            title = _extract_checkbox_title(line)
+            if title:
+                if section in {"now", "header"}:
+                    if len(now_items) < 6:
+                        now_items.append(title)
+                else:
+                    if len(epic_items) < 6:
+                        epic_items.append(title)
+        elif re.match(r"^\s*-\s*\[[xX]\]", line):
+            shipped_count += 1
+
+    total = shipped_count + open_count
+    pct = round((shipped_count / total) * 100.0, 1) if total > 0 else 0.0
+    return {
+        "shipped": shipped_count,
+        "open": open_count,
+        "total": total,
+        "progress_pct": pct,
+        "now": now_items,
+        "epics": epic_items,
+    }
+
+
+def _read_handoff_summary(handoff_path: Path) -> str:
+    """Return a single-line scrubbed summary from an active 03-Planning/HANDOFF.md."""
+    if not handoff_path.is_file():
+        return ""
+    try:
+        with handoff_path.open("rb") as handle:
+            raw = handle.read(4096).decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = raw.splitlines()
+    idx = 0
+    if lines and lines[0].strip() == "---":
+        idx = 1
+        while idx < len(lines) and lines[idx].strip() != "---":
+            idx += 1
+        idx += 1
+    for line in lines[idx:]:
+        cleaned = line.strip().lstrip("#>-* ").strip()
+        if not cleaned or cleaned.lower() in {"handoff", "session handoff", "---"}:
+            continue
+        return _truncate(scrub_sensitive_text(cleaned), 140)
+    return "Active HANDOFF.md checkpoint"
+
+
+def _read_bounded_ledger_markdown(path: Path, *, max_chars: int = LEDGER_CHAR_CAP) -> str:
+    """Read a bounded, privacy-scrubbed Markdown snippet from a non-private .Development/ ledger."""
+    if not path.is_file():
+        return ""
+    try:
+        with path.open("rb") as handle:
+            raw = handle.read(LEDGER_READ_CAP_BYTES).decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+    out_lines: list[str] = []
+    in_details = False
+    for line in raw.splitlines():
+        low = line.strip().lower()
+        if low.startswith("<!--") and low.endswith("-->"):
+            continue
+        if "<details" in low:
+            in_details = True
+            continue
+        if "</details>" in low:
+            in_details = False
+            continue
+        if in_details:
+            continue
+        out_lines.append(scrub_sensitive_text(line))
+
+    text = "\n".join(out_lines).strip()
+    if len(text) <= max_chars:
+        return text
+    cut = text[:max_chars].rsplit("\n", 1)[0].rstrip()
+    return (cut or text[:max_chars].rstrip()) + "\n\n… *(truncated — open full file in Side Panel)*"
 
 
 def _quick_git_clean(project_dir: Path) -> tuple[bool, int]:
@@ -807,15 +1012,21 @@ def _scan_projects_desk(
         dev_dir = pdir / ".Development"
         counts: dict[str, int] = {}
         highlights: list[str] = []
+        bug_titles: list[str] = []
         for key, fname in DEV_LEDGERS:
-            cnt, item_titles = _count_ledger_items(dev_dir / fname)
+            cnt, item_titles = _count_ledger_items(dev_dir / fname, max_titles=5 if key == "bugs" else 2)
             counts[key] = cnt
+            if not is_private and key == "bugs":
+                bug_titles = item_titles
             if not is_private and key in {"bugs", "todo"} and len(highlights) < 2:
                 for title in item_titles:
                     if len(highlights) < 2:
                         highlights.append(title)
 
-        handoff_active = (dev_dir / "03-Planning" / "HANDOFF.md").is_file()
+        todo_file = dev_dir / "TODO.md"
+        todo_roadmap = _parse_todo_roadmap(todo_file)
+        handoff_file = dev_dir / "03-Planning" / "HANDOFF.md"
+        handoff_active = handoff_file.is_file()
         sync_data = _read_json_dict(pdir / ".agents" / ".foundry-sync.json")
         if pname == "Foundry" and not sync_data:
             standards_ver = "hq"
@@ -830,12 +1041,31 @@ def _scan_projects_desk(
         else:
             status = "PASS"
 
-        todo_file = dev_dir / "TODO.md"
+        milestones = {
+            "shipped": todo_roadmap["shipped"],
+            "open": todo_roadmap["open"],
+            "total": todo_roadmap["total"],
+            "progress_pct": todo_roadmap["progress_pct"],
+        }
+
         if is_private:
             top_focus = "Closed-source privacy airlock — counts & status only"
             safe_highlights: list[str] = []
             license_label = "Private"
             todo_uri: str | None = None
+            safe_roadmap: dict[str, Any] = {
+                "now": [],
+                "epics": [],
+                "bugs": [],
+                "handoff_summary": "",
+            }
+            safe_ledgers: dict[str, str] = {
+                "todo": "",
+                "bugs": "",
+                "friction": "",
+                "debt": "",
+                "handoff": "",
+            }
         else:
             top_focus = highlights[0] if highlights else ("HANDOFF checkpoint active" if handoff_active else "Clean")
             safe_highlights = highlights
@@ -848,6 +1078,19 @@ def _scan_projects_desk(
                 cfg_lic = str(_read_json_dict(foundry_root / "foundry.config.json").get("default_license") or "").strip() if foundry_root else ""
                 license_label = (short_lic[:20] if short_lic else cfg_lic) or "GPLv3"
             todo_uri = todo_file.resolve().as_uri() if todo_file.is_file() else None
+            safe_roadmap = {
+                "now": todo_roadmap["now"],
+                "epics": todo_roadmap["epics"],
+                "bugs": bug_titles,
+                "handoff_summary": _read_handoff_summary(handoff_file) if handoff_active else "",
+            }
+            safe_ledgers = {
+                "todo": _read_bounded_ledger_markdown(dev_dir / "TODO.md"),
+                "bugs": _read_bounded_ledger_markdown(dev_dir / "Bug-Ledger.md"),
+                "friction": _read_bounded_ledger_markdown(dev_dir / "Friction-Log.md"),
+                "debt": _read_bounded_ledger_markdown(dev_dir / "Technical-Debt.md"),
+                "handoff": _read_bounded_ledger_markdown(handoff_file) if handoff_active else "",
+            }
 
         rows.append(
             {
@@ -860,6 +1103,9 @@ def _scan_projects_desk(
                 "handoff_active": handoff_active,
                 "standards_version": standards_ver,
                 "counts": counts,
+                "milestones": milestones,
+                "roadmap": safe_roadmap,
+                "ledgers": safe_ledgers,
                 "top_focus": top_focus,
                 "open_highlights": safe_highlights,
                 "todo_uri": todo_uri,
@@ -934,15 +1180,254 @@ def _truncate(text: str, limit: int = 120) -> str:
     return flat[: limit - 1] + "…"
 
 
+def _load_radar_cache(cache_path: Path | None) -> tuple[dict[str, dict[str, Any]], bool]:
+    if cache_path is None or not cache_path.is_file():
+        return {}, False
+    data = _read_json_dict(cache_path)
+    raw_convs = data.get("conversations")
+    if not isinstance(raw_convs, dict):
+        return {}, False
+    cleaned: dict[str, dict[str, Any]] = {}
+    for cid, entry in raw_convs.items():
+        if isinstance(cid, str) and isinstance(entry, dict):
+            cleaned[cid] = entry
+    return cleaned, True
+
+
+def _find_latest_plan_artifact(conv_dir: Path | None) -> Path | None:
+    if conv_dir is None or not conv_dir.is_dir():
+        return None
+    plans: list[tuple[float, str, Path]] = []
+    try:
+        for entry in conv_dir.iterdir():
+            if not entry.is_file() or entry.name.startswith("."):
+                continue
+            if entry.name.startswith("implementation_plan") and entry.suffix.lower() == ".md":
+                try:
+                    mtime = entry.stat().st_mtime
+                except OSError:
+                    mtime = 0.0
+                plans.append((mtime, entry.name, entry))
+    except OSError:
+        return None
+    if not plans:
+        return None
+    plans.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return plans[0][2]
+
+
+def _extract_plan_preview(plan_path: Path, *, max_chars: int = PLAN_PREVIEW_CHAR_CAP) -> dict[str, Any] | None:
+    """Extract a scrubbed, bounded outline (title, headings, key bullets) from an implementation plan."""
+    if not plan_path.is_file():
+        return None
+    try:
+        with plan_path.open("rb") as handle:
+            raw = handle.read(PLAN_READ_CAP_BYTES).decode("utf-8", errors="replace")
+    except OSError:
+        return None
+
+    title = ""
+    outline_lines: list[str] = []
+    in_fence = False
+    for raw_line in raw.splitlines():
+        stripped = raw_line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not stripped:
+            continue
+        if stripped.startswith("# "):
+            heading = scrub_sensitive_text(stripped[2:].strip())
+            if not title:
+                title = heading
+            outline_lines.append(f"# {heading}")
+        elif stripped.startswith("## ") or stripped.startswith("### "):
+            outline_lines.append(scrub_sensitive_text(stripped))
+        elif re.match(r"^(?:[-*+]|\d+\.)\s+", raw_line.lstrip()) and len(raw_line) - len(raw_line.lstrip()) <= 2:
+            outline_lines.append(_truncate(scrub_sensitive_text(stripped), 160))
+
+    if not outline_lines:
+        fallback = scrub_sensitive_text(" ".join(raw.split()))
+        if fallback:
+            outline_lines.append(fallback)
+
+    built: list[str] = []
+    total_len = 0
+    truncated = False
+    for line in outline_lines:
+        add_len = len(line) + (1 if built else 0)
+        if total_len + add_len > max_chars:
+            remaining = max_chars - total_len - (2 if built else 1)
+            if remaining > 24:
+                built.append(line[:remaining].rstrip() + "…")
+            truncated = True
+            break
+        built.append(line)
+        total_len += add_len
+
+    safe_filename = scrub_sensitive_text(plan_path.name)
+    return {
+        "filename": safe_filename,
+        "title": title or safe_filename,
+        "outline": "\n".join(built),
+        "uri": plan_path.resolve().as_uri(),
+        "truncated": truncated,
+    }
+
+
+def _read_full_plan_markdown(plan_path: Path, *, max_chars: int = PLAN_FULL_CHAR_CAP) -> tuple[str, str, bool]:
+    """Read a full scrubbed implementation plan bounded at max_chars, returning (title, content, truncated)."""
+    try:
+        with plan_path.open("rb") as handle:
+            raw = handle.read(PLAN_READ_CAP_BYTES).decode("utf-8", errors="replace")
+    except OSError:
+        return scrub_sensitive_text(plan_path.name), "", False
+
+    title = ""
+    scrubbed_lines: list[str] = []
+    for line in raw.splitlines():
+        clean_line = scrub_sensitive_text(line)
+        if not title and clean_line.lstrip().startswith("# "):
+            title = clean_line.lstrip()[2:].strip()
+        scrubbed_lines.append(clean_line)
+
+    full_text = "\n".join(scrubbed_lines).strip()
+    truncated = len(full_text) > max_chars
+    if truncated:
+        cut = full_text[:max_chars].rsplit("\n", 1)[0].rstrip()
+        full_text = (cut or full_text[:max_chars].rstrip()) + "\n\n… *(truncated — click Open Raw File for full plan)*"
+    return (title or scrub_sensitive_text(plan_path.name)), full_text, truncated
+
+
+def _collect_non_private_plans(
+    brain_root: Path,
+    conversations: list[dict[str, Any]],
+    *,
+    selected_plan_id: str | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """Collect recent non-private implementation_plan_*.md history and render the selected/latest plan."""
+    records: list[tuple[float, dict[str, Any], Path]] = []
+    for conv in conversations:
+        if conv.get("is_private"):
+            continue
+        cid = str(conv.get("conversation_id") or "").strip()
+        if not cid or not UUID_DIR_RE.fullmatch(cid):
+            continue
+        conv_dir = brain_root / cid
+        if not conv_dir.is_dir():
+            continue
+        try:
+            entries = list(conv_dir.iterdir())
+        except OSError:
+            continue
+        for entry in entries:
+            if not entry.is_file() or entry.name.startswith("."):
+                continue
+            if not (entry.name.startswith("implementation_plan") and entry.suffix.lower() == ".md"):
+                continue
+            try:
+                mtime = entry.stat().st_mtime
+            except OSError:
+                mtime = 0.0
+            title = ""
+            try:
+                with entry.open("rb") as handle:
+                    head = handle.read(2048).decode("utf-8", errors="replace")
+                for ln in head.splitlines():
+                    if ln.lstrip().startswith("# "):
+                        title = _truncate(scrub_sensitive_text(ln.lstrip()[2:].strip()), 90)
+                        break
+            except OSError:
+                pass
+            safe_fname = scrub_sensitive_text(entry.name)
+            updated_label = (
+                datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d %H:%M")
+                if mtime > 0
+                else ""
+            )
+            meta = {
+                "plan_id": f"{cid}/{entry.name}",
+                "conversation_id": cid,
+                "conversation_title": conv["title"],
+                "conversation_link": conv["link"],
+                "project": conv["project"],
+                "filename": safe_fname,
+                "title": title or safe_fname,
+                "uri": entry.resolve().as_uri(),
+                "updated_at": updated_label,
+                "updated_epoch": round(mtime, 3),
+            }
+            records.append((mtime, meta, entry))
+
+    records.sort(key=lambda item: (item[0], item[1]["filename"]), reverse=True)
+    capped = records[:MAX_PLAN_HISTORY]
+    plan_list = [meta for _, meta, _ in capped]
+
+    if not capped:
+        return [], None
+
+    chosen_meta, chosen_path = capped[0][1], capped[0][2]
+    if selected_plan_id:
+        for _, meta, path in capped:
+            if meta["plan_id"] == selected_plan_id:
+                chosen_meta, chosen_path = meta, path
+                break
+
+    full_title, full_content, truncated = _read_full_plan_markdown(chosen_path)
+    active_plan = dict(chosen_meta)
+    active_plan["title"] = full_title or chosen_meta["title"]
+    active_plan["content"] = full_content
+    active_plan["truncated"] = truncated
+    return plan_list, active_plan
+
+
+def _match_project_identifier(raw_id: str, known_lookup: dict[str, str], private_low: set[str]) -> str:
+    cleaned = raw_id.strip().rstrip("/\\")
+    if not cleaned:
+        return ""
+    low = cleaned.lower()
+    if low in known_lookup:
+        return known_lookup[low]
+    if low in private_low:
+        return known_lookup.get(low, cleaned)
+    tail = re.split(r"[/\\]", cleaned)[-1].strip()
+    if tail:
+        tlow = tail.lower()
+        if tlow in known_lookup:
+            return known_lookup[tlow]
+        if tlow in private_low:
+            return known_lookup.get(tlow, tail)
+    return ""
+
+
+def _title_explicitly_targets_project(title: str, names_low: set[str], known_lookup: dict[str, str]) -> str:
+    """Return project name only when a sidebar title explicitly belongs to that project."""
+    stripped = title.strip()
+    if not stripped:
+        return ""
+    for low_name in sorted(names_low, key=len, reverse=True):
+        if not low_name:
+            continue
+        esc = re.escape(low_name)
+        if re.search(rf"^\s*[\W_]*{esc}\b", stripped, re.I) or re.search(
+            rf"(?:\bHub\b|\bForge\b|—|:|-)\s*{esc}\b",
+            stripped,
+            re.I,
+        ):
+            return known_lookup.get(low_name, low_name.capitalize())
+    return ""
+
+
 def _scan_brain_conversations(
     brain_root: Path,
     *,
     known_projects: list[str],
     private_names: set[str],
     ls_conversations: list[dict[str, Any]] | None,
+    radar_cache_path: Path | None,
     detail_conversation_id: str | None,
     now_ts: float,
-) -> tuple[list[dict[str, Any]], bool]:
+) -> tuple[list[dict[str, Any]], bool, bool]:
     ls_map: dict[str, dict[str, Any]] = {}
     ls_connected = ls_conversations is not None
     if ls_conversations:
@@ -950,6 +1435,8 @@ def _scan_brain_conversations(
             cid = str(item.get("id") or "").strip()
             if cid:
                 ls_map[cid] = item
+
+    radar_cache, cache_loaded = _load_radar_cache(radar_cache_path)
 
     candidates: list[tuple[float, str, Path | None]] = []
     seen_ids: set[str] = set()
@@ -976,9 +1463,6 @@ def _scan_brain_conversations(
             continue
         if brain_root.is_dir() and not (brain_root / cid / ".system_generated" / "logs" / "transcript.jsonl").is_file():
             continue
-        ann = ls_obj.get("annotations") if isinstance(ls_obj.get("annotations"), dict) else {}
-        if ann.get("archived"):
-            continue
         state = ls_obj.get("state") if isinstance(ls_obj.get("state"), dict) else {}
         upd_ts = _parse_iso_epoch(state.get("updateTime")) or 0.0
         candidates.append((upd_ts, cid, None))
@@ -988,31 +1472,53 @@ def _scan_brain_conversations(
     private_low = {name.lower() for name in private_names}
 
     results: list[dict[str, Any]] = []
-    for mtime, cid, conv_dir in candidates[:MAX_BRAIN_CONVERSATIONS]:
+    active_added = 0
+    archived_added = 0
+    for mtime, cid, conv_dir in candidates[:MAX_BRAIN_SCAN_CANDIDATES]:
         ls_obj = ls_map.get(cid)
+        cache_entry = radar_cache.get(cid)
         ann = (ls_obj.get("annotations") if isinstance(ls_obj, dict) else None) or {}
-        if isinstance(ann, dict) and ann.get("archived"):
-            continue
+        if isinstance(ann, dict) and isinstance(ann.get("archived"), bool):
+            is_archived = ann["archived"]
+        elif isinstance(cache_entry, dict) and isinstance(cache_entry.get("archived"), bool):
+            is_archived = cache_entry["archived"]
+        else:
+            is_archived = False
+
+        is_target_detail = detail_conversation_id == cid
+        if is_archived:
+            if archived_added >= MAX_ARCHIVED_CONVERSATIONS and not is_target_detail:
+                continue
+        else:
+            if active_added >= MAX_BRAIN_CONVERSATIONS and not is_target_detail:
+                continue
 
         parsed = _inspect_single_conversation(
             cid,
             conv_dir=conv_dir,
             mtime=mtime,
             ls_obj=ls_obj,
+            cache_entry=cache_entry,
+            is_archived=is_archived,
             known_lookup=known_lookup,
             private_low=private_low,
-            include_recent=(detail_conversation_id == cid),
+            include_recent=is_target_detail,
             now_ts=now_ts,
         )
         results.append(parsed)
+        if is_archived:
+            archived_added += 1
+        else:
+            active_added += 1
 
     results.sort(
         key=lambda c: (
+            1 if c["archived"] else 0,
             0 if c["pulse"] == "NEEDS_ALLOW" else (1 if c["pulse"] == "RUNNING" else 2),
             -float(c["updated_epoch"]),
         )
     )
-    return results, ls_connected
+    return results, ls_connected, cache_loaded
 
 
 def _inspect_single_conversation(
@@ -1021,6 +1527,8 @@ def _inspect_single_conversation(
     conv_dir: Path | None,
     mtime: float,
     ls_obj: dict[str, Any] | None,
+    cache_entry: dict[str, Any] | None,
+    is_archived: bool,
     known_lookup: dict[str, str],
     private_low: set[str],
     include_recent: bool,
@@ -1035,6 +1543,7 @@ def _inspect_single_conversation(
         except OSError:
             pass
 
+    plan_path = _find_latest_plan_artifact(conv_dir)
     tpath = (conv_dir / ".system_generated" / "logs" / "transcript.jsonl") if conv_dir is not None else None
     raw_lines = _read_bounded_jsonl_lines(tpath) if (tpath is not None and tpath.is_file()) else []
 
@@ -1042,9 +1551,9 @@ def _inspect_single_conversation(
     error_steps = 0
     last_model = ""
     first_user_title = ""
-    detected_project = ""
-    touches_private = False
-    has_plan_write = any(name.startswith("implementation_plan") for name in artifact_names)
+    proj_scores: dict[str, int] = {}
+    proj_order: dict[str, int] = {}
+    has_plan_write = (plan_path is not None) or any(name.startswith("implementation_plan") for name in artifact_names)
     has_walkthrough = any(name.startswith("walkthrough") for name in artifact_names)
     has_workspace_edit = False
     post_plan_workspace_edit = False
@@ -1059,6 +1568,15 @@ def _inspect_single_conversation(
     recent_steps: list[dict[str, Any]] = []
 
     proj_path_re = re.compile(r"[/\\]Projects[/\\]([A-Za-z0-9._-]+)")
+    cd_proj_re = re.compile(r"\bcd\s+['\"]?[^'\"\n]*[/\\]Projects[/\\]([A-Za-z0-9._-]+)")
+
+    def _record_proj_signal(raw_name: str, weight: int) -> None:
+        if not raw_name or raw_name in IGNORED_PROJECT_DIRS:
+            return
+        canonical = known_lookup.get(raw_name.lower(), raw_name)
+        if canonical not in proj_order:
+            proj_order[canonical] = len(proj_order)
+        proj_scores[canonical] = proj_scores.get(canonical, 0) + weight
 
     for line in raw_lines:
         if not line.strip():
@@ -1092,19 +1610,9 @@ def _inspect_single_conversation(
         if (isinstance(exit_code, int) and exit_code != 0) or ("ERROR" in status):
             error_steps += 1
 
-        serialized_line = line
-        for match_proj in proj_path_re.findall(serialized_line):
-            if match_proj in IGNORED_PROJECT_DIRS:
-                continue
-            if match_proj.lower() in private_low:
-                touches_private = True
-            if not detected_project:
-                detected_project = known_lookup.get(match_proj.lower(), match_proj)
-
-        for priv in private_low:
-            if priv and re.search(rf"\b{re.escape(priv)}\b", serialized_line, re.I):
-                if f"/Projects/{priv}" in serialized_line.lower():
-                    touches_private = True
+        line_weight = 5 if stype == "USER_INPUT" else 1
+        for match_proj in proj_path_re.findall(line):
+            _record_proj_signal(match_proj, line_weight)
 
         content_txt = str(obj.get("content") or obj.get("response") or obj.get("text") or "")
         if stype == "USER_INPUT" and content_txt.strip() and not first_user_title:
@@ -1121,8 +1629,12 @@ def _inspect_single_conversation(
             last_planner_requested_feedback = False
             for tc in last_planner_tool_calls:
                 tname = str(tc.get("name") or "")
-                targs_str = json.dumps(tc.get("args") or {})
+                targs = tc.get("args") if isinstance(tc.get("args"), dict) else {}
+                targs_str = json.dumps(targs)
                 if tname in {"write_file", "edit_file"}:
+                    target_path = str(targs.get("Path") or "")
+                    for mp in proj_path_re.findall(target_path):
+                        _record_proj_signal(mp, 6)
                     if "implementation_plan" in targs_str:
                         has_plan_write = True
                         if "true" in targs_str.lower():
@@ -1133,6 +1645,10 @@ def _inspect_single_conversation(
                         has_workspace_edit = True
                         if has_plan_write:
                             post_plan_workspace_edit = True
+                elif tname == "run_command":
+                    cmdline = str(targs.get("CommandLine") or "")
+                    for mp in cd_proj_re.findall(cmdline):
+                        _record_proj_signal(mp, 5)
         elif stype != "USER_INPUT":
             results_since_last_planner += 1
 
@@ -1149,22 +1665,49 @@ def _inspect_single_conversation(
                 recent_steps.pop(0)
 
     ann = (ls_obj.get("annotations") if isinstance(ls_obj, dict) else None) or {}
+    meta = (ls_obj.get("metadata") if isinstance(ls_obj, dict) else None) or {}
     state = (ls_obj.get("state") if isinstance(ls_obj, dict) else None) or {}
     raw_ls_title = str((ann.get("title") if isinstance(ann, dict) else "") or (state.get("summary") if isinstance(state, dict) else "") or "").strip()
+    cached_title = str(cache_entry.get("title") or "").strip() if isinstance(cache_entry, dict) else ""
+    sidebar_title = raw_ls_title or cached_title
     ls_run_state = str((state.get("runState") if isinstance(state, dict) else "") or "").strip()
-    pinned = bool(ann.get("pinned")) if isinstance(ann, dict) else False
+    if isinstance(ann, dict) and isinstance(ann.get("pinned"), bool):
+        pinned = ann["pinned"]
+    elif isinstance(cache_entry, dict) and isinstance(cache_entry.get("pinned"), bool):
+        pinned = cache_entry["pinned"]
+    else:
+        pinned = False
 
-    if raw_ls_title:
+    explicit_pid = str(
+        (meta.get("projectId") if isinstance(meta, dict) else "")
+        or (cache_entry.get("project_id") if isinstance(cache_entry, dict) else "")
+        or ""
+    ).strip()
+    detected_project = _match_project_identifier(explicit_pid, known_lookup, private_low)
+    if not detected_project and proj_scores:
+        detected_project = max(proj_scores, key=lambda name: (proj_scores[name], -proj_order[name]))
+    if not detected_project and sidebar_title:
+        detected_project = _title_explicitly_targets_project(
+            sidebar_title,
+            set(known_lookup.keys()) | private_low,
+            known_lookup,
+        )
+
+    priv_from_title = _title_explicitly_targets_project(sidebar_title, private_low, known_lookup)
+    if not priv_from_title and not detected_project:
+        fallback_subject = sidebar_title or first_user_title
         for priv in private_low:
-            if priv and re.search(rf"\b{re.escape(priv)}\b", raw_ls_title, re.I):
-                touches_private = True
-                if not detected_project:
-                    detected_project = known_lookup.get(priv, priv.capitalize())
+            if priv and re.search(rf"\b{re.escape(priv)}\b", fallback_subject, re.I):
+                priv_from_title = known_lookup.get(priv, priv.capitalize())
+                break
+
+    if priv_from_title and not detected_project:
+        detected_project = priv_from_title
 
     project_label = detected_project or "Studio"
-    is_private = touches_private or (project_label.lower() in private_low)
+    is_private = (project_label.lower() in private_low) or bool(priv_from_title)
 
-    display_title = raw_ls_title or first_user_title or f"Session {cid[:8]}"
+    display_title = sidebar_title or first_user_title or f"Session {cid[:8]}"
     is_hub = any(display_title.strip().startswith(p) for p in PERMANENT_HUB_PREFIXES)
     is_done_title = display_title.strip().startswith(DONE_PREFIX)
 
@@ -1205,11 +1748,23 @@ def _inspect_single_conversation(
         safe_artifacts: list[str] = []
         safe_note = "Closed-source privacy airlock: counts & pulse status only."
         safe_recent: list[dict[str, Any]] = []
+        safe_has_plan = False
+        safe_plan_filename = ""
+        safe_plan_uri: str | None = None
+        safe_plan_preview: dict[str, Any] | None = None
     else:
         safe_title = _truncate(scrub_sensitive_text(display_title), 72)
         safe_artifacts = [scrub_sensitive_text(a) for a in artifact_names[:6]]
         safe_note = scrub_sensitive_text(pulse_note)
         safe_recent = recent_steps if include_recent else []
+        safe_has_plan = plan_path is not None
+        safe_plan_filename = scrub_sensitive_text(plan_path.name) if plan_path is not None else ""
+        safe_plan_uri = plan_path.resolve().as_uri() if plan_path is not None else None
+        safe_plan_preview = (
+            _extract_plan_preview(plan_path)
+            if (include_recent and plan_path is not None)
+            else None
+        )
 
     return {
         "conversation_id": cid,
@@ -1217,6 +1772,7 @@ def _inspect_single_conversation(
         "markdown_pill": f"[{safe_title}](conversation://{cid})",
         "project": project_label,
         "is_private": is_private,
+        "archived": is_archived,
         "is_control_hub": is_hub,
         "pinned": pinned or is_hub,
         "title": safe_title,
@@ -1229,6 +1785,10 @@ def _inspect_single_conversation(
         "model": last_model or "default",
         "artifact_count": len(artifact_names),
         "artifacts": safe_artifacts,
+        "has_plan": safe_has_plan,
+        "plan_filename": safe_plan_filename,
+        "plan_uri": safe_plan_uri,
+        "plan_preview": safe_plan_preview,
         "recent_steps": safe_recent,
         "updated_at": updated_str,
         "updated_epoch": round(updated_epoch, 3),
@@ -1348,6 +1908,7 @@ def _scan_plugin_and_host_health(
     foundry_root: Path | None,
     *,
     ls_connected: bool,
+    cache_loaded: bool = False,
     brain_root: Path,
 ) -> dict[str, Any]:
     pjson = _read_json_dict(plugin_root / "plugin.json")
@@ -1405,7 +1966,15 @@ def _scan_plugin_and_host_health(
         "schema_token_cap": SCHEMA_TOKEN_BUDGET_CAP,
         "sidebar_shortcut_enabled": sidebar_enabled,
         "sidebar_shortcut_source": sidebar_source,
-        "radar_mode": "Live LS + Zero-Prompt Brain" if ls_connected else "Zero-Prompt Brain Transcript Mode",
+        "radar_mode": (
+            "Live LS + Zero-Prompt Brain"
+            if ls_connected
+            else (
+                "Zero-Prompt Brain + Title Cache"
+                if cache_loaded
+                else "Zero-Prompt Brain Transcript Mode"
+            )
+        ),
         "brain_dir_exists": brain_root.is_dir(),
         "host_tools": tools_present,
     }

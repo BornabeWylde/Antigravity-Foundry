@@ -244,20 +244,207 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             "foundry.config.json",
             "registry/ecosystem.md",
             ".Development/",
+            "> [!TIP]",
+            "⚡ Quick Start",
+            "flowchart LR",
+            "Fast / Vibe Mode",
+            "Structured Mode",
+            "<details>",
+            "GPLv3",
+            "Scaffold Output Exception",
         ):
-            self.assertIn(required, readme, msg=f"Missing README disclaimer/migration token: {required}")
+            self.assertIn(required, readme, msg=f"Missing README disclaimer/front-door token: {required}")
+
+        # Quick Start must appear above technical disclaimers for first-10-seconds clarity
+        self.assertLess(readme.index("## ⚡ Get Started in 60 Seconds"), readme.index("## 💬 What This Is (and Isn't)"))
+
+        lic_txt = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("GNU GENERAL PUBLIC LICENSE", lic_txt)
+        self.assertIn("Version 3, 29 June 2007", lic_txt)
+        self.assertNotIn("Permission is hereby granted, free of charge", lic_txt)
+
+        gif_path = REPO_ROOT / "assets" / "foundry-tour.gif"
+        self.assertTrue(gif_path.is_file(), msg="Missing assets/foundry-tour.gif")
+        self.assertLess(gif_path.stat().st_size, 409600, msg="assets/foundry-tour.gif exceeds 400 KB budget")
 
         cfg_ex = json.loads((REPO_ROOT / "foundry.config.example.json").read_text(encoding="utf-8"))
         self.assertIs(cfg_ex.get("sidebar_dashboard_shortcut"), False)
         self.assertIn("_Legacy", cfg_ex.get("ignored_project_dirs", []))
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.0.1]", changelog)
+        self.assertIn("Scaffold Output Exception", changelog)
         self.assertIn("## [1.0.0]", changelog)
         self.assertNotIn("## [0.2.0]", changelog)
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.0.0")
+        self.assertEqual(ptmpl["version"], "1.0.1")
+
+    def test_v101_cockpit_and_storefront_contracts(self) -> None:
+        import importlib.util
+
+        audit_skill = (REPO_ROOT / "standards" / "template" / "skills" / "audit" / "SKILL.md.tmpl").read_text(encoding="utf-8")
+        self.assertIn("Quick-Jump nav", audit_skill)
+        self.assertIn("<details>", audit_skill)
+
+        # Public audit-portfolio.py non-breaking README polish hints
+        audit_script = REPO_ROOT / "scripts" / "audit-portfolio.py"
+        spec_a = importlib.util.spec_from_file_location("pub_audit_v101", audit_script)
+        assert spec_a is not None and spec_a.loader is not None
+        audit_mod = importlib.util.module_from_spec(spec_a)
+        spec_a.loader.exec_module(audit_mod)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "SampleApp"
+            (proj / ".agents" / "rules").mkdir(parents=True)
+            (proj / ".agents" / "rules" / "agent.md").write_text("# Agent\n", encoding="utf-8")
+            (proj / ".agents" / "rules" / "architecture.md").write_text("# Arch\n", encoding="utf-8")
+            (proj / ".agents" / ".foundry-sync.json").write_text(
+                json.dumps({"sync_schema": 2, "agent_schema": 2, "standards_scope": "global", "standards_version": "1.0.1"}),
+                encoding="utf-8",
+            )
+            for sub in ("01-References", "02-Assets", "03-Planning", "04-QA-Triage", "05-Archive"):
+                (proj / ".Development" / sub).mkdir(parents=True)
+            for led in ("TODO.md", "Bug-Ledger.md", "Friction-Log.md", "Technical-Debt.md"):
+                (proj / ".Development" / led).write_text("*(empty)*\n", encoding="utf-8")
+            (proj / "README.md").write_text("![CI](flat-square)\n## Diagnostics\n", encoding="utf-8")
+            gov = audit_mod.check_governance_and_storefront(proj, is_private=False)
+            self.assertTrue(gov["ok"], msg=gov)
+            self.assertEqual(len(gov["readme_polish_hints"]), 2)
+            (proj / "README.md").write_text(
+                "![CI](flat-square)\n> [!TIP]\n> Welcome!\n## Diagnostics\n<details><summary>Build</summary></details>\n",
+                encoding="utf-8",
+            )
+            gov_clean = audit_mod.check_governance_and_storefront(proj, is_private=False)
+            self.assertTrue(gov_clean["ok"], msg=gov_clean)
+            self.assertEqual(gov_clean["readme_polish_hints"], [])
+
+        # When running in staged/exported repo, test live Mission Control server & radar cache
+        mcp_srv_path = REPO_ROOT / "standards" / "template" / "mcp" / "mission_control_server.py"
+        if not mcp_srv_path.is_file():
+            return
+
+        spec_m = importlib.util.spec_from_file_location("pub_mc_v101", mcp_srv_path)
+        assert spec_m is not None and spec_m.loader is not None
+        mc_mod = importlib.util.module_from_spec(spec_m)
+        spec_m.loader.exec_module(mc_mod)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            projects_root = root / "Projects"
+            foundry = projects_root / "Foundry"
+            plugin = foundry / "standards" / "studio-standards"
+            (plugin / "rules").mkdir(parents=True)
+            (plugin / "mcp").mkdir(parents=True)
+            (plugin / "plugin.json").write_text(json.dumps({"name": "studio-standards", "version": "1.0.1"}), encoding="utf-8")
+            (plugin / "rules" / "AGENTS.md").write_text(f"Maintained in `{foundry}/standards/studio-standards/`.\n", encoding="utf-8")
+            (foundry / "registry").mkdir(parents=True)
+            (foundry / "registry" / "ecosystem.md").write_text(
+                "# Ecosystem\n\n## Active Projects\n"
+                "| **`SecretApp`** | Closed | **Private** | App |\n"
+                "| **`Foundry`** | Hub | Internal | Host |\n",
+                encoding="utf-8",
+            )
+            (foundry / ".Development").mkdir(parents=True)
+            (foundry / ".Development" / "TODO.md").write_text(
+                "## 🚀 Now\n- [ ] **Polish UI** — v1.0.1\n## ✅ Done\n- [x] **Bootstrap** — ok\n## 🅿️ Parked\n- [ ] **Later** — cut\n",
+                encoding="utf-8",
+            )
+            (foundry / ".Development" / "Bug-Ledger.md").write_text(
+                "- [ ] **Sample bug** — mail alice@example.com\n",
+                encoding="utf-8",
+            )
+            (foundry / ".Development" / "Friction-Log.md").write_text(
+                "- [ ] **Sample friction** — minor\n",
+                encoding="utf-8",
+            )
+            (foundry / ".Development" / "Technical-Debt.md").write_text(
+                "- [ ] **Sample debt** — minor\n",
+                encoding="utf-8",
+            )
+            sec = projects_root / "SecretApp"
+            (sec / ".agents" / "rules").mkdir(parents=True)
+            (sec / ".agents" / "rules" / "agent.md").write_text(
+                "---\ntrigger: always_on\n---\n- **License:** Strictly Proprietary / Closed-Source\n",
+                encoding="utf-8",
+            )
+            (sec / ".Development").mkdir(parents=True)
+            (sec / ".Development" / "TODO.md").write_text(
+                "## 🚀 Now\n- [ ] **Private Roadmap Item** — hidden\n## ✅ Done\n- [x] **Done** — ok\n",
+                encoding="utf-8",
+            )
+            (sec / ".Development" / "Bug-Ledger.md").write_text(
+                "- [ ] **Private Bug Secret** — hidden\n",
+                encoding="utf-8",
+            )
+
+            cache_path = root / "foundry-radar-titles.json"
+            uid_fnd = "11111111-1111-4111-8111-111111111111"
+            uid_sec = "22222222-2222-4222-8222-222222222222"
+            cache_path.write_text(
+                json.dumps(
+                    {
+                        "schema": 1,
+                        "conversations": {
+                            uid_fnd: {"title": "🛰️ Mission Control", "archived": False, "pinned": True, "project_id": "Foundry"},
+                            uid_sec: {"title": "🎛️ Hub — SecretApp", "archived": True, "pinned": False, "project_id": ""},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            brain = root / "brain"
+            for cid, line_txt, plan_body in (
+                (uid_fnd, f"Checked {foundry}/README.md and {sec}", "# Public Plan\n- Step 1\n"),
+                (uid_sec, "/hub", "# Confidential Plan\n- Secret Step\n"),
+            ):
+                cdir = brain / cid
+                (cdir / ".system_generated" / "logs").mkdir(parents=True)
+                (cdir / "implementation_plan_demo.md").write_text(plan_body, encoding="utf-8")
+                if cid == uid_fnd:
+                    prev_plan = cdir / "implementation_plan_prev.md"
+                    prev_plan.write_text("# Earlier Public Plan\n- Old step\n", encoding="utf-8")
+                    os.utime(prev_plan, (1700000000.0, 1700000000.0))
+                (cdir / ".system_generated" / "logs" / "transcript.jsonl").write_text(
+                    json.dumps({"step_index": 0, "type": "PLANNER_RESPONSE", "status": "DONE", "content": line_txt}) + "\n",
+                    encoding="utf-8",
+                )
+
+            snap = mc_mod.collect_dashboard_snapshot(
+                plugin_root=plugin,
+                foundry_root=foundry,
+                projects_root=projects_root,
+                brain_root=brain,
+                radar_cache_path=cache_path,
+                conversation_id=uid_fnd,
+                ls_conversations=None,
+            )
+            by_id = {c["conversation_id"]: c for c in snap["conversations"]}
+            self.assertEqual(by_id[uid_fnd]["title"], "🛰️ Mission Control")
+            self.assertFalse(by_id[uid_fnd]["is_private"])
+            self.assertIsNotNone(by_id[uid_fnd]["plan_preview"])
+            self.assertTrue(by_id[uid_sec]["is_private"])
+            self.assertTrue(by_id[uid_sec]["archived"])
+            self.assertIsNone(by_id[uid_sec]["plan_preview"])
+            self.assertEqual(len(snap["plans"]), 2)
+            self.assertEqual(snap["active_plan"]["filename"], "implementation_plan_demo.md")
+            self.assertIn("# Public Plan", snap["active_plan"]["content"])
+            dumped = json.dumps(snap)
+            for secret_tok in ("Confidential Plan", "Private Roadmap Item", "Private Bug Secret", "alice@example.com"):
+                self.assertNotIn(secret_tok, dumped)
+            by_proj = {p["name"]: p for p in snap["projects"]}
+            self.assertEqual(by_proj["Foundry"]["milestones"], {"shipped": 1, "open": 1, "total": 2, "progress_pct": 50.0})
+            self.assertIn("[REDACTED_EMAIL]", by_proj["Foundry"]["ledgers"]["bugs"])
+            self.assertIn("Sample friction", by_proj["Foundry"]["ledgers"]["friction"])
+            self.assertIn("Sample debt", by_proj["Foundry"]["ledgers"]["debt"])
+            self.assertEqual(by_proj["SecretApp"]["milestones"], {"shipped": 1, "open": 1, "total": 2, "progress_pct": 50.0})
+            self.assertEqual(
+                by_proj["SecretApp"]["ledgers"],
+                {"todo": "", "bugs": "", "friction": "", "debt": "", "handoff": ""},
+            )
 
 
 if __name__ == "__main__":

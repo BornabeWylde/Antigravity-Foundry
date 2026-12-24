@@ -14,8 +14,10 @@ import json
 import os
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +28,8 @@ DEFAULT_TIMEOUT_SECS = 15
 DEFAULT_MODEL = "auto"
 FALLBACK_MODEL_CHAIN: tuple[str | None, ...] = ("pro", "flash", None)
 MODEL_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{1,63}")
+RADAR_CACHE_SCHEMA = 1
+MAX_RADAR_CACHE_ENTRIES = 500
 
 VERIFIED_MODELS: dict[str, str] = {
     "gemini-4-neon-high": "Default worker — balanced coding, planning, and execution",
@@ -252,6 +256,153 @@ def _unwrap_conversation(payload: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
+def resolve_radar_cache_path(cache_path: Path | None = None) -> Path:
+    """Resolve the local sidebar-title & archive cache path (overridable via FOUNDRY_RADAR_CACHE_PATH)."""
+    if cache_path is not None:
+        return cache_path.expanduser()
+    env_override = os.environ.get("FOUNDRY_RADAR_CACHE_PATH", "").strip()
+    if env_override:
+        return Path(env_override).expanduser()
+    return Path.home() / ".cache" / "foundry-radar-titles.json"
+
+
+def _now_utc_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _extract_radar_cache_entry(
+    conv: dict[str, Any],
+    *,
+    conversation_id: str | None = None,
+    fallback_title: str | None = None,
+    fallback_archived: bool | None = None,
+    fallback_pinned: bool | None = None,
+    fallback_project_id: str | None = None,
+) -> tuple[str, dict[str, Any]] | None:
+    """Build a minimal, secret-free sidebar metadata record for foundry-radar-titles.json."""
+    cid = str(conv.get("id") or conversation_id or "").strip()
+    if not cid:
+        return None
+    ann = conv.get("annotations") if isinstance(conv.get("annotations"), dict) else {}
+    meta = conv.get("metadata") if isinstance(conv.get("metadata"), dict) else {}
+    state = conv.get("state") if isinstance(conv.get("state"), dict) else {}
+
+    raw_title = str(ann.get("title") or "").strip()
+    if not raw_title and fallback_title:
+        raw_title = str(fallback_title).strip()
+    if not raw_title:
+        raw_title = str(state.get("summary") or "").strip()
+    title = _snippet(raw_title, 120) if raw_title else ""
+
+    archived: bool | None
+    if "archived" in ann and isinstance(ann.get("archived"), bool):
+        archived = ann["archived"]
+    elif fallback_archived is not None:
+        archived = bool(fallback_archived)
+    else:
+        archived = None
+
+    pinned: bool | None
+    if "pinned" in ann and isinstance(ann.get("pinned"), bool):
+        pinned = ann["pinned"]
+    elif fallback_pinned is not None:
+        pinned = bool(fallback_pinned)
+    else:
+        pinned = None
+
+    project_id = str(meta.get("projectId") or fallback_project_id or "").strip()
+    updated_at = str(state.get("updateTime") or _now_utc_iso()).strip()
+
+    return (
+        cid,
+        {
+            "title": title,
+            "archived": archived,
+            "pinned": pinned,
+            "project_id": project_id,
+            "updated_at": updated_at,
+        },
+    )
+
+
+def _update_radar_cache(
+    updates: list[tuple[str, dict[str, Any]]] | None = None,
+    *,
+    remove_ids: list[str] | None = None,
+    cache_path: Path | None = None,
+) -> None:
+    """Atomically and fail-openly merge sidebar metadata into foundry-radar-titles.json."""
+    if not updates and not remove_ids:
+        return
+    target = resolve_radar_cache_path(cache_path)
+    try:
+        existing: dict[str, dict[str, Any]] = {}
+        if target.is_file():
+            try:
+                loaded = json.loads(target.read_text(encoding="utf-8"))
+                raw_convs = loaded.get("conversations") if isinstance(loaded, dict) else None
+                if isinstance(raw_convs, dict):
+                    for k, v in raw_convs.items():
+                        if isinstance(k, str) and isinstance(v, dict):
+                            existing[k] = dict(v)
+            except (OSError, json.JSONDecodeError):
+                existing = {}
+
+        for cid, rec in updates or []:
+            prev = existing.get(cid, {})
+            merged = {
+                "title": rec["title"] or str(prev.get("title") or ""),
+                "archived": (
+                    bool(rec["archived"])
+                    if rec["archived"] is not None
+                    else bool(prev.get("archived", False))
+                ),
+                "pinned": (
+                    bool(rec["pinned"])
+                    if rec["pinned"] is not None
+                    else bool(prev.get("pinned", False))
+                ),
+                "project_id": rec["project_id"] or str(prev.get("project_id") or ""),
+                "updated_at": rec["updated_at"] or str(prev.get("updated_at") or _now_utc_iso()),
+            }
+            existing[cid] = merged
+
+        for rid in remove_ids or []:
+            existing.pop(rid, None)
+
+        if len(existing) > MAX_RADAR_CACHE_ENTRIES:
+            ordered = sorted(
+                existing.items(),
+                key=lambda kv: (
+                    1 if kv[1].get("pinned") else 0,
+                    str(kv[1].get("updated_at") or ""),
+                ),
+                reverse=True,
+            )[:MAX_RADAR_CACHE_ENTRIES]
+            existing = dict(ordered)
+
+        payload = {
+            "schema": RADAR_CACHE_SCHEMA,
+            "updated_at": _now_utc_iso(),
+            "conversations": existing,
+        }
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=".foundry-radar-", suffix=".tmp", dir=str(target.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(payload, handle, indent=2, ensure_ascii=False)
+                handle.write("\n")
+            os.replace(tmp_name, target)
+        except Exception:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
+    except OSError:
+        return
+
+
 def _resolve_connection(address: str | None = None, csrf_token: str | None = None) -> tuple[str, str]:
     addr = (address or os.environ.get("ANTIGRAVITY_LS_ADDRESS") or "").strip()
     token = (csrf_token or os.environ.get("ANTIGRAVITY_CSRF_TOKEN") or "").strip()
@@ -371,6 +522,13 @@ def list_conversations(
             if str((c.get("state") or {}).get("runState") or "") == target_state
         ]
 
+    cache_entries = [
+        entry
+        for item in conversations
+        if (entry := _extract_radar_cache_entry(item)) is not None
+    ]
+    _update_radar_cache(cache_entries)
+
     return {"conversations": conversations, "nextPageToken": next_token}
 
 
@@ -387,7 +545,11 @@ def get_conversation(
         address=address,
         csrf_token=csrf_token,
     )
-    return _unwrap_conversation(resp)
+    conv = _unwrap_conversation(resp)
+    entry = _extract_radar_cache_entry(conv, conversation_id=conversation_id)
+    if entry is not None:
+        _update_radar_cache([entry])
+    return conv
 
 
 def _is_model_rejection_error(exc: ConversationApiError) -> bool:
@@ -495,6 +657,16 @@ def create_conversation(
         if star:
             ann["starred"] = True
         conv = dict(update_conversation(conv_id, ann, address=address, csrf_token=csrf_token))
+    entry = _extract_radar_cache_entry(
+        conv,
+        conversation_id=conv_id or None,
+        fallback_title=title,
+        fallback_archived=False,
+        fallback_pinned=pin,
+        fallback_project_id=project_id,
+    )
+    if entry is not None:
+        _update_radar_cache([entry])
     conv["effective_model"] = effective_model
     conv["fallback_from"] = fallback_from
     return conv
@@ -516,7 +688,17 @@ def update_conversation(
         address=address,
         csrf_token=csrf_token,
     )
-    return _unwrap_conversation(resp)
+    conv = _unwrap_conversation(resp)
+    entry = _extract_radar_cache_entry(
+        conv,
+        conversation_id=conversation_id,
+        fallback_title=str(annotations["title"]) if isinstance(annotations.get("title"), str) else None,
+        fallback_archived=annotations["archived"] if isinstance(annotations.get("archived"), bool) else None,
+        fallback_pinned=annotations["pinned"] if isinstance(annotations.get("pinned"), bool) else None,
+    )
+    if entry is not None:
+        _update_radar_cache([entry])
+    return conv
 
 
 def complete_conversation(
@@ -538,6 +720,9 @@ def complete_conversation(
     if archive:
         annotations["archived"] = True
     if not annotations:
+        entry = _extract_radar_cache_entry(current, conversation_id=conversation_id)
+        if entry is not None:
+            _update_radar_cache([entry])
         return current
     return update_conversation(conversation_id, annotations, address=address, csrf_token=csrf_token)
 
@@ -549,12 +734,14 @@ def delete_conversation(
     csrf_token: str | None = None,
 ) -> dict[str, Any]:
     """Permanently delete a conversation."""
-    return call_service(
+    res = call_service(
         "DeleteConversation",
         {"conversationId": conversation_id},
         address=address,
         csrf_token=csrf_token,
     )
+    _update_radar_cache(remove_ids=[conversation_id.strip()])
+    return res
 
 
 def resolve_brain_root(brain_root: Path | None = None) -> Path:

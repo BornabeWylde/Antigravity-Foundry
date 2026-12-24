@@ -38,7 +38,7 @@ Prevent long-term entropy without mega-refactor regressions by combining fast **
 | **4** | **Correctness, Security, Privacy & Portability** | Behavior-Changing | Non-test `.unwrap()`/empty `catch {}`/races; single-machine assumptions; atomic state writes; **P0 Zero-Leak Privacy Gate:** zero-collection audit + unit-tested `scrub_sensitive_text()` (hostnames, usernames/home paths, IPs/MACs, emails, serials, tokens/JWTs/keys/DB URLs) + read-only `--diagnostics` zero-leak proof. |
 | **5** | **Performance, Memory & Hot Paths** | Targeted Optimization | UI/audio/main-loop blocking I/O, busy polling, hot-path clones/allocations, N+1 queries, leaked signals/timers. |
 | **6** | **Type Contracts, Annotations & Anti-Slop** | Logic-Frozen | Kill `any`; machine-readable boundary contracts (LuaLS, JSDoc, PEP 484, `///` rustdoc, strict TS/GDScript, Go doc, C# `Nullable`, `clang-tidy`, `@NullMarked`); strip narration comments. |
-| **7** | **Storefront, Metadata & Desk Sync** | Docs & Assets | `README.md` spine/badges, `CHANGELOG.md`, `LICENSE`, `ui-ux` 10-pillar & `art-direction` SVG/contact-sheet hygiene, Desk v2 cleanup, and full `/verify`. |
+| **7** | **Storefront, Metadata & Desk Sync** | Docs & Assets | Upgraded `README.md` GitHub storefront (centered hero + `flat-square` badges + Quick-Jump nav + `> [!TIP]`/`[!NOTE]` alert + visual preview + Diagnostics + collapsed `<details>` Build from Source), `CHANGELOG.md`, `LICENSE`, `ui-ux` 10-pillar & `art-direction` SVG/contact-sheet hygiene, Desk v2 cleanup, and full `/verify`. |
 
 ## Per-Pass Gate Loop
 1. Report `Severity | File:Line | Issue | Proposed Fix` (or `✅ Clean — no action needed`).

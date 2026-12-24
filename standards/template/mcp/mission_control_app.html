@@ -376,28 +376,6 @@
       margin-top: 2px;
     }
 
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      text-align: left;
-    }
-    th {
-      padding: 7px 10px;
-      color: var(--fg-secondary);
-      font-weight: 600;
-      border-bottom: 1px solid var(--border-primary);
-      white-space: nowrap;
-    }
-    td {
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border-secondary);
-      vertical-align: middle;
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--bg-tertiary); }
-
     .meter {
       width: 100%;
       height: 6px;
@@ -408,6 +386,200 @@
     .meter-fill {
       height: 100%;
       background: var(--fg-success);
+    }
+
+    .project-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .project-card {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ledger-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-secondary);
+    }
+    .ledger-tab-btn {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--fg-secondary);
+    }
+    .ledger-tab-btn[aria-pressed="true"] {
+      background: var(--bg-info);
+      color: var(--fg-info);
+      border-color: var(--border-info);
+      font-weight: 600;
+    }
+    .ledger-viewer {
+      border: 1px solid var(--border-secondary);
+      border-radius: 5px;
+      background: var(--bg-primary);
+      padding: 8px 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .plan-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .plan-toolbar select {
+      max-width: 100%;
+      flex: 1 1 260px;
+    }
+    .plan-cue {
+      border: 1px solid var(--border-info);
+      border-radius: 6px;
+      background: var(--bg-info);
+      color: var(--fg-info);
+      padding: 7px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .plan-doc {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      padding: 12px 14px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    /* Safe DOM Markdown styling */
+    .md-view {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--fg-primary);
+      word-break: break-word;
+    }
+    .md-view h1 { font-size: 15px; margin: 4px 0 2px; border-bottom: 1px solid var(--border-secondary); padding-bottom: 4px; }
+    .md-view h2 { font-size: 13.5px; margin: 8px 0 2px; color: var(--fg-primary); }
+    .md-view h3, .md-view h4 { font-size: 12.5px; margin: 6px 0 2px; color: var(--fg-secondary); }
+    .md-view p { margin: 0; }
+    .md-view ul, .md-view ol { margin: 0; padding-left: 18px; }
+    .md-view li { margin: 2px 0; }
+    .md-view li.md-task { list-style: none; margin-left: -14px; display: flex; align-items: baseline; gap: 6px; }
+    .md-view .md-check { font-family: var(--font-code); font-weight: 700; color: var(--fg-success); }
+    .md-view .md-uncheck { font-family: var(--font-code); color: var(--fg-tertiary); }
+    .md-view code {
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--bg-tertiary);
+    }
+    .md-view pre {
+      margin: 2px 0;
+      padding: 8px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      overflow-x: auto;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .md-view pre code { padding: 0; background: transparent; }
+    .md-view .md-table-wrap { overflow-x: auto; }
+    .md-view table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    .md-view th, .md-view td {
+      padding: 5px 8px;
+      border: 1px solid var(--border-primary);
+      vertical-align: top;
+    }
+    .md-view th { background: var(--bg-tertiary); color: var(--fg-secondary); font-weight: 600; }
+    .md-view blockquote {
+      margin: 2px 0;
+      padding: 6px 10px;
+      border-left: 3px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      border-radius: 0 5px 5px 0;
+      color: var(--fg-secondary);
+    }
+    .md-view .md-alert {
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-info);
+      border-left-width: 3px;
+      background: var(--bg-info);
+      color: var(--fg-primary);
+    }
+    .md-view .md-alert-title { font-weight: 600; margin-bottom: 3px; color: var(--fg-info); }
+    .md-view .md-alert-tip { border-color: var(--border-success); background: var(--bg-success); }
+    .md-view .md-alert-tip .md-alert-title { color: var(--fg-success); }
+    .md-view .md-alert-warn { border-color: var(--border-warning); background: var(--bg-warning); }
+    .md-view .md-alert-warn .md-alert-title { color: var(--fg-warning); }
+    .md-view .md-alert-caution { border-color: var(--border-danger); background: var(--bg-danger); }
+    .md-view .md-alert-caution .md-alert-title { color: var(--fg-danger); }
+    .md-view hr { border: none; border-top: 1px solid var(--border-secondary); margin: 4px 0; width: 100%; }
+
+    .plan-box {
+      margin-top: 6px;
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-primary);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .plan-outline {
+      margin: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--fg-primary);
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .toggle-chip[aria-pressed="true"] {
+      background: var(--bg-info);
+      color: var(--fg-info);
+      border-color: var(--border-info);
+      font-weight: 600;
     }
 
     .state-panel {
@@ -451,7 +623,7 @@
         <button id="autoBtn" type="button" title="Toggle 10-second auto-refresh (pauses automatically when hidden)" aria-label="Toggle auto-refresh">
           Auto: 10s ●
         </button>
-        <button id="refreshBtn" type="button" class="btn-primary" title="Refresh live transcripts and Desk v2 counts (Shortcut: R)" aria-label="Refresh dashboard">
+        <button id="refreshBtn" type="button" class="btn-primary" title="Refresh live transcripts, plans, and ledgers (Shortcut: R)" aria-label="Refresh dashboard">
           ↻ Refresh
         </button>
       </div>
@@ -459,7 +631,7 @@
 
     <!-- Global-View Tip Banner (Shown only when opened from Left Sidebar with no active chat pane) -->
     <div id="globalSurfaceTip" class="list-row hidden" style="border: 1px solid var(--border-info); border-radius: 6px; background: var(--bg-info); color: var(--fg-info); font-size: 12px;">
-      <span>💡 Left-sidebar view — open <strong>+ → Foundry Mission Control</strong> in a conversation's right Side Panel for 1-click <code>TODO.md</code> previews and chat pinning.</span>
+      <span>💡 Left-sidebar view — open <strong>+ → Foundry Mission Control</strong> in a conversation's right Side Panel for 1-click <code>TODO.md</code> / <code>Open Raw File</code> previews and chat pinning.</span>
     </div>
 
     <!-- Live Top Progress Banner -->
@@ -497,30 +669,61 @@
       <button id="retryBtn" type="button" class="btn-primary">Retry Refresh</button>
     </div>
 
-    <!-- Single-Pane Internal Tabs -->
+    <!-- 4-Tab All-in-One Cockpit Navigation -->
     <nav class="tabs-bar" role="tablist" aria-label="Mission Control views">
       <div class="tabs-group">
-        <button type="button" role="tab" class="tab-btn" data-tab="radar" aria-selected="true" title="Active and recent Antigravity conversations (Shortcut: 1)">
-          🛰️ Live Radar <span id="radarCount" class="meta-mono">(0)</span>
+        <button type="button" role="tab" class="tab-btn" data-tab="overview" aria-selected="true" title="Milestone progress, project cards, and 4-Ledger Switcher (Shortcut: 1)">
+          🏠 Overview <span id="overviewCount" class="meta-mono">(0)</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" data-tab="desk" aria-selected="false" title="Desk v2 T/B/F/D counts across registered projects (Shortcut: 2)">
-          📋 Desk &amp; Fleet <span id="deskCount" class="meta-mono">(0)</span>
+        <button type="button" role="tab" class="tab-btn" data-tab="plans" aria-selected="false" title="Latest non-private implementation plan and plan history (Shortcut: 2)">
+          📄 Plans <span id="plansCount" class="meta-mono">(0)</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" data-tab="health" aria-selected="false" title="Global plugin SSoT byte/token budgets and host toolchains (Shortcut: 3)">
-          🩺 Host &amp; Standards
+        <button type="button" role="tab" class="tab-btn" data-tab="radar" aria-selected="false" title="Active and recent Antigravity conversations (Shortcut: 3)">
+          📡 Live Radar <span id="radarCount" class="meta-mono">(0)</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="health" aria-selected="false" title="Global plugin SSoT byte/token budgets and host toolchains (Shortcut: 4)">
+          🏥 Host &amp; Standards
         </button>
       </div>
       <span id="toastLabel" class="meta-mono" style="color: var(--fg-success);" aria-live="polite"></span>
     </nav>
 
-    <!-- TAB 1: LIVE RADAR -->
-    <main id="panel-radar">
+    <!-- TAB 1: OVERVIEW (Milestones + Project Cards + 4-Ledger Switcher) -->
+    <main id="panel-overview">
+      <div id="milestoneBar" class="banner" style="margin-bottom: 8px;" aria-label="Live TODO.md milestone progress"></div>
+      <div id="deskKpis" class="kpi-grid" style="margin-bottom: 8px;"></div>
+      <div id="overviewCards" class="project-cards"></div>
+    </main>
+
+    <!-- TAB 2: PLANS (Full Safe Plan Renderer + Plan History Dropdown) -->
+    <section id="panel-plans" class="hidden" aria-label="Implementation plan viewer">
+      <div class="banner" style="margin-bottom: 8px;">
+        <div class="plan-toolbar">
+          <select id="planSelect" aria-label="Select implementation plan from history" title="Switch between recent non-private plans">
+            <option value="">No non-private plans found</option>
+          </select>
+          <div class="controls">
+            <a id="planConvLink" href="#" target="_top" class="jump-link hidden" style="max-width: 220px;">Open Chat</a>
+            <button id="openRawPlanBtn" type="button" class="hidden" title="Open raw Markdown plan file in Side Panel">Open Raw File</button>
+          </div>
+        </div>
+        <div id="planApproveCue" class="plan-cue hidden">
+          <span id="planCueMeta">Review the plan below, then type <code>/approve</code> in chat to execute.</span>
+          <span id="planCueBadge" class="badge badge-run">/approve in chat</span>
+        </div>
+      </div>
+      <div id="planDocContainer"></div>
+    </section>
+
+    <!-- TAB 3: LIVE RADAR -->
+    <section id="panel-radar" class="hidden" aria-label="Live conversation radar">
       <div class="filter-strip" style="margin-bottom: 8px;">
         <div class="controls">
           <button type="button" class="pulse-filter" data-pfilter="ALL" aria-pressed="true">All</button>
           <button type="button" class="pulse-filter btn-flat" data-pfilter="NEEDS_ALLOW" aria-pressed="false">⚠️ Needs Allow</button>
           <button type="button" class="pulse-filter btn-flat" data-pfilter="RUNNING" aria-pressed="false">⚡ Running</button>
           <button type="button" class="pulse-filter btn-flat" data-pfilter="HUBS" aria-pressed="false">🎛️ Control Hubs</button>
+          <button type="button" id="showArchivedBtn" class="toggle-chip btn-flat" aria-pressed="false" title="Toggle archived conversations in Live Radar">📦 Show archived (0)</button>
         </div>
         <input id="radarSearch" type="search" placeholder="Filter chats…" aria-label="Filter conversations by title or project" />
       </div>
@@ -534,28 +737,10 @@
         </div>
         <div id="drawerContent" class="meta-mono" style="display: flex; flex-direction: column; gap: 4px;"></div>
       </aside>
-    </main>
-
-    <!-- TAB 2: DESK & FLEET -->
-    <section id="panel-desk" class="hidden">
-      <div id="deskKpis" class="kpi-grid" style="margin-bottom: 8px;"></div>
-      <div class="boxed-list table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>T / B / F / D</th>
-              <th>Sync &amp; Git</th>
-              <th>Focus &amp; Ledger</th>
-            </tr>
-          </thead>
-          <tbody id="deskTableBody"></tbody>
-        </table>
-      </div>
     </section>
 
-    <!-- TAB 3: HOST & STANDARDS -->
-    <section id="panel-health" class="hidden">
+    <!-- TAB 4: HOST & STANDARDS -->
+    <section id="panel-health" class="hidden" aria-label="Host and standards health">
       <div id="healthList" class="boxed-list"></div>
     </section>
   </div>
@@ -574,13 +759,17 @@
       let isConnected = false;
 
       let snapshot = null;
-      let activeTab = "radar";
+      let activeTab = "overview";
       let selectedProject = "ALL";
+      let selectedPlanId = "";
       let pulseFilter = "ALL";
+      let showArchived = false;
       let searchQuery = "";
       let autoRefresh = true;
       let autoTimer = null;
       let refreshInFlight = false;
+      const projectLedgerTab = new Map();
+      const projectExpanded = new Map();
 
       function escapeHtml(val) {
         return String(val == null ? "" : val)
@@ -612,21 +801,268 @@
         if (tip) tip.classList.toggle("hidden", !isGlobalSurface());
       }
 
-      async function openProjectTodo(todoUri) {
-        if (!todoUri || isGlobalSurface()) return;
+      async function openFileInAuxPane(fileUri, okToast) {
+        if (!fileUri || isGlobalSurface()) return;
         try {
           const res = await sendRpcRequest("com.google.antigravity/toggle-aux-pane", {
             tabType: "fileView",
-            uri: todoUri,
+            uri: fileUri,
           });
           if (res && res.isError) {
             showToast("Open in a chat Side Panel");
           } else {
-            showToast("Opened TODO.md ✓");
+            showToast(okToast || "Opened ✓");
           }
         } catch (_) {
           showToast("Side panel unavailable");
         }
+      }
+
+      async function openProjectTodo(todoUri) {
+        await openFileInAuxPane(todoUri, "Opened TODO.md ✓");
+      }
+
+      async function openPlanFile(planUri) {
+        await openFileInAuxPane(planUri, "Opened Raw File ✓");
+      }
+
+      /* Safe DOM Markdown renderer — zero innerHTML on untrusted/markdown text */
+      function appendInlineNodes(parent, text) {
+        const str = String(text || "");
+        const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
+        let lastIdx = 0;
+        let match;
+        while ((match = tokenRe.exec(str)) !== null) {
+          if (match.index > lastIdx) {
+            parent.appendChild(document.createTextNode(str.slice(lastIdx, match.index)));
+          }
+          const tok = match[0];
+          if (tok.startsWith("`") && tok.endsWith("`")) {
+            const code = document.createElement("code");
+            code.textContent = tok.slice(1, -1);
+            parent.appendChild(code);
+          } else if (tok.startsWith("**") && tok.endsWith("**")) {
+            const strong = document.createElement("strong");
+            strong.textContent = tok.slice(2, -2);
+            parent.appendChild(strong);
+          } else if (tok.startsWith("*") && tok.endsWith("*")) {
+            const em = document.createElement("em");
+            em.textContent = tok.slice(1, -1);
+            parent.appendChild(em);
+          } else {
+            parent.appendChild(document.createTextNode(tok));
+          }
+          lastIdx = tokenRe.lastIndex;
+        }
+        if (lastIdx < str.length) {
+          parent.appendChild(document.createTextNode(str.slice(lastIdx)));
+        }
+      }
+
+      function parseTableCells(line) {
+        let trimmed = line.trim();
+        if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+        if (trimmed.endsWith("|")) trimmed = trimmed.slice(0, -1);
+        return trimmed.split("|").map((c) => c.trim());
+      }
+
+      function renderMarkdownSafe(container, markdownText) {
+        container.textContent = "";
+        const wrap = document.createElement("div");
+        wrap.className = "md-view";
+        const raw = String(markdownText || "").trim();
+        if (!raw) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--fg-secondary)";
+          empty.textContent = "(empty)";
+          wrap.appendChild(empty);
+          container.appendChild(wrap);
+          return;
+        }
+
+        const lines = raw.split(/\r?\n/);
+        let i = 0;
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+          if (!trimmed) {
+            i++;
+            continue;
+          }
+
+          // Fenced code blocks
+          if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+            const fence = trimmed.slice(0, 3);
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !lines[i].trim().startsWith(fence)) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            if (i < lines.length) i++;
+            const pre = document.createElement("pre");
+            const code = document.createElement("code");
+            code.textContent = codeLines.join("\n");
+            pre.appendChild(code);
+            wrap.appendChild(pre);
+            continue;
+          }
+
+          // Horizontal rule
+          if (/^([-*_])\1{2,}$/.test(trimmed)) {
+            wrap.appendChild(document.createElement("hr"));
+            i++;
+            continue;
+          }
+
+          // Headings
+          const hMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+          if (hMatch) {
+            const tag = "h" + hMatch[1].length;
+            const h = document.createElement(tag);
+            appendInlineNodes(h, hMatch[2].trim());
+            wrap.appendChild(h);
+            i++;
+            continue;
+          }
+
+          // GitHub Alerts & Blockquotes
+          if (trimmed.startsWith(">")) {
+            const bqLines = [];
+            while (i < lines.length && lines[i].trim().startsWith(">")) {
+              bqLines.push(lines[i].trim().replace(/^>\s?/, ""));
+              i++;
+            }
+            const alertMatch = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i.exec((bqLines[0] || "").trim());
+            if (alertMatch) {
+              const kind = alertMatch[1].toUpperCase();
+              const box = document.createElement("div");
+              const extraCls =
+                kind === "TIP"
+                  ? " md-alert-tip"
+                  : kind === "WARNING"
+                  ? " md-alert-warn"
+                  : kind === "CAUTION"
+                  ? " md-alert-caution"
+                  : "";
+              box.className = "md-alert" + extraCls;
+              const titleEl = document.createElement("div");
+              titleEl.className = "md-alert-title";
+              titleEl.textContent = kind;
+              box.appendChild(titleEl);
+              bqLines.slice(1).forEach((bl) => {
+                if (!bl.trim()) return;
+                const p = document.createElement("p");
+                appendInlineNodes(p, bl);
+                box.appendChild(p);
+              });
+              wrap.appendChild(box);
+            } else {
+              const bq = document.createElement("blockquote");
+              bqLines.forEach((bl) => {
+                if (!bl.trim()) return;
+                const p = document.createElement("p");
+                appendInlineNodes(p, bl);
+                bq.appendChild(p);
+              });
+              wrap.appendChild(bq);
+            }
+            continue;
+          }
+
+          // GFM Tables
+          if (
+            trimmed.includes("|") &&
+            i + 1 < lines.length &&
+            /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])
+          ) {
+            const headers = parseTableCells(trimmed);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].trim().includes("|")) {
+              rows.push(parseTableCells(lines[i]));
+              i++;
+            }
+            const tw = document.createElement("div");
+            tw.className = "md-table-wrap";
+            const tbl = document.createElement("table");
+            const thead = document.createElement("thead");
+            const htr = document.createElement("tr");
+            headers.forEach((cell) => {
+              const th = document.createElement("th");
+              appendInlineNodes(th, cell);
+              htr.appendChild(th);
+            });
+            thead.appendChild(htr);
+            tbl.appendChild(thead);
+            const tbody = document.createElement("tbody");
+            rows.forEach((r) => {
+              const tr = document.createElement("tr");
+              headers.forEach((_, ci) => {
+                const td = document.createElement("td");
+                appendInlineNodes(td, r[ci] || "");
+                tr.appendChild(td);
+              });
+              tbody.appendChild(tr);
+            });
+            tbl.appendChild(tbody);
+            tw.appendChild(tbl);
+            wrap.appendChild(tw);
+            continue;
+          }
+
+          // Unordered / Checklist / Ordered Lists
+          const ulMatch = /^\s*[-*+]\s+/.test(line);
+          const olMatch = /^\s*\d+\.\s+/.test(line);
+          if (ulMatch || olMatch) {
+            const listEl = document.createElement(olMatch ? "ol" : "ul");
+            while (i < lines.length) {
+              const cur = lines[i];
+              const isItem = olMatch ? /^\s*\d+\.\s+/.test(cur) : /^\s*[-*+]\s+/.test(cur);
+              if (!isItem) break;
+              const body = cur.replace(olMatch ? /^\s*\d+\.\s+/ : /^\s*[-*+]\s+/, "");
+              const li = document.createElement("li");
+              const taskMatch = /^\[([ xX])\]\s+(.*)$/.exec(body);
+              if (!olMatch && taskMatch) {
+                li.className = "md-task";
+                const boxSpan = document.createElement("span");
+                const checked = taskMatch[1].toLowerCase() === "x";
+                boxSpan.className = checked ? "md-check" : "md-uncheck";
+                boxSpan.textContent = checked ? "[✓]" : "[ ]";
+                const txtSpan = document.createElement("span");
+                appendInlineNodes(txtSpan, taskMatch[2]);
+                li.appendChild(boxSpan);
+                li.appendChild(txtSpan);
+              } else {
+                appendInlineNodes(li, body);
+              }
+              listEl.appendChild(li);
+              i++;
+            }
+            wrap.appendChild(listEl);
+            continue;
+          }
+
+          // Paragraph
+          const paraLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() &&
+            !lines[i].trim().startsWith("#") &&
+            !lines[i].trim().startsWith(">") &&
+            !lines[i].trim().startsWith("```") &&
+            !/^\s*[-*+]\s+/.test(lines[i]) &&
+            !/^\s*\d+\.\s+/.test(lines[i])
+          ) {
+            paraLines.push(lines[i].trim());
+            i++;
+          }
+          const p = document.createElement("p");
+          appendInlineNodes(p, paraLines.join(" "));
+          wrap.appendChild(p);
+        }
+
+        container.appendChild(wrap);
       }
 
       function applyDocumentTheme(theme) {
@@ -712,7 +1148,7 @@
           applyHostContext(params);
         } else if (data.method === "ui/notifications/tool-input") {
           const args = params.arguments || {};
-          if (args.tab && ["radar", "desk", "health"].includes(args.tab)) {
+          if (args.tab) {
             setActiveTab(args.tab);
           }
           if (args.project) {
@@ -735,6 +1171,7 @@
           const args = Object.assign(
             {},
             selectedProject !== "ALL" ? { project: selectedProject } : {},
+            selectedPlanId ? { plan_id: selectedPlanId } : {},
             extraArgs || {}
           );
           const res = await sendRpcRequest("tools/call", {
@@ -798,14 +1235,16 @@
         if (box) box.classList.add("hidden");
       }
 
-      function setActiveTab(tab) {
-        activeTab = tab;
+      function setActiveTab(rawTab) {
+        const normalized = rawTab === "desk" ? "overview" : rawTab;
+        if (!["overview", "plans", "radar", "health"].includes(normalized)) return;
+        activeTab = normalized;
         document.querySelectorAll(".tab-btn").forEach((btn) => {
-          btn.setAttribute("aria-selected", btn.dataset.tab === tab ? "true" : "false");
+          btn.setAttribute("aria-selected", btn.dataset.tab === activeTab ? "true" : "false");
         });
-        ["radar", "desk", "health"].forEach((name) => {
+        ["overview", "plans", "radar", "health"].forEach((name) => {
           const panel = document.getElementById("panel-" + name);
-          if (panel) panel.classList.toggle("hidden", name !== tab);
+          if (panel) panel.classList.toggle("hidden", name !== activeTab);
         });
       }
 
@@ -815,12 +1254,20 @@
         const current = data.selected_project || selectedProject || "ALL";
         selectedProject = current;
 
-        const opts = [`<option value="ALL">All Projects (${projects.length})</option>`];
+        sel.textContent = "";
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = `All Projects (${projects.length})`;
+        if (current === "ALL") allOpt.selected = true;
+        sel.appendChild(allOpt);
+
         projects.forEach((name) => {
-          const selected = name.toLowerCase() === current.toLowerCase() ? " selected" : "";
-          opts.push(`<option value="${escapeHtml(name)}"${selected}>${escapeHtml(name)}</option>`);
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          if (name.toLowerCase() === current.toLowerCase()) opt.selected = true;
+          sel.appendChild(opt);
         });
-        sel.innerHTML = opts.join("");
       }
 
       function renderBanner(data) {
@@ -854,7 +1301,10 @@
           copyBtn.onclick = () => copyJumpPill(b.markdown_pill);
 
           inspectBtn.classList.remove("hidden");
-          inspectBtn.onclick = () => inspectConversationInPlace(b.conversation_id);
+          inspectBtn.onclick = () => {
+            setActiveTab("radar");
+            inspectConversationInPlace(b.conversation_id);
+          };
 
           if (hostCapabilities && hostCapabilities.updateModelContext) {
             pinBtn.classList.remove("hidden");
@@ -885,11 +1335,274 @@
         }
       }
 
+      /* TAB 1: OVERVIEW (Milestones + Titled Project Cards + 4-Ledger Switcher) */
+      function renderOverview(data) {
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const t = data.totals || {};
+        document.getElementById("overviewCount").textContent = `(${projects.length})`;
+
+        const shipped = t.shipped_milestones || 0;
+        const totalMs = t.total_milestones || 0;
+        const msPct = totalMs > 0 ? Math.min(100, Math.round((shipped / totalMs) * 1000) / 10) : 0;
+        const scopeLabel =
+          data.selected_project && data.selected_project !== "ALL"
+            ? `${data.selected_project} Milestones`
+            : "Studio-Wide Milestones";
+        const msBar = document.getElementById("milestoneBar");
+        if (msBar) {
+          msBar.innerHTML = `
+            <div class="banner-row">
+              <strong>🎯 ${escapeHtml(scopeLabel)} (<code>TODO.md</code>)</strong>
+              <span class="meta-mono">${shipped} / ${totalMs} Shipped (${msPct}%)</span>
+            </div>
+            <div class="meter"><div class="meter-fill" style="width: ${msPct}%;"></div></div>`;
+        }
+
+        document.getElementById("deskKpis").innerHTML = `
+          <div class="kpi-box">
+            <div class="kpi-label">Monitored Repos</div>
+            <div class="kpi-val">${t.clean_count || 0} / ${t.project_count || 0} Clean</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Open TODOs (T)</div>
+            <div class="kpi-val">${t.todo || 0}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Bugs / Friction (B / F)</div>
+            <div class="kpi-val">${t.bugs || 0} / ${t.friction || 0}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Tech Debt / Private</div>
+            <div class="kpi-val">${t.debt || 0} D · ${t.private_count || 0} 🔒</div>
+          </div>`;
+
+        const cardsRoot = document.getElementById("overviewCards");
+        cardsRoot.textContent = "";
+
+        if (!projects.length) {
+          const empty = document.createElement("div");
+          empty.className = "state-panel";
+          empty.textContent = "No projects match the current filter.";
+          cardsRoot.appendChild(empty);
+          return;
+        }
+
+        const canOpenTodo = !isGlobalSurface();
+        const singleRepo = projects.length === 1;
+
+        projects.forEach((p) => {
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const c = p.counts || {};
+          const m = p.milestones || { shipped: 0, total: 0, progress_pct: 0 };
+          const ledgers = p.ledgers || {};
+
+          const head = document.createElement("div");
+          head.className = "banner-row";
+
+          const left = document.createElement("div");
+          left.className = "banner-left";
+
+          const titleEl = document.createElement("strong");
+          titleEl.textContent = p.is_private ? `${p.name} 🔒` : `📋 TODO — ${p.name}`;
+          left.appendChild(titleEl);
+
+          const syncBadge = document.createElement("span");
+          syncBadge.className = `badge ${p.clean_tree ? "badge-ok" : "badge-warn"}`;
+          syncBadge.textContent = `${p.standards_version} · ${p.clean_tree ? "Clean" : `${p.dirty_count} dirty`}`;
+          left.appendChild(syncBadge);
+
+          if (p.handoff_active) {
+            const hBadge = document.createElement("span");
+            hBadge.className = "badge badge-warn";
+            hBadge.textContent = "HANDOFF";
+            left.appendChild(hBadge);
+          }
+
+          if (m.total > 0) {
+            const mChip = document.createElement("span");
+            mChip.className = "chip";
+            mChip.textContent = `${m.shipped}/${m.total} (${m.progress_pct}%)`;
+            left.appendChild(mChip);
+          }
+
+          const right = document.createElement("div");
+          right.className = "controls";
+
+          const countsSpan = document.createElement("span");
+          countsSpan.className = "meta-mono";
+          countsSpan.textContent = `T:${c.todo || 0} B:${c.bugs || 0} F:${c.friction || 0} D:${c.debt || 0}`;
+          right.appendChild(countsSpan);
+
+          if (canOpenTodo && !p.is_private && p.todo_uri) {
+            const todoBtn = document.createElement("button");
+            todoBtn.type = "button";
+            todoBtn.textContent = "Open TODO.md";
+            todoBtn.title = `Open ${p.name} .Development/TODO.md in Side Panel`;
+            todoBtn.onclick = () => openProjectTodo(p.todo_uri);
+            right.appendChild(todoBtn);
+          }
+
+          head.appendChild(left);
+          head.appendChild(right);
+          card.appendChild(head);
+
+          const focusLine = document.createElement("div");
+          focusLine.style.color = "var(--fg-secondary)";
+          focusLine.style.fontSize = "12px";
+          focusLine.textContent = p.top_focus || "Clean";
+          card.appendChild(focusLine);
+
+          if (!p.is_private) {
+            const activeLedger = projectLedgerTab.get(p.name) || "todo";
+            const isExpanded = projectExpanded.has(p.name) ? projectExpanded.get(p.name) : singleRepo;
+
+            const switcher = document.createElement("div");
+            switcher.className = "ledger-tabs";
+
+            const defs = [
+              { key: "todo", label: `📋 TODO (${c.todo || 0})` },
+              { key: "bugs", label: `🐛 Bugs (${c.bugs || 0})` },
+              { key: "friction", label: `💢 Friction (${c.friction || 0})` },
+              { key: "debt", label: `🔧 Debt (${c.debt || 0})` },
+            ];
+            if (p.handoff_active && ledgers.handoff) {
+              defs.push({ key: "handoff", label: "📌 HANDOFF" });
+            }
+
+            const viewer = document.createElement("div");
+            viewer.className = "ledger-viewer" + (isExpanded ? "" : " hidden");
+
+            function activateLedger(key, expandNow) {
+              projectLedgerTab.set(p.name, key);
+              if (expandNow) projectExpanded.set(p.name, true);
+              const show = projectExpanded.get(p.name);
+              viewer.classList.toggle("hidden", !show);
+              switcher.querySelectorAll(".ledger-tab-btn").forEach((b) => {
+                b.setAttribute("aria-pressed", show && b.dataset.lkey === key ? "true" : "false");
+              });
+              if (show) {
+                renderMarkdownSafe(viewer, ledgers[key] || "*(empty)*");
+              }
+            }
+
+            defs.forEach((d) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "ledger-tab-btn";
+              btn.dataset.lkey = d.key;
+              btn.textContent = d.label;
+              btn.setAttribute("aria-pressed", isExpanded && activeLedger === d.key ? "true" : "false");
+              btn.onclick = () => {
+                const currentlyOpen = projectExpanded.has(p.name) ? projectExpanded.get(p.name) : singleRepo;
+                if (currentlyOpen && projectLedgerTab.get(p.name) === d.key && !singleRepo) {
+                  projectExpanded.set(p.name, false);
+                  viewer.classList.add("hidden");
+                  btn.setAttribute("aria-pressed", "false");
+                } else {
+                  activateLedger(d.key, true);
+                }
+              };
+              switcher.appendChild(btn);
+            });
+
+            card.appendChild(switcher);
+            card.appendChild(viewer);
+            if (isExpanded) {
+              renderMarkdownSafe(viewer, ledgers[activeLedger] || "*(empty)*");
+            }
+          }
+
+          cardsRoot.appendChild(card);
+        });
+      }
+
+      /* TAB 2: PLANS (Full Safe Plan Renderer + Plan History Dropdown) */
+      function renderPlans(data) {
+        const plans = Array.isArray(data.plans) ? data.plans : [];
+        const activePlan = data.active_plan || null;
+        document.getElementById("plansCount").textContent = `(${plans.length})`;
+
+        const selectEl = document.getElementById("planSelect");
+        const convLink = document.getElementById("planConvLink");
+        const openRawBtn = document.getElementById("openRawPlanBtn");
+        const cueBox = document.getElementById("planApproveCue");
+        const cueMeta = document.getElementById("planCueMeta");
+        const docContainer = document.getElementById("planDocContainer");
+
+        selectEl.textContent = "";
+        if (!plans.length || !activePlan) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "No non-private plans found";
+          selectEl.appendChild(opt);
+          convLink.classList.add("hidden");
+          openRawBtn.classList.add("hidden");
+          cueBox.classList.add("hidden");
+          docContainer.innerHTML = `
+            <div class="state-panel">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 3h9l5 5v13H6V3z" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M14 3v6h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <div>No non-private implementation plans in this scope yet.</div>
+              <div class="meta-mono">When an agent drafts <code>implementation_plan_*.md</code>, it renders here automatically.</div>
+            </div>`;
+          return;
+        }
+
+        selectedPlanId = activePlan.plan_id || plans[0].plan_id;
+        plans.forEach((pl) => {
+          const opt = document.createElement("option");
+          opt.value = pl.plan_id;
+          const stamp = pl.updated_at ? ` · ${pl.updated_at}` : "";
+          opt.textContent = `[${pl.project}] ${pl.title || pl.filename}${stamp}`;
+          if (pl.plan_id === selectedPlanId) opt.selected = true;
+          selectEl.appendChild(opt);
+        });
+
+        if (activePlan.conversation_link) {
+          convLink.href = activePlan.conversation_link;
+          convLink.textContent = activePlan.conversation_title || "Jump to Chat";
+          convLink.classList.remove("hidden");
+        } else {
+          convLink.classList.add("hidden");
+        }
+
+        if (!isGlobalSurface() && activePlan.uri) {
+          openRawBtn.classList.remove("hidden");
+          openRawBtn.onclick = () => openPlanFile(activePlan.uri);
+        } else {
+          openRawBtn.classList.add("hidden");
+        }
+
+        cueBox.classList.remove("hidden");
+        cueMeta.textContent = `${activePlan.project} · ${activePlan.filename} — review below, then type /approve in chat.`;
+
+        docContainer.textContent = "";
+        const docPanel = document.createElement("article");
+        docPanel.className = "plan-doc";
+        renderMarkdownSafe(docPanel, activePlan.content || "");
+        docContainer.appendChild(docPanel);
+      }
+
+      /* TAB 3: LIVE RADAR */
       function renderRadar(data) {
         const all = Array.isArray(data.conversations) ? data.conversations : [];
-        document.getElementById("radarCount").textContent = `(${all.length})`;
+        const archivedCount = all.filter((c) => Boolean(c.archived)).length;
+        const activeCount = all.length - archivedCount;
+        document.getElementById("radarCount").textContent = `(${showArchived ? all.length : activeCount})`;
+
+        const archBtn = document.getElementById("showArchivedBtn");
+        if (archBtn) {
+          archBtn.textContent = `📦 Show archived (${archivedCount})`;
+          archBtn.setAttribute("aria-pressed", showArchived ? "true" : "false");
+          archBtn.classList.toggle("btn-flat", !showArchived);
+        }
 
         const filtered = all.filter((c) => {
+          if (!showArchived && c.archived) return false;
           if (pulseFilter === "NEEDS_ALLOW" && c.pulse !== "NEEDS_ALLOW") return false;
           if (pulseFilter === "RUNNING" && c.pulse !== "RUNNING") return false;
           if (pulseFilter === "HUBS" && !c.is_control_hub) return false;
@@ -929,6 +1642,11 @@
           .map((c) => {
             const spec = pulseBadgeSpec(c.pulse);
             const privIcon = c.is_private ? ' <span title="Closed-source privacy airlock">🔒</span>' : "";
+            const archBadge = c.archived ? '<span class="badge" title="Archived conversation">📦 Archived</span>' : "";
+            const planBadge =
+              !c.is_private && c.has_plan
+                ? '<span class="badge badge-run" title="Implementation plan available — click Details or Plans tab">📄 Plan</span>'
+                : "";
             const pinHtml = canPin
               ? `<button type="button" data-pin="${escapeHtml(c.conversation_id)}" title="Pin session pill to chat">Pin</button>`
               : "";
@@ -937,13 +1655,14 @@
                 <div class="banner-left">
                   <span class="${spec.cls}">${spec.text}</span>
                   <span class="chip">${escapeHtml(c.project)}${privIcon}</span>
+                  ${archBadge}${planBadge}
                   <a href="${escapeHtml(c.link)}" target="_top" class="jump-link" title="Jump to ${escapeHtml(c.title)}">${escapeHtml(c.title)}</a>
                 </div>
                 <div class="controls">
                   <span class="meta-mono">${c.step_count} steps · ${escapeHtml(c.updated_at)}</span>
                   <button type="button" data-copy="${escapeHtml(c.conversation_id)}" title="Copy Markdown conversation:// jump pill" aria-label="Copy link">📋</button>
                   ${pinHtml}
-                  <button type="button" data-inspect="${escapeHtml(c.conversation_id)}" title="Inspect transcript progress in place">Details</button>
+                  <button type="button" data-inspect="${escapeHtml(c.conversation_id)}" title="Inspect transcript progress and plan preview in place">Details</button>
                 </div>
               </div>`;
           })
@@ -988,6 +1707,31 @@
           ? `Artifacts: ${conv.artifact_count} (filenames hidden by closed-source privacy airlock)`
           : `Artifacts (${conv.artifact_count}): ${(conv.artifacts || []).join(", ") || "none"}`;
 
+        const canOpenAux = !isGlobalSurface();
+        let planHtml = "";
+        if (!conv.is_private && (conv.plan_preview || conv.plan_uri)) {
+          const prev = conv.plan_preview || null;
+          const fname = (prev && prev.filename) || conv.plan_filename || "implementation_plan.md";
+          const planUri = (prev && prev.uri) || conv.plan_uri || "";
+          const openPlanBtn =
+            canOpenAux && planUri
+              ? `<button type="button" id="drawerOpenPlanBtn" data-open-plan="${escapeHtml(planUri)}" title="Open full implementation plan in Side Panel">Open Plan</button>`
+              : "";
+          const outlineBody =
+            prev && prev.outline
+              ? `<pre class="plan-outline">${escapeHtml(prev.outline)}</pre>`
+              : `<div class="meta-mono">Loading plan outline…</div>`;
+          planHtml = `
+            <div class="plan-box">
+              <div class="plan-head">
+                <strong>📄 Plan Preview — ${escapeHtml(fname)}</strong>
+                <div class="controls">${openPlanBtn}</div>
+              </div>
+              ${outlineBody}
+              <div class="meta-mono" style="color: var(--fg-secondary);">Open the 📄 Plans tab for full rendering or click Open Plan, then type <code>/approve</code> in chat.</div>
+            </div>`;
+        }
+
         const stepsHtml =
           !conv.is_private && Array.isArray(conv.recent_steps) && conv.recent_steps.length
             ? conv.recent_steps
@@ -1002,66 +1746,17 @@
           <div>Model: ${escapeHtml(conv.model)} · Stage: ${escapeHtml(conv.stage_label)} (${conv.stage_pct}%) · Errors: ${conv.error_steps}</div>
           <div>Pulse: ${escapeHtml(conv.pulse)} — ${escapeHtml(conv.pulse_note)}</div>
           <div>${escapeHtml(artText)}</div>
+          ${planHtml}
           ${stepsHtml}`;
+
+        const openPlanEl = body.querySelector("[data-open-plan]");
+        if (openPlanEl) {
+          openPlanEl.onclick = () => openPlanFile(openPlanEl.dataset.openPlan);
+        }
         drawer.classList.remove("hidden");
       }
 
-      function renderDesk(data) {
-        const projects = Array.isArray(data.projects) ? data.projects : [];
-        const t = data.totals || {};
-        document.getElementById("deskCount").textContent = `(${projects.length})`;
-
-        document.getElementById("deskKpis").innerHTML = `
-          <div class="kpi-box">
-            <div class="kpi-label">Monitored Repos</div>
-            <div class="kpi-val">${t.clean_count || 0} / ${t.project_count || 0} Clean</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Open TODOs (T)</div>
-            <div class="kpi-val">${t.todo || 0}</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Bugs / Friction (B / F)</div>
-            <div class="kpi-val">${t.bugs || 0} / ${t.friction || 0}</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Tech Debt / Private</div>
-            <div class="kpi-val">${t.debt || 0} D · ${t.private_count || 0} 🔒</div>
-          </div>`;
-
-        const canOpenTodo = !isGlobalSurface();
-        const tbody = document.getElementById("deskTableBody");
-        tbody.innerHTML = projects
-          .map((p) => {
-            const c = p.counts || {};
-            const lock = p.is_private ? ' <span title="Closed-source repository">🔒</span>' : "";
-            const treeLabel = p.clean_tree ? "Clean" : `${p.dirty_count} dirty`;
-            const treeBadge = p.clean_tree ? "badge-ok" : "badge-warn";
-            const handoffTag = p.handoff_active ? ' <span class="badge badge-warn">HANDOFF</span>' : "";
-            const todoBtn =
-              canOpenTodo && !p.is_private && p.todo_uri
-                ? `<button type="button" data-open-todo="${escapeHtml(p.todo_uri)}" title="Open ${escapeHtml(p.name)} .Development/TODO.md in Side Panel">Open TODO.md</button>`
-                : "";
-            return `
-              <tr>
-                <td><strong>${escapeHtml(p.name)}</strong>${lock}${handoffTag}</td>
-                <td class="meta-mono">${c.todo || 0} / ${c.bugs || 0} / ${c.friction || 0} / ${c.debt || 0}</td>
-                <td><span class="badge ${treeBadge}">${escapeHtml(p.standards_version)} · ${escapeHtml(treeLabel)}</span></td>
-                <td>
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                    <span style="color: var(--fg-secondary);">${escapeHtml(p.top_focus)}</span>
-                    ${todoBtn}
-                  </div>
-                </td>
-              </tr>`;
-          })
-          .join("");
-
-        tbody.querySelectorAll("[data-open-todo]").forEach((btn) => {
-          btn.onclick = () => openProjectTodo(btn.dataset.openTodo);
-        });
-      }
-
+      /* TAB 4: HOST & STANDARDS */
       function renderHealth(data) {
         const h = data.health || {};
         const pct = Math.min(100, Math.round(((h.agents_md_bytes || 0) / (h.max_rule_bytes || 24000)) * 1000) / 10);
@@ -1084,7 +1779,7 @@
               </span>
             </div>
             <div class="meter"><div class="meter-fill" style="width: ${pct}%;"></div></div>
-            <div class="meta-mono">Hold gate: &lt;= ${h.phase_hold_bytes || 20000} B · Plugin: ${escapeHtml(h.plugin_display_name || "")} v${escapeHtml(h.plugin_version || "1.0.0")}</div>
+            <div class="meta-mono">Hold gate: &lt;= ${h.phase_hold_bytes || 20000} B · Plugin: ${escapeHtml(h.plugin_display_name || "")} v${escapeHtml(h.plugin_version || "1.0.1")}</div>
           </div>
           <div class="list-row">
             <span>MCP Schema Diet (<code>&lt;= 2</code> tools, <code>&lt; ${h.schema_token_cap || 300}</code> tokens)</span>
@@ -1119,8 +1814,9 @@
         }
         renderProjectDropdown(data);
         renderBanner(data);
+        renderOverview(data);
+        renderPlans(data);
         renderRadar(data);
-        renderDesk(data);
         renderHealth(data);
         if (data.selected_conversation) {
           renderDrawer(data.selected_conversation);
@@ -1162,13 +1858,24 @@
           if (snapshot) renderRadar(snapshot);
         };
       });
+      document.getElementById("showArchivedBtn").onclick = () => {
+        showArchived = !showArchived;
+        if (snapshot) renderRadar(snapshot);
+      };
       document.getElementById("radarSearch").oninput = (e) => {
         searchQuery = String(e.target.value || "").trim().toLowerCase();
         if (snapshot) renderRadar(snapshot);
       };
       document.getElementById("projectSelect").onchange = (e) => {
         selectedProject = e.target.value;
-        callPulse();
+        selectedPlanId = "";
+        callPulse({ plan_id: "" });
+      };
+      document.getElementById("planSelect").onchange = (e) => {
+        selectedPlanId = e.target.value;
+        if (selectedPlanId) {
+          callPulse({ plan_id: selectedPlanId });
+        }
       };
       document.getElementById("autoBtn").onclick = (e) => {
         autoRefresh = !autoRefresh;
@@ -1193,16 +1900,17 @@
         }
         if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
         if (e.key === "r" || e.key === "R") callPulse();
-        else if (e.key === "1") setActiveTab("radar");
-        else if (e.key === "2") setActiveTab("desk");
-        else if (e.key === "3") setActiveTab("health");
+        else if (e.key === "1") setActiveTab("overview");
+        else if (e.key === "2") setActiveTab("plans");
+        else if (e.key === "3") setActiveTab("radar");
+        else if (e.key === "4") setActiveTab("health");
       });
 
       async function connectHost() {
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Foundry Mission Control", version: "0.4.0" },
+            appInfo: { name: "Foundry Mission Control", version: "1.0.1" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;
@@ -1211,7 +1919,10 @@
             if (initRes.hostContext) applyHostContext(initRes.hostContext);
           }
           syncSurfaceChrome();
-          if (snapshot) renderDesk(snapshot);
+          if (snapshot) {
+            renderOverview(snapshot);
+            renderPlans(snapshot);
+          }
           sendRpcNotification("ui/notifications/initialized");
           startAutoTimer();
           setTimeout(() => {

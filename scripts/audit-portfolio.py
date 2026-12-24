@@ -741,6 +741,7 @@ def check_governance_and_storefront(project_dir: Path, is_private: bool) -> dict
             warnings.append(f"04-QA-Triage/ has {len(lingering)} unarchived file(s): {', '.join(lingering[:3])}")
 
     missing_readme_bits: list[str] = []
+    readme_polish_hints: list[str] = []
     if not is_private:
         readme = project_dir / "README.md"
         if not readme.is_file():
@@ -754,6 +755,10 @@ def check_governance_and_storefront(project_dir: Path, is_private: bool) -> dict
                 missing_readme_bits.append("Diagnostics section")
             if missing_readme_bits:
                 warnings.append(f"README.md storefront missing: {', '.join(missing_readme_bits)}")
+            if not re.search(r"(?m)^\s*>\s*\[!(?:TIP|NOTE|IMPORTANT)\]", rtxt):
+                readme_polish_hints.append("GitHub Alert (> [!TIP] / > [!NOTE])")
+            if "<details>" not in rtxt.lower():
+                readme_polish_hints.append("collapsed <details> section")
 
     return {
         "ok": not issues and not warnings,
@@ -763,6 +768,7 @@ def check_governance_and_storefront(project_dir: Path, is_private: bool) -> dict
         "missing_ledgers": missing_ledgers,
         "missing_subdirs": missing_subdirs,
         "missing_readme_bits": missing_readme_bits,
+        "readme_polish_hints": readme_polish_hints,
         "issues": issues,
         "warnings": warnings,
     }
@@ -987,7 +993,8 @@ def print_portfolio_report(
 
     any_notes = False
     for r in results:
-        if r.get("issues") or r.get("warnings"):
+        polish_hints = (r.get("governance") or {}).get("readme_polish_hints") or []
+        if r.get("issues") or r.get("warnings") or polish_hints:
             if not any_notes:
                 print("\nDetails:")
                 any_notes = True
@@ -995,6 +1002,8 @@ def print_portfolio_report(
                 print(f"  [FAIL] {r['name']}: {i}")
             for w in r.get("warnings", []):
                 print(f"  [WARN] {r['name']}: {w}")
+            if polish_hints:
+                print(f"  [INFO] {r['name']}: README.md storefront polish suggestion: {', '.join(polish_hints)}")
 
 
 def _is_documented_suppression(code_part: str) -> bool:

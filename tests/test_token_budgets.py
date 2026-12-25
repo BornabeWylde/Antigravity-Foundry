@@ -273,7 +273,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["args"][0], "-3")
 
                     rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
-                    self.assertEqual(rendered_plugin["version"], "1.1.0")
+                    self.assertEqual(rendered_plugin["version"], "1.1.1")
                     self.assertIn("Public ↔ Public", agents_txt)
                     self.assertIn("zero cross-repo writes", agents_txt)
 
@@ -326,6 +326,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertIn("_Legacy", cfg_ex.get("ignored_project_dirs", []))
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.1]", changelog)
         self.assertIn("## [1.1.0]", changelog)
         self.assertIn("## [1.0.2]", changelog)
         self.assertIn("## [1.0.1]", changelog)
@@ -335,7 +336,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.1.0")
+        self.assertEqual(ptmpl["version"], "1.1.1")
 
         # Slice C public contracts: few-shot references, load_or_recover, and 4 native-first upgrades
         self.assertTrue((AGENTS_DIR / "skills" / "init" / "references" / "few-shot-examples.md").is_file())

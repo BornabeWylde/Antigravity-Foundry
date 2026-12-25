@@ -34,13 +34,14 @@ def collect_studio_inbox(
     foundry_low = foundry_root.name.lower()
 
     # 1. Unharvested Standard-Candidates.md items (non-private projects only)
+    harvested_norm = _load_harvested_corpus(foundry_root)
     if projects_root is not None and projects_root.is_dir():
         for proj in sorted(projects, key=lambda p: str(p.get("name") or "").lower()):
             pname = str(proj.get("name") or "")
             if not pname or pname.lower() == foundry_low or proj.get("is_private") or pname.lower() in private_low:
                 continue
             cand_file = projects_root / pname / ".Development" / "01-References" / "Standard-Candidates.md"
-            unharvested = _scan_unharvested_candidates(cand_file)
+            unharvested = _scan_unharvested_candidates(cand_file, harvested_norm)
             if unharvested:
                 sample = unharvested[0]
                 extra = f" (+{len(unharvested) - 1} more)" if len(unharvested) > 1 else ""
@@ -127,7 +128,41 @@ def collect_studio_inbox(
 # --- Helpers ---
 
 
-def _scan_unharvested_candidates(cand_path: Path) -> list[str]:
+def _normalize_candidate_key(text: str) -> str:
+    """Normalize a candidate title for sibling-write-free harvested matching."""
+    cleaned = re.sub(r"^\d{4}-\d{2}-\d{2}\s*[—–\-:]+\s*", "", text.strip())
+    cleaned = re.sub(r"`+", "", cleaned)
+    cleaned = re.sub(r"[^\w\s]", " ", cleaned.lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _load_harvested_corpus(foundry_root: Path) -> str:
+    """Build normalized corpus from Foundry's `## ✅ Done` section and optional Harvested-Candidates.md."""
+    chunks: list[str] = []
+    todo_path = foundry_root / ".Development" / "TODO.md"
+    if todo_path.is_file():
+        try:
+            todo_raw = todo_path.read_text(encoding="utf-8", errors="replace")
+            done_m = DONE_HEADING_RE.search(todo_raw)
+            if done_m:
+                chunks.append(todo_raw[done_m.start() :])
+        except OSError:
+            pass
+    harvested_path = foundry_root / ".Development" / "01-References" / "Harvested-Candidates.md"
+    if harvested_path.is_file():
+        try:
+            chunks.append(harvested_path.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            pass
+    if not chunks:
+        return ""
+    combined = "\n".join(chunks)
+    combined = re.sub(r"`+", "", combined)
+    combined = re.sub(r"[^\w\s]", " ", combined.lower())
+    return re.sub(r"\s+", " ", combined).strip()
+
+
+def _scan_unharvested_candidates(cand_path: Path, harvested_norm: str = "") -> list[str]:
     if not cand_path.is_file():
         return []
     try:
@@ -144,12 +179,18 @@ def _scan_unharvested_candidates(cand_path: Path) -> list[str]:
         if stripped.startswith("## "):
             heading = stripped[3:].strip()
             low = heading.lower()
-            if "harvested" in low or "archived" in low or heading.startswith("✅") or "[x]" in low:
+            if re.search(r"\b(?:harvested|archived)\b", low) or heading.startswith("✅") or "[x]" in low:
+                continue
+            key = _normalize_candidate_key(heading)
+            if harvested_norm and key and len(key) >= 6 and key in harvested_norm:
                 continue
             headings.append(truncate(scrub_sensitive_text(heading), 96))
         elif re.match(r"^-\s*\[\s\]\s+", stripped):
             item = re.sub(r"^-\s*\[\s\]\s+", "", stripped).strip()
             if item:
+                key = _normalize_candidate_key(item)
+                if harvested_norm and key and len(key) >= 6 and key in harvested_norm:
+                    continue
                 bullets.append(truncate(scrub_sensitive_text(item), 96))
 
     return headings if headings else bullets

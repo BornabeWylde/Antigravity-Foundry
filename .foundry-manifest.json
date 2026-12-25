@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "files": {
     ".agents/hooks/dangerous-git.py": "0646375fd28b86cca2d8dee751755ddc1d513592803c4d5f5d60d812c3c786d9",
     ".agents/hooks/scan-secrets-edit.py": "57958e1dea1a33450794ca7da4de26e906ede43bf37774b9fb22f591a4ce1a6a",
@@ -24,7 +24,7 @@
     ".editorconfig": "a56d91b9c2a03f39bebfb655ae21771df03f20aac2f9079300ca10ca40b43d3c",
     ".github/workflows/ci.yml": "c5863ba862553412b5b5de195e411c392b33cdf13fbfaa6f137becf7b1a3d0b7",
     ".gitignore": "3461de8529917a015219af7416d1893d021d596cb7a179a39f4e24989665d906",
-    "CHANGELOG.md": "594c2d53cf19346779255c061a26094f81f73e9c7087ff608ab5af8633a4c902",
+    "CHANGELOG.md": "39a001fe45d00d2e001e270481b9e9d4cdb72a13b397ceb79eb09eef8ae345f8",
     "LICENSE": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
     "README.md": "095e8efceed2cac6918b7e01381db27612260fddd26d4424fb719c7ad7ceff34",
     "archetypes/README.md": "22f93f404ebea93c8757879d19c3b04058e240535fed484d05b25f658e7dca07",
@@ -56,7 +56,7 @@
     "scripts/audit_checks/standards_sync.py": "75801fa2ae9f944b76029a842cac0eef9b6e61a18eda7d35187a713542d39a94",
     "scripts/check-sanitized.py": "82812827d42515e20f82ef3cb2cd296c94df31d5f0c127a9c643a04b5526acc6",
     "scripts/foundry_lib.py": "fb53ff06707b8da5b0932989ee1a0ed975b533c705a34ebca63cdec99f58d567",
-    "scripts/init-render.py": "6677c45d7231fe4e403d0bfc22fde78f66918a7353a8cf639e2ce86e2471b399",
+    "scripts/init-render.py": "d6cd815aa50160a5b770caa8974d44756536c1c3afda9787218ad66600253eb0",
     "scripts/sync-global-standards.py": "36907ae601f482d034896a1a2cf47aaf9724e67de74348d79f2667e0f7a06ec7",
     "scripts/upgrade-foundry.py": "f9f0e9fcd6c36ddcfbc92b8710c356a2f06c608c1c5924fd4c6d39081ffe5ad9",
     "standards/template/hooks/autoformat.py": "e59b89606589fd29f98836e6d94a4b8ffff67d2b11904a5b90ecf98ebf43731e",
@@ -66,15 +66,15 @@
     "standards/template/hooks.json.tmpl": "4529d49e917f021efbce59d9afd1de0d82334263d10fb1bf4f666a3dd493a262",
     "standards/template/mcp/mc_core/__init__.py": "570055afdd0127317504db7a73c4d56a609563a3ae9aae7ae2887586c297309e",
     "standards/template/mcp/mc_core/health.py": "8cbf74019011803c0fa5c0842cf17895a05f5781f64fdd29cca8586a52012a67",
-    "standards/template/mcp/mc_core/inbox.py": "f4b747e4828e37c2e14954c959e5c41a44b6e7d3daef01a359bbba547f1cad11",
+    "standards/template/mcp/mc_core/inbox.py": "095074b7c3f5e0e99e6f2ae43bda9a9657d198eaee305a8b86bba5f352e15a25",
     "standards/template/mcp/mc_core/ledgers.py": "452c7089c17f4f391934a5d34473b611f34639c3d9a8ce2bc948559b5e6145a5",
     "standards/template/mcp/mc_core/plans.py": "2184748a03b9895f4f129925553a1764a281363f5b45523742ac8190b3dafe6f",
     "standards/template/mcp/mc_core/radar.py": "91873be55295f802825ca75a60728138877101ee3cb877b77473cfaaf41a988d",
     "standards/template/mcp/mc_core/scrub.py": "9e9829aa3da8dc260517a9845f8e53eb5d1c73774bc42e64606e4eeade7277fb",
-    "standards/template/mcp/mission_control_app.html": "7cb7a1f7afc39d671bdf49ca12d321ce07b14e752da0ec1b49b1f338b03b2c0e",
+    "standards/template/mcp/mission_control_app.html": "e8f333a8c42ba31ff461557561541530bc4a9de17e6a92e26ce87cbfe615ac3c",
     "standards/template/mcp/mission_control_server.py": "2197cb3572e6d7b068e078fa80b291f659576e70ced504123175dcd90b38426d",
     "standards/template/mcp_config.json.tmpl": "da0dc405dbefd6b7d40a702bad9c40e285d9c0e0c91b8eda8049e4376b0d6ebe",
-    "standards/template/plugin.json.tmpl": "bc8cc97bf47674bc5b916d9dc69f801f467a22a5c9366c67223bd3b6ce3f64c0",
+    "standards/template/plugin.json.tmpl": "6db8c169db4197028d52be4dbf53cc777d5886e6e322713a5240cd3135fb3665",
     "standards/template/rules/AGENTS.md.tmpl": "532c7e2376278e7a649a401be440a5f57b3a35c592a99bb93173049307535420",
     "standards/template/skills/approve/SKILL.md.tmpl": "64be42d8115ecc5df8eb91e9ece407fb00ae8c69f75d867f6e5d49297bf5296f",
     "standards/template/skills/art-direction/SKILL.md.tmpl": "0b7b2214e4e95f88ed33d092b32e27fce6df51fef748f17f50006fa5cf7961c4",
@@ -173,7 +173,7 @@
     "tests/test_init_render.py": "c08b893d2487a6b2255e340422830cac612df478523e3f4f57197ca76c2bdb1f",
     "tests/test_sanitized.py": "25de342a20fa278bd183bbd48783bad0555f8c6536f74ac4124d7439c2e6ac25",
     "tests/test_sync_standards.py": "9430cbc374b8e30313aad686815b9ce3109545e0e103f2da4023beec9c819046",
-    "tests/test_token_budgets.py": "49bf6eec165d8e2ed903c6ff4a6ff42790121943c9af55ba5bb0ac7b30a3e944",
+    "tests/test_token_budgets.py": "b3f2f7c0365854a599f5669b6c9c2cd92a1b19cdbf5a8da70f6e69b0a1559a0f",
     "tests/test_upgrade_foundry.py": "1f7a84cc4d4131cfc054f2694cae33be049f8cfdf735bf471862f69e3f95f880"
   }
 }

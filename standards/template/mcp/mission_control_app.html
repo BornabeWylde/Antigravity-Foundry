@@ -525,9 +525,63 @@
     .md-view p { margin: 0; }
     .md-view ul, .md-view ol { margin: 0; padding-left: 18px; }
     .md-view li { margin: 2px 0; }
-    .md-view li.md-task { list-style: none; margin-left: -14px; display: flex; align-items: baseline; gap: 6px; }
-    .md-view .md-check { font-family: var(--font-code); font-weight: 700; color: var(--fg-success); }
-    .md-view .md-uncheck { font-family: var(--font-code); color: var(--fg-tertiary); }
+    .md-view ul.md-task-list { padding-left: 0; list-style: none; }
+    .md-view li.md-task {
+      list-style: none;
+      margin: 0;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .md-view li.md-task:last-child { border-bottom: none; }
+    .md-view li.md-task.md-task-done { opacity: 0.78; }
+    .md-view .md-check,
+    .md-view .md-uncheck {
+      flex: 0 0 15px;
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      margin-top: 2px;
+      font-family: var(--font-code);
+      font-size: 10px;
+      line-height: 1;
+      box-sizing: border-box;
+    }
+    .md-view .md-check {
+      font-weight: 700;
+      color: var(--fg-success);
+      border: 1px solid var(--fg-success);
+      background: rgba(46, 160, 67, 0.14);
+    }
+    .md-view .md-uncheck {
+      color: var(--fg-tertiary);
+      border: 1.5px solid var(--border-primary);
+      background: transparent;
+    }
+    .md-view .md-task-body { flex: 1; min-width: 0; }
+    .md-view .md-task-title { color: var(--fg-primary); }
+    .md-view .md-task-summary { color: var(--fg-secondary); }
+    .md-view a.md-link {
+      color: var(--fg-info);
+      text-decoration: none;
+    }
+    .md-view a.md-link:hover { text-decoration: underline; }
+    .md-view .md-link-label {
+      color: var(--fg-secondary);
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+    .md-view td.md-date {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .md-view code {
       font-family: var(--font-code);
       font-size: 11.5px;
@@ -1070,7 +1124,7 @@
       /* Safe DOM Markdown renderer — zero innerHTML on untrusted/markdown text + native <details> */
       function appendInlineNodes(parent, text) {
         const str = String(text || "");
-        const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
+        const tokenRe = /(\[[^\]\n]+\]\([^)\n]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
         let lastIdx = 0;
         let match;
         while ((match = tokenRe.exec(str)) !== null) {
@@ -1078,7 +1132,27 @@
             parent.appendChild(document.createTextNode(str.slice(lastIdx, match.index)));
           }
           const tok = match[0];
-          if (tok.startsWith("`") && tok.endsWith("`")) {
+          const linkMatch = /^\[([^\]\n]+)\]\(([^)\n]+)\)$/.exec(tok);
+          if (linkMatch) {
+            const label = linkMatch[1];
+            const href = linkMatch[2].trim();
+            if (/^https?:\/\//i.test(href)) {
+              const a = document.createElement("a");
+              a.className = "md-link";
+              a.href = href;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = label;
+              parent.appendChild(a);
+            } else if (/^(?:javascript|data|vbscript):/i.test(href)) {
+              parent.appendChild(document.createTextNode(label));
+            } else {
+              const span = document.createElement("span");
+              span.className = "md-link-label";
+              span.textContent = label;
+              parent.appendChild(span);
+            }
+          } else if (tok.startsWith("`") && tok.endsWith("`")) {
             const code = document.createElement("code");
             code.textContent = tok.slice(1, -1);
             parent.appendChild(code);
@@ -1307,7 +1381,11 @@
               const tr = document.createElement("tr");
               headers.forEach((_, ci) => {
                 const td = document.createElement("td");
-                appendInlineNodes(td, r[ci] || "");
+                const cellVal = r[ci] || "";
+                if (/^\d{4}-\d{2}-\d{2}$/.test(cellVal.trim())) {
+                  td.className = "md-date";
+                }
+                appendInlineNodes(td, cellVal);
                 tr.appendChild(td);
               });
               tbody.appendChild(tr);
@@ -1323,6 +1401,7 @@
           const olMatch = /^\s*\d+\.\s+/.test(line);
           if (ulMatch || olMatch) {
             const listEl = document.createElement(olMatch ? "ol" : "ul");
+            let hasTask = false;
             let lastLi = null;
             while (i < lines.length) {
               const cur = lines[i];
@@ -1344,13 +1423,29 @@
               const li = document.createElement("li");
               const taskMatch = /^\[([ xX])\]\s+(.*)$/.exec(body);
               if (!olMatch && taskMatch) {
-                li.className = "md-task";
-                const boxSpan = document.createElement("span");
+                hasTask = true;
                 const checked = taskMatch[1].toLowerCase() === "x";
+                li.className = checked ? "md-task md-task-done" : "md-task";
+                const boxSpan = document.createElement("span");
                 boxSpan.className = checked ? "md-check" : "md-uncheck";
-                boxSpan.textContent = checked ? "[✓]" : "[ ]";
+                boxSpan.setAttribute("aria-hidden", "true");
+                boxSpan.textContent = checked ? "✓" : "";
                 const txtWrap = document.createElement("div");
-                appendInlineNodes(txtWrap, taskMatch[2]);
+                txtWrap.className = "md-task-body";
+                const taskText = taskMatch[2];
+                const sepIdx = taskText.indexOf(" — ");
+                if (sepIdx > 0) {
+                  const titleSpan = document.createElement("span");
+                  titleSpan.className = "md-task-title";
+                  appendInlineNodes(titleSpan, taskText.slice(0, sepIdx));
+                  const summarySpan = document.createElement("span");
+                  summarySpan.className = "md-task-summary";
+                  appendInlineNodes(summarySpan, taskText.slice(sepIdx));
+                  txtWrap.appendChild(titleSpan);
+                  txtWrap.appendChild(summarySpan);
+                } else {
+                  appendInlineNodes(txtWrap, taskText);
+                }
                 li.appendChild(boxSpan);
                 li.appendChild(txtWrap);
                 lastLi = txtWrap;
@@ -1360,6 +1455,9 @@
               }
               listEl.appendChild(li);
               i++;
+            }
+            if (hasTask && !olMatch) {
+              listEl.className = "md-task-list";
             }
             wrap.appendChild(listEl);
             continue;
@@ -1382,9 +1480,18 @@
             i++;
           }
           if (paraLines.length) {
-            const p = document.createElement("p");
-            appendInlineNodes(p, paraLines.join(" "));
-            wrap.appendChild(p);
+            const joinedPara = paraLines.join(" ");
+            // Omit redundant Desk v2 cross-ledger nav bar (clickable ledger tabs sit directly above)
+            const isDeskNavBar =
+              paraLines.length === 1 &&
+              joinedPara.includes("·") &&
+              /\[[^\]]+\]\(\.\/(?:TODO|Bug-Ledger|Technical-Debt|Friction-Log)\.md\)/.test(joinedPara) &&
+              (joinedPara.match(/\]\(\.\/[^)]+\.md\)/g) || []).length >= 2;
+            if (!isDeskNavBar) {
+              const p = document.createElement("p");
+              appendInlineNodes(p, joinedPara);
+              wrap.appendChild(p);
+            }
           } else {
             i++;
           }
@@ -2785,7 +2892,7 @@
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Studio Hub", version: "1.1.0" },
+            appInfo: { name: "Studio Hub", version: "1.1.1" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

@@ -4,6 +4,13 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-24
+
+### Fixed
+- **Crisp Checkbox Pills & Task Readability (`mission_control_app.html`):** Replaced raw `[ ]` / `[✓]` brackets on checklist rows with non-wrapping `15×15px` rounded checkbox pills (`flex-shrink: 0; white-space: nowrap; align-items: flex-start; gap: 8px`), flush `.md-task-list` spacing with row dividers, bright-title / calm-summary splitting on the first ` — `, subtle `.md-task-done` dimming (`opacity: 0.78`), and `white-space: nowrap; font-variant-numeric: tabular-nums` on `YYYY-MM-DD` table cells.
+- **Redundant Desk v2 Nav Bar & Safe Inline Link Parsing (`mission_control_app.html`):** Omitted the duplicate standalone Desk v2 cross-ledger nav bar inside the ledger viewer (since clickable ledger tabs already sit above it) and updated `appendInlineNodes()` to safely parse `[label](href)` — rendering `http(s)://` links with `target="_blank" rel="noopener noreferrer"`, relative `.md`/non-http links as styled `<span class="md-link-label">` without raw paths, and rejecting `javascript:`/`data:`/`vbscript:` schemes as plain text.
+- **Sibling-Write-Free Harvested Candidate Filter (`mc_core/inbox.py`):** Updated `_scan_unharvested_candidates()` / `collect_studio_inbox()` to treat a `Standard-Candidates.md` entry as harvested when its normalized core title (stripping leading `YYYY-MM-DD — `, backticks, and punctuation) appears in Foundry's `.Development/TODO.md` under `## ✅ Done` or an optional `.Development/01-References/Harvested-Candidates.md`, eliminating false positives with zero sibling-repo writes.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

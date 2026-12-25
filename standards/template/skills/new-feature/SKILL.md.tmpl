@@ -19,9 +19,9 @@ Guide a new feature or epic from `.Development/TODO.md` through Smart-Defaults a
    - Read `.agents/rules/agent.md` (`Stack Standard`, `Portability Profile`, `License`, `Cross-Project Touchpoints`), `.Development/TODO.md` (`## 🚀 Now` → `### 📦 Product-Epics`), and `.Development/01-References/Legacy-Lessons.md` (when present).
    - **Guided One-Step-at-a-Time Layer Gate:** If planning `Layer N+1` / `Phase N+1`, verify Layer `N` is `✅` with no active `03-Planning/HANDOFF.md` or open `🔴 Critical` / `🟠 High` bugs in `Bug-Ledger.md`; gently STOP if incomplete.
    - Load declared `stack-*` skill(s) (when installed), **`ui-ux`** for UI screens/controls, and **`art-direction`** for SVGs/icons/assets/motion.
-2. **Smart-Defaults Co-Pilot Vetting (Infer 80%, Ask Only Real Forks):**
+2. **Smart-Defaults Co-Pilot & One-Decision-Per-Turn Vetting (Infer 80%, Max 1 Fork Per Turn):**
    - Auto-lock standard OS paths, Pillar F contracts/lints, lifecycle logging, read-only `--diagnostics` / `Ctrl+Shift+L` surface, and `scrub_sensitive_text()` tests in a **Locked Smart Defaults** block.
-   - Ask at most 1–2 genuine UX/architectural forks (`Pros / Cons` + `(Recommended)` pick + plain-English "Why"), planning bottom-up (`*-core` + tests → adapter → thin UI → polish) across 3-Tier QA.
+   - Ask **at most 1 genuine UX or architectural fork per turn (~15–25 lines)** (`Pros / Cons` + `(Recommended)` pick + plain-English "Why"), locking any real fork before pitching Co-Designer Elevations & Plan Artifact, and planning bottom-up (`*-core` + tests → adapter → thin UI → polish) across 3-Tier QA.
    - **`"Promote to Studio Standard?"` Reflex:** On reusable cross-project decisions, ask in 1 sentence: *"Keep this just for `<App>`, or log it as a Studio Standard candidate for Foundry?"* Append studio picks to `.Development/01-References/Standard-Candidates.md` inside this workspace (harvested read-only by Foundry `/mission-control`).
 3. **Proposal Output & Co-Designer Elevation:**
    - Pitch **1–3 concrete Top-Studio Elevations** (`Now` vs. `Later`) from the end-user's first 10 seconds, offer an interactive `generative_ui` HTML mockup for UI changes, write a uniquely named `implementation_plan_{slug}.md` (`RequestFeedback: true`) when touching `>= 3` files, and **STOP** for **Proceed** / `/approve`.

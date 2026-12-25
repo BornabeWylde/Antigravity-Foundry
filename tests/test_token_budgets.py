@@ -84,7 +84,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         for token in (
             "📐 Forge: <ProjectName>",
             "transcript.jsonl",
-            "archive",
+            "Rename-Only",
             "delete",
             "🛰️ Mission Control",
             "/hub",
@@ -93,6 +93,8 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             "very last line",
             "<ProjectEmoji>",
             "3-Room Strict Redirect Contract",
+            "One-Decision-Per-Turn",
+            "zero existing features",
         ):
             self.assertIn(token, bs_txt, msg=f"Missing progressive lifecycle token in brainstorm: {token}")
 
@@ -117,8 +119,20 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             self.assertIn("🛠️ Meta", txt, msg=f"Missing disposable 🛠️ Meta worker in {label}")
 
         for label, txt in (("mission-control", mc_txt), ("hub", hub_txt)):
-            self.assertIn("Advance & Archive Rhythm", txt, msg=f"Missing Advance & Archive Rhythm in {label}")
+            self.assertIn("Advance & Rename Rhythm", txt, msg=f"Missing Advance & Rename Rhythm in {label}")
             self.assertIn("very last line", txt, msg=f"Missing Trailing Slash-Command Rule in {label}")
+
+        # Rename-Only No-Archive Sidebar Policy: zero agent --archive invocations across workflow skills
+        archive_cmd_re = re.compile(r"\b(?:update|complete)\b[^`\n]*\s--archive\b")
+        for label, txt in (
+            ("brainstorm", bs_txt),
+            ("mission-control", mc_txt),
+            ("meta", meta_txt),
+            ("hub", hub_txt),
+        ):
+            self.assertIsNone(archive_cmd_re.search(txt), msg=f"Stale --archive CLI flag in {label}")
+            self.assertIn("auto-archive", txt.lower(), msg=f"Missing Rename-Only no-archive guard in {label}")
+            self.assertIn("rename-only", txt.lower(), msg=f"Missing Rename-Only sidebar label in {label}")
 
         # Plan-agnostic model spawning (--model auto, zero hardcoded gemini-4-* IDs in skills/templates)
         for label, txt in (
@@ -273,7 +287,8 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["args"][0], "-3")
 
                     rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
-                    self.assertEqual(rendered_plugin["version"], "1.1.3")
+                    self.assertEqual(rendered_plugin["version"], "1.1.4")
+                    self.assertIn("One-Decision-Per-Turn", agents_txt)
                     self.assertIn("Public ↔ Public", agents_txt)
                     self.assertIn("zero cross-repo writes", agents_txt)
 
@@ -338,6 +353,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("bierner.markdown-preview-github-styles", pub_foundry_lib.UNIVERSAL_VSCODE_EXTENSIONS)
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.4]", changelog)
         self.assertIn("## [1.1.3]", changelog)
         self.assertIn("## [1.1.2]", changelog)
         self.assertIn("## [1.1.1]", changelog)
@@ -350,7 +366,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.1.3")
+        self.assertEqual(ptmpl["version"], "1.1.4")
 
         # Slice C public contracts: few-shot references, load_or_recover, and 4 native-first upgrades
         self.assertTrue((AGENTS_DIR / "skills" / "init" / "references" / "few-shot-examples.md").is_file())

@@ -26,6 +26,6 @@ Orderly closure (`done`) or checkpoint (`pause`) of the current {{PROJECT_NAME}}
    - Confirm discovered bugs or deferred refactors are captured in `Bug-Ledger.md` or `Technical-Debt.md`.
 4. **Git Stage, Commit & Push:**
    - Confirm `.Development/`, `.agents/`, `.vscode/`, `.cargo/config.toml`, `.local-storage/`, build outputs, and `.env` are **not** staged.
-   - **In `Mode: done`:** Stage tracked changes, commit cleanly (`feat/fix/chore: <summary>`), and push to `origin main` if a remote exists (elevate ONLY `git push` to `BypassSandbox: true` if network requires it). Never auto-archive or auto-re-archive a reopened/unarchived or `✅` chat without asking explicitly first.
+   - **In `Mode: done`:** Stage tracked changes, commit cleanly (`feat/fix/chore: <summary>`), and push to `origin main` if a remote exists (elevate ONLY `git push` to `BypassSandbox: true` if network requires it). Rename-Only Sidebar Policy: cleanly rename completed worker chats to `✅ ...`, and **never** auto-archive or spend tokens asking whether to archive (users archive manually).
    - **In `Mode: pause`:** Commit and push **only** if verification checks are green (a clean partial layer). If mid-layer WIP is half-written or failing checks, **do NOT commit or push broken code to `main`** — leave tracked WIP uncommitted (or on a WIP branch if requested) and record the exact dirty state in `.Development/03-Planning/HANDOFF.md`.
    - Report the commit hash (or uncommitted WIP checkpoint state) and the top unchecked priority queued in `.Development/TODO.md`.

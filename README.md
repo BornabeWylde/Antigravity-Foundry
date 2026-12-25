@@ -69,7 +69,7 @@ flowchart LR
 | Chat Role | Command | Lifecycle | What Happens Automatically |
 | :--- | :--- | :--- | :--- |
 | **💡 Brainstorming** | `/brainstorm` | Unpinned HQ room *(self-rotating)* | Auto-spawned unpinned by `/init` (New App Idea Lab only; redirects Foundry edits → `🛠️ Meta` & existing-app PM → `🛰️ Mission Control`). Picks a signature `Emoji:`, researches any stack (`search_web` + `context7`), spawns `📐 Forge: <Name>`, unlocks `🛰️ Mission Control` after Project #1, flushes sparks to `.Development/01-References/Ideas.md`, rotates as `✅ Ideas YYYY-MM-DD: <Topic>`, and spawns a fresh `💡 Brainstorming`. |
-| **📐 Forge: `<Name>`** | `/newproject` | Disposable *(1 per repo → `✅` + archive)* | Guided 4-beat wizard across **17 built-in archetypes** + on-demand `stack-<slug>` synthesis + **Clean-Room Re-Forge** (`_Legacy/<App>` → `Legacy-Lessons.md`); stamps `Emoji:` and verifies `0` drift on Day 1. |
+| **📐 Forge: `<Name>`** | `/newproject` | Disposable *(1 per repo → `✅` rename-only)* | Guided 4-beat wizard across **17 built-in archetypes** + on-demand `stack-<slug>` synthesis + **Clean-Room Re-Forge** (`_Legacy/<App>` → `Legacy-Lessons.md`); stamps `Emoji:` and verifies `0` drift on Day 1. |
 | **🛰️ Mission Control** | `/mission-control` | Unpinned HQ room *(Fleet VP)* | Portfolio VP & `"check <Project>"` executive delta advisor (`Project-Touchpoints.json`) + 5-tab **`<StudioShort> Hub`** MCP App (`🏠 Overview` w/ full-height live ledgers, `📥 Studio Inbox` & `A → Z` Fleet Rollup, `📄 Plans` w/ full safe plan renderer + history + `Open Raw File`, `📡 Live Radar`, `🏥 Host & Standards`, and `🧭 Guide & Commands`); redirects Foundry edits → `🛠️ Meta: Foundry vX.Y`; rotates as `✅ MC YYYY-MM-DD: <Topic>`. |
 | **`<Emoji> <Project>: vX.Y.Z`** | `/hub` | Single-chat versioned *(per project)* | Open any project and type `/hub`: keeps planning, mockups, and `/approve` in **one** unpinned versioned Hub chat, delegates post-`/approve` coding/testing to a scoped builder subagent, dynamically retitles SemVer on scope shifts, and rotates as `✅ <Project>: vX.Y.Z` on release. |
 | **🛠️ Meta: `Foundry vX.Y`** | `/meta` | Double-locked versioned Hub | **3-Room `/meta` Airlock:** `/meta` never runs inside `💡`, `🛰️`, or project Hubs—Foundry engine/standards design runs freely inside `🛠️ Meta: Foundry vX.Y` with tracked edits gated behind `/approve`, rotating `✅ Meta: Foundry vX.Y` per release. |
@@ -86,7 +86,7 @@ Pick your speed and coaching style in `/init` — you can change either one anyt
 | :--- | :--- | :--- |
 | **Routine Edits** | Flows fast without `/approve` stops on everyday edits | Explicit `/approve` or Plan **Proceed** gate before every edit |
 | **Safety Guardrails** | Keeps destructive-git & secret-scan hooks active automatically | Full safety hooks + strict layered build & `/audit` gates |
-| **Side-Pane Cockpit** | Live Mission Control radar, plan previews & `TODO.md` progress | Same live cockpit + formal Gate & Advance/Archive rhythm |
+| **Side-Pane Cockpit** | Live Mission Control radar, plan previews & `TODO.md` progress | Same live cockpit + formal Gate & Advance/Rename rhythm |
 | **Best For** | Rapid prototypes, weekend builds, AI vibe-coding | Production apps, multi-repo studios, long-lived codebases |
 
 | Coaching Style | What You Get in Every Chat |

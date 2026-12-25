@@ -968,7 +968,7 @@
           lines: [
             "1. Pin the Foundry project folder in the Antigravity sidebar (keep individual conversations unpinned so they never detach from their project folder).",
             "2. Set Auto Pin: Off in sidebar settings so background chats stay neatly inside their own project group.",
-            "3. Choose Conversations (Flat) view + Alphabetical sort — active Hubs stay right on top while ✅ completed chats archive out of sight."
+            "3. Choose Conversations (Flat) view + Alphabetical sort — active Hubs stay right on top while completed chats rename to ✅ ... so you can click Archive manually whenever ready."
           ]
         },
         {
@@ -976,7 +976,7 @@
           lines: [
             "Keep one active unpinned Hub per project version (<Emoji> <Project>: vX.Y.Z); /hub dynamically retitles SemVer in place and delegates post-/approve builds to a scoped subagent.",
             "Foundry HQ enforces 3 rooms: 🛰️ Mission Control (Fleet PM & 'check <Project>' only), 💡 Brainstorming (New App Lab + 📐 Forge only), and 🛠️ Meta: Foundry vX.Y (double-locked Foundry engineering Hub).",
-            "On rotate, outgoing chats rename before archiving (✅ <Project>: vX.Y.Z, ✅ MC YYYY-MM-DD: <Topic>, ✅ Ideas YYYY-MM-DD: <Topic>, ✅ Meta: Foundry vX.Y); reopened ✅ chats are never auto-re-archived."
+            "On rotate or completion, agents cleanly rename outgoing chats (✅ <Project>: vX.Y.Z, ✅ MC YYYY-MM-DD: <Topic>, ✅ Ideas YYYY-MM-DD: <Topic>, ✅ Meta: Foundry vX.Y) and NEVER auto-archive or ask to archive — click Archive manually whenever ready."
           ]
         },
         {
@@ -2901,7 +2901,7 @@
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Studio Hub", version: "1.1.3" },
+            appInfo: { name: "Studio Hub", version: "1.1.4" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

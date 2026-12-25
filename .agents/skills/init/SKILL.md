@@ -75,5 +75,5 @@ If the user opted in to scanning their Projects root:
    - Include a crisp **3-Click Sidebar Setup** box in your welcome summary:
      1. **Pin the `Foundry` project folder** in the Antigravity sidebar *(keep individual chats unpinned so they stay grouped inside their own project folder)*.
      2. **Set `Auto Pin: Off`** in sidebar settings.
-     3. **Choose Conversations (Flat) view + Alphabetical (`A → Z`) sort** — active Hubs stay on top while `✅` archived chats clear out automatically.
+     3. **Choose Conversations (Flat) view + Alphabetical (`A → Z`) sort** — active Hubs stay on top while completed chats rename cleanly to `✅ ...` for you to archive manually whenever ready.
    - Link [QUICKSTART.md](./QUICKSTART.md) and **`[💡 Brainstorming](conversation://<id>)`** as their 1-click jump into building!

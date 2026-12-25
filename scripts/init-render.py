@@ -437,12 +437,12 @@ def _render_quickstart(config: dict[str, Any], foundry_root: Path) -> str:
         "## 🗂️ 3-Click Sidebar Setup (Recommended)\n\n"
         "1. **Pin the `Foundry` project folder** in the Antigravity sidebar *(keep individual conversations unpinned so they stay grouped inside their own project folder)*.\n"
         "2. **Set `Auto Pin: Off`** in sidebar settings.\n"
-        "3. **Choose Conversations (Flat) view + Alphabetical (`A → Z`) sort** — active Hubs stay on top while `✅` archived chats stay out of sight.\n\n"
+        "3. **Choose Conversations (Flat) view + Alphabetical (`A → Z`) sort** — active Hubs stay on top while completed chats rename cleanly to `✅ ...` for you to archive manually whenever ready.\n\n"
         "## 🏛️ Progressive Chat Operating Model\n\n"
         "| Chat Role | Slash Command | Habit |\n"
         "| :--- | :--- | :--- |\n"
         "| 💡 Brainstorming | `/brainstorm` | Auto-spawned unpinned on `/init`; New App Idea Lab -> spawns `📐 Forge` & rotates as `✅ Ideas YYYY-MM-DD: <Topic>`. |\n"
-        "| 📐 Project Forge | `/newproject` | Disposable 1-per-project chat; stamps `Emoji:` & scaffolds `<projects_root>/<Name>` -> archive. |\n"
+        "| 📐 Project Forge | `/newproject` | Disposable 1-per-project chat; stamps `Emoji:` & scaffolds `<projects_root>/<Name>` -> renames `✅ Forge: <Name>`. |\n"
         "| 🛰️ Mission Control | `/mission-control` | Unlocked after Project #1; Fleet VP, `\"check <Project>\"` delta reviews, Side-Pane MCP App & audits. |\n"
         "| 🛠️ Meta: Foundry vX.Y | `/meta` | Double-locked Foundry engineering Hub (free design; edits gated; rotates `✅ Meta: Foundry vX.Y`). |\n"
         "| `<Emoji> <Project>: vX.Y.Z` | `/hub` | Open inside each project for single-chat planning, `/approve`, builder subagents & version `rotate`. |\n\n"
@@ -599,7 +599,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.3")
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.4")
     plugin_tmpl["description"] = (
         f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, 5-tab {hub_title} MCP App, and studio/workflow/stack skills for {studio_name}."
     )

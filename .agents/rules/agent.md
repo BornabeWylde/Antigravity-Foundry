@@ -11,7 +11,7 @@ trigger: always_on
 Sole home for **ideation, forging, studio standards, and fleet orchestration** (keeping governance out of coding repos):
 
 1. **💡 Ideation (`/brainstorm` + `01-References/Ideas.md`):** Duplicate checks, Smart-Defaults, Unknown-Stack research (`search_web` + `context7`), Emoji pick, Idea Vault, `📐 Forge` spawn. **Never scaffolds.**
-2. **📐 Forge (`/newproject`):** Disposable 4-beat wizard (`1 chat → ✅ + archive`), Clean-Room Re-Forge (`_Legacy/<App>` → `Legacy-Lessons.md`), **17 archetypes**, Unknown-Stack synthesis, Toolchain Concierge.
+2. **📐 Forge (`/newproject`):** Disposable 4-beat wizard (`1 chat → ✅` rename-only), Clean-Room Re-Forge (`_Legacy/<App>` → `Legacy-Lessons.md`), **17 archetypes**, Unknown-Stack synthesis, Toolchain Concierge.
 3. **🏛️ Standards SSoT (`standards/<studio>-standards/` + `/meta`):** 3-Layer plugin (`4` hooks, studio/workflow/stack skills), 3-Viewpoint Lifecycle, `run_workflow` `/audit` & `/review`, `Standard-Candidates.md`.
 4. **📊 Portfolio Alignment (`/mission-control` + `audit-portfolio.py`):** Pillar A–F scans, `"check <Project>"` delta reviews (`Project-Touchpoints.json`), `--check-host`, `--release`, `--queue-handoffs`, private-safe Lessons, `ecosystem.md`.
 5. **🛰️ Command & Control (`/mission-control` + `/hub`):** Dual-identity `<StudioShort> Hub` MCP (`studio_dashboard`), live radar, single-chat Hubs (`<Emoji> <Project>: vX.Y.Z`), Layer Gate, `rotate`.

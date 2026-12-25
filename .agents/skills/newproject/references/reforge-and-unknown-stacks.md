@@ -4,8 +4,12 @@ Reference sub-guide for [newproject](../SKILL.md) (Beats 2 & 4). Load when runni
 
 ## 1. Clean-Room Re-Forge Mode (`<projects_root>/_Legacy/<App>`)
 - **Strict Location Airlock:** Retired prototypes live at `<projects_root>/_Legacy/<App>` — **NEVER inside Foundry**, and are **NEVER modified**. If `<projects_root>/<App>` still occupies the active target path, **STOP** and provide 1 shell-safe move step (`Action` + `Verification` + `Rollback`) before proceeding.
-- **Read-Only Legacy Autopsy (`research` Subagent + `read_file`):** Delegate broad multi-file `_Legacy/<App>` surveys to **`invoke_subagent(TypeName="research", Model="flash")`** to preserve main-chat context (or inspect `<projects_root>/_Legacy/<App>` read-only via `read_file` / `BypassSandbox: true` when outside the workspace sandbox) to extract: (1) hard-won OS/hardware/protocol/host quirks, (2) existing config/CLI schemas worth keeping, (3) pure reference assets with clear provenance, and (4) anti-patterns to **retire** (zero verbatim spaghetti copy-paste).
-- **Beat 4 Output:** Write `.Development/01-References/Legacy-Lessons.md` inside `<projects_root>/<Name>` and instruct the Layer 1 Startup Prompt to read `Legacy-Lessons.md` FIRST.
+- **Thorough Read-Only Legacy Inventory (Zero Feature Loss — `research` Subagent + `read_file`):** Delegate broad multi-file `_Legacy/<App>` surveys to **`invoke_subagent(TypeName="research", Model="flash")`** to preserve main-chat context (or inspect `<projects_root>/_Legacy/<App>` read-only via `read_file` / `BypassSandbox: true` when outside the workspace sandbox), then walk decisions with the user **one turn at a time (~15–25 lines)**:
+  1. **Complete Feature & Workflow Parity Map:** Catalog every user-facing feature, menu/setting, hotkey, CLI flag, and edge case so **zero functionality is accidentally dropped**.
+  2. **Hard-Won OS/Hardware/Protocol Truths:** Extract OS, driver, protocol, and config/CLI schemas worth preserving.
+  3. **Clean-Room Elevation Plan:** Rebuild from scratch (zero spaghetti copy-paste) with stronger pure-core/adapter architecture, visual polish (`Visual-Brand.md` when present, `ui-ux`, `art-direction`), solidified menus/UX hierarchy, reusable pure assets (verified provenance), and shared diagnostics (`<studio_slug>-kit-<lang>` / Pillars B & D).
+  4. **Explicitly Retired Debt:** Document anti-patterns to **retire** rather than repeat.
+- **Beat 4 Output:** Write `.Development/01-References/Legacy-Lessons.md` inside `<projects_root>/<Name>` (including the Feature Parity Checklist + Keep vs. Retire table) and instruct the Layer 1 Startup Prompt to read `Legacy-Lessons.md` FIRST.
 
 ## 2. Dormant Stack Promotion vs. Unknown-Stack Synthesis
 - **Dormant Stack Promotion (`10` blueprints in `templates/stacks/`):**

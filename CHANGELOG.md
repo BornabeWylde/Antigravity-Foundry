@@ -4,6 +4,15 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.4] - 2026-12-25
+
+### Added
+- **Universal One-Step & One-Decision-Per-Turn Pacing (`AGENTS.md.tmpl`, `/brainstorm`, `/newproject`, `/new-feature`, `/hub`, `/mission-control`, `/meta`):** Codified an explicit one-decision/one-topic-per-turn conversational pacing rule (`~15–25` lines per turn) across global standards and every discovery, planning, and Hub skill so agents never dump multiple design forks, elevations, or walls of text into a single turn.
+- **Clean-Room Re-Forge Zero-Feature-Loss Intake Contract (`/brainstorm`, `/newproject`, `reforge-and-unknown-stacks.md`):** Requires a thorough read-only `_Legacy/<App>` inventory first (cataloging every existing feature, workflow, CLI flag, config schema, edge case, and hardware/OS lesson so zero functionality is lost) before rebuilding cleanly from scratch with stronger architecture, visual polish (`Visual-Brand.md`, `ui-ux`, `art-direction`), solidified menus, and shared diagnostics — walked one decision per turn.
+
+### Changed
+- **Rename-Only No-Archive Sidebar Policy (`/mission-control`, `/hub`, `/meta`, `/brainstorm`, `/newproject`, `/wrapup`, `mission_control_app.html`, `QUICKSTART.md`):** Switched from `Advance & Archive Rhythm` to **`Advance & Rename Rhythm`** — agents cleanly rename completed or rotated chats to `✅ ...` (`complete` / `update --unpin --title "✅ ..."`) and never auto-archive, pass `--archive`, or spend tokens asking whether to archive, leaving manual archiving to the user.
+
 ## [1.1.3] - 2026-12-24
 
 ### Added

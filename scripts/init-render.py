@@ -35,11 +35,12 @@ from foundry_lib import (
 )
 
 STRUCTURED_GUARDRAILS = (
-    "- **Strict `/approve` Stop-Gate & Plan-Mode Handoff:** Do NOT create, edit, or delete product code "
-    "or governance files from plain-text replies (\"yes\", \"looks good\", questions). Execute only after "
-    "explicit `/approve` or clicking **Proceed** on a Plan Artifact. *(In native Plan/Execute mode, "
-    "pre-`/approve` execution turns may ONLY run read-only checks, update `.Development/`, or write an "
-    "`implementation_plan_{slug}.md` proposal artifact and **STOP**.)*\n"
+    "- **Strict `/approve` Stop-Gate & Standalone Slash-Command Rule:** Do NOT create, edit, or delete product code "
+    "or governance files from plain-text replies (\"yes\", \"looks good\", questions). Slash commands (`/approve`, "
+    "`/meta`, `/wrapup`, etc.) ONLY execute when triggered via Antigravity's slash-command pill (`<SKILL>`), clicked "
+    "via **Proceed** on a Plan Artifact, or placed **alone on their own standalone line** with clear execution intent—"
+    "never when mentioned inside a conversational sentence or question. *(Pre-`/approve` turns run read-only checks, "
+    "update `.Development/`, or write `implementation_plan_{slug}.md` and **STOP**.)*\n"
     "- **Governance Lock (`/meta`):** Workspace governance files (`.agents/`, `.vscode/`, root configs) "
     "stay locked during normal feature work. `/meta` enters review/proposal mode only; edits still require "
     "`/approve` or **Proceed**.\n"
@@ -596,7 +597,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.1")
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.2")
     plugin_tmpl["description"] = (
         f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, 5-tab {hub_title} MCP App, and studio/workflow/stack skills for {studio_name}."
     )

@@ -958,7 +958,7 @@
           title: "🚦 Proceed Button vs. /approve Stop-Gate",
           lines: [
             "In Structured Mode, plain-text replies like 'yes' or 'looks good' never mutate product code or governance files.",
-            "Click Proceed directly on a Plan Artifact card OR type /approve in chat to unlock strictly scoped execution.",
+            "Slash commands (/approve, /meta, /wrapup, etc.) ONLY execute when triggered via Antigravity's slash-command pill (<SKILL>), clicked via Proceed on a Plan Artifact, or placed alone on their own standalone line — never when mentioned inside a sentence or question.",
             "Prompts ending in '?' or pasting errors/stack traces run in read-only DIAGNOSIS ONLY mode until you approve a fix."
           ]
         },
@@ -2892,7 +2892,7 @@
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Studio Hub", version: "1.1.1" },
+            appInfo: { name: "Studio Hub", version: "1.1.2" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

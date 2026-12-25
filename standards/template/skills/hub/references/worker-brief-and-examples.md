@@ -14,7 +14,7 @@ Shall we scope **Layer 2** with `/new-feature` right here in this Hub?
 ```
 
 ## 2. Canonical 4-Block Worker / Subagent Brief Template
-Use for `hub_layer_builder` subagents (omit trailing `/command`), disposable `🛠️ Meta: <Scope>` sidebar chats, and `"check <Project>"` copy-paste prompts (always place the executable `/command` **alone on the very last line** for chat prompts):
+Use for `hub_layer_builder` subagents (omit trailing `/command`), disposable `🛠️ Meta: <Scope>` sidebar chats, and `"check <Project>"` copy-paste prompts (place the executable `/command` **alone on the very last line** ONLY when intending to invoke that skill; for proposal-only or conversational follow-ups, use plain English like "hold for approval" so pasting never auto-triggers a skill pill):
 
 ```text
 Goal: <1-2 sentence vertical-layer objective and user-visible outcome>.

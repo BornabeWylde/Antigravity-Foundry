@@ -536,6 +536,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
         else:
             hub_title = derive_default_hub_title(studio_name)
     sidebar_shortcut = bool(_pick("sidebar_dashboard_shortcut", False))
+    auto_open_side_pane = bool(_pick("auto_open_side_pane", True))
     surfaces_raw = _pick("antigravity_surfaces", ["app", "ide"])
     surfaces = [str(s).strip().lower() for s in surfaces_raw if str(s).strip()] or ["app", "ide"]
     python_cmd = str(_pick("python_cmd", host["python_cmd"])).strip() or host["python_cmd"]
@@ -560,6 +561,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
         "visual_style": visual_style,
         "hub_title": hub_title,
         "sidebar_dashboard_shortcut": sidebar_shortcut,
+        "auto_open_side_pane": auto_open_side_pane,
         "antigravity_surfaces": surfaces,
         "host": {
             "os": host["os"],
@@ -597,7 +599,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.2")
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.3")
     plugin_tmpl["description"] = (
         f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, 5-tab {hub_title} MCP App, and studio/workflow/stack skills for {studio_name}."
     )

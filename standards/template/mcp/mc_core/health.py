@@ -15,6 +15,7 @@ from . import (
     MAX_RULE_BYTES,
     PHASE_HOLD_RULE_BYTES,
     SCHEMA_TOKEN_BUDGET_CAP,
+    is_auto_open_side_pane_enabled,
     is_sidebar_shortcut_enabled,
     read_json_dict,
 )
@@ -75,6 +76,7 @@ def scan_plugin_and_host_health(
                 in_sync = _sha256_bytes(src_agents) == _sha256_bytes(dst_agents)
 
     sidebar_enabled, sidebar_source = is_sidebar_shortcut_enabled(plugin_root, foundry_root)
+    auto_open_enabled, auto_open_source = is_auto_open_side_pane_enabled(plugin_root, foundry_root)
     tools_present = {tool: (shutil.which(tool) is not None) for tool in HOST_TOOLS}
 
     project_dir = (
@@ -114,6 +116,8 @@ def scan_plugin_and_host_health(
         "schema_token_cap": SCHEMA_TOKEN_BUDGET_CAP,
         "sidebar_shortcut_enabled": sidebar_enabled,
         "sidebar_shortcut_source": sidebar_source,
+        "auto_open_side_pane": auto_open_enabled,
+        "auto_open_side_pane_source": auto_open_source,
         "radar_mode": (
             "Live LS + Zero-Prompt Brain"
             if ls_connected

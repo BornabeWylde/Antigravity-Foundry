@@ -4,6 +4,15 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-12-24
+
+### Added
+- **Side-Pane Auto-Open Opt-Out (`"auto_open_side_pane"`, default `true`):** Added `"auto_open_side_pane"` to `foundry.config.example.json`, `init-render.py` (preserving `false` across `/init` re-runs), `/mission-control` (skipping automatic `studio_dashboard` calls when set to `false`, opening only on explicit request), and the `🏥 Host & Standards` tab in the Studio Hub MCP App so users with `"sidebar_dashboard_shortcut": true` avoid unrequested right Side Panel pop-ups.
+
+### Fixed
+- **Dark-Theme Markdown Previews (Removed `bierner.markdown-preview-github-styles`):** Removed `bierner.markdown-preview-github-styles` (whose `v0.1.6-universal` injects static light-only CSS with no dark-mode support) from `UNIVERSAL_VSCODE_EXTENSIONS`, all 15 `templates/baselines/vscode/*/extensions.json` profiles, `profiles/ide-profiles.md`, and unknown-stack references (`Universal base (3)` remains) so `.md` previews cleanly inherit the active IDE light/dark theme.
+- **Invocation-Only Trailing Slash-Command Clarification (`AGENTS.md`, `mission_control_app.html`, `worker-brief-and-examples.md`):** Clarified that copy-paste prompts should only end with a trailing `/command` on the very last line when intending to invoke that skill in the target chat—otherwise use plain English (for example, `"hold for approval"`) so pasting never auto-triggers a skill pill.
+
 ## [1.1.2] - 2026-12-24
 
 ### Fixed

@@ -959,6 +959,7 @@
           lines: [
             "In Structured Mode, plain-text replies like 'yes' or 'looks good' never mutate product code or governance files.",
             "Slash commands (/approve, /meta, /wrapup, etc.) ONLY execute when triggered via Antigravity's slash-command pill (<SKILL>), clicked via Proceed on a Plan Artifact, or placed alone on their own standalone line — never when mentioned inside a sentence or question.",
+            "Only end a copy-paste prompt with a trailing /command when you actually want to invoke that skill; otherwise write plain English ('hold for approval') so pasting never auto-triggers a skill pill.",
             "Prompts ending in '?' or pasting errors/stack traces run in read-only DIAGNOSIS ONLY mode until you approve a fix."
           ]
         },
@@ -988,7 +989,7 @@
         {
           title: "⚡ Instant MCP Refresh (Zero Restart)",
           lines: [
-            "After syncing global standards or changing foundry.config.json (such as hub_title or sidebar_dashboard_shortcut), click MCP Servers → Refresh in Antigravity.",
+            "After syncing global standards or changing foundry.config.json (such as hub_title, sidebar_dashboard_shortcut, or auto_open_side_pane), click MCP Servers → Refresh in Antigravity.",
             "Running /init or /upgrade also triggers the local RefreshMcpServers RPC automatically when available."
           ]
         },
@@ -2595,6 +2596,14 @@
             }</span>
           </div>
           <div class="list-row">
+            <span>Auto-Open Side Pane</span>
+            <span class="meta-mono">${
+              h.auto_open_side_pane === false
+                ? "Off (foundry.config.json · manual open only)"
+                : "On (auto-opens on /mission-control)"
+            }</span>
+          </div>
+          <div class="list-row">
             <span>Conversation Radar Data Source</span>
             <span class="meta-mono">${escapeHtml(h.radar_mode || "Zero-Prompt Brain Transcript Mode")}</span>
           </div>
@@ -2892,7 +2901,7 @@
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Studio Hub", version: "1.1.2" },
+            appInfo: { name: "Studio Hub", version: "1.1.3" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

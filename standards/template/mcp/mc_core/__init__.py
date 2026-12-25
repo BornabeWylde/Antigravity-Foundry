@@ -274,6 +274,21 @@ def is_sidebar_shortcut_enabled(plugin_root: Path, foundry_root: Path | None) ->
     return False, "off"
 
 
+def is_auto_open_side_pane_enabled(plugin_root: Path, foundry_root: Path | None) -> tuple[bool, str]:
+    """Return `(enabled, source)` for automatic right Side Panel opening on `/mission-control`."""
+    candidates: list[Path] = []
+    if foundry_root is not None:
+        candidates.append(foundry_root / "foundry.config.json")
+    candidates.append(plugin_root / "foundry.config.json")
+    for cfg_path in candidates:
+        cfg = read_json_dict(cfg_path)
+        if cfg.get("auto_open_side_pane") is False:
+            return False, "foundry.config.json"
+        if cfg.get("auto_open_side_pane") is True:
+            return True, "foundry.config.json"
+    return True, "default"
+
+
 def is_private_agent_charter(agent_txt: str) -> bool:
     """Return True strictly when the License / License Policy bullet declares a private/proprietary repo."""
     match = LICENSE_LINE_RE.search(agent_txt)

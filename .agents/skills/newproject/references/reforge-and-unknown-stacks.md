@@ -12,7 +12,7 @@ Reference sub-guide for [newproject](../SKILL.md) (Beats 2 & 4). Load when runni
   - Copy `templates/stacks/stack-<name>/` → `standards/<standards_plugin_name>/skills/stack-<name>/` (verifying YAML `description: <= 200 B`), and if `standards_scope == "global"`, run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`).
 - **Universal Unknown-Stack Protocol (`search_marketplace` + `search_web` + `context7`):**
   1. Check **`search_marketplace`** first for official Antigravity plugins/skills covering the target service or platform, then query **`search_web` + `context7` MCP** (`resolve-library-id` → `query-docs`) to verify today's canonical build tool, formatter, strict compiler/linter/typechecker flags, test runner, pure-core vs. adapter layout, and official VS Code / OpenVSX extension IDs.
-  2. In Beat 4 (after approval), write `standards/<standards_plugin_name>/skills/stack-<slug>/SKILL.md` (`~35–45` lines, YAML `description: <= 200 B`) + `templates/baselines/vscode/<slug>/{settings,extensions}.json` (4 universal + verified stack extensions), register `<slug>` in `profiles/ide-profiles.md`, and re-build/sync via `<python_cmd> scripts/sync-global-standards.py` (when `standards_scope == "global"`).
+  2. In Beat 4 (after approval), write `standards/<standards_plugin_name>/skills/stack-<slug>/SKILL.md` (`~35–45` lines, YAML `description: <= 200 B`) + `templates/baselines/vscode/<slug>/{settings,extensions}.json` (3 universal + verified stack extensions), register `<slug>` in `profiles/ide-profiles.md`, and re-build/sync via `<python_cmd> scripts/sync-global-standards.py` (when `standards_scope == "global"`).
 
 ## 3. Cross-OS Toolchain Concierge Recipe
 - Probe only tools relevant to the chosen stack (`--version`).

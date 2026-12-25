@@ -273,7 +273,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["args"][0], "-3")
 
                     rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
-                    self.assertEqual(rendered_plugin["version"], "1.1.2")
+                    self.assertEqual(rendered_plugin["version"], "1.1.3")
                     self.assertIn("Public ↔ Public", agents_txt)
                     self.assertIn("zero cross-repo writes", agents_txt)
 
@@ -323,9 +323,22 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         cfg_ex = json.loads((REPO_ROOT / "foundry.config.example.json").read_text(encoding="utf-8"))
         self.assertEqual(cfg_ex.get("hub_title"), "Studio Hub")
         self.assertIs(cfg_ex.get("sidebar_dashboard_shortcut"), False)
+        self.assertIs(cfg_ex.get("auto_open_side_pane"), True)
         self.assertIn("_Legacy", cfg_ex.get("ignored_project_dirs", []))
 
+        mc_skill_pub = (AGENTS_DIR / "skills" / "mission-control" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("auto_open_side_pane", mc_skill_pub)
+        agents_tmpl = (REPO_ROOT / "standards" / "template" / "rules" / "AGENTS.md.tmpl").read_text(encoding="utf-8")
+        self.assertIn("auto-triggers a skill pill", agents_tmpl)
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        try:
+            import foundry_lib as pub_foundry_lib
+        finally:
+            sys.path.pop(0)
+        self.assertNotIn("bierner.markdown-preview-github-styles", pub_foundry_lib.UNIVERSAL_VSCODE_EXTENSIONS)
+
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.3]", changelog)
         self.assertIn("## [1.1.2]", changelog)
         self.assertIn("## [1.1.1]", changelog)
         self.assertIn("## [1.1.0]", changelog)
@@ -337,7 +350,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.1.2")
+        self.assertEqual(ptmpl["version"], "1.1.3")
 
         # Slice C public contracts: few-shot references, load_or_recover, and 4 native-first upgrades
         self.assertTrue((AGENTS_DIR / "skills" / "init" / "references" / "few-shot-examples.md").is_file())

@@ -36,7 +36,6 @@ UNIVERSAL_VSCODE_EXTENSIONS = [
     "editorconfig.editorconfig",
     "pkief.material-icon-theme",
     "usernamehw.errorlens",
-    "bierner.markdown-preview-github-styles",
 ]
 PROMOTED_SKILLS = [
     "approve",

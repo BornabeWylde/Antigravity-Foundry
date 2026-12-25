@@ -248,6 +248,57 @@ def mark_title_done(title: str, *, force: bool = False) -> tuple[str, bool]:
     return f"{DONE_PREFIX} {stripped}", True
 
 
+MC_ROTATION_NUM_RE = re.compile(r"^✅\s+MC\s+#(\d+)\b", re.I)
+
+
+def format_rotation_title(
+    role: str,
+    topic: str,
+    existing_titles: list[str] | set[str] | tuple[str, ...] | None = None,
+    *,
+    date_str: str | None = None,
+) -> str:
+    """Format date-free `✅ MC #NN: <Topic>` (`max_existing + 1`) or `✅ Brainstorm: <Project>` titles."""
+    _ = date_str  # Kept as an optional backwards-compatible keyword argument (date-free policy).
+    raw_role = role.strip().lower()
+    clean_topic = " ".join(topic.strip().split()) or "Session"
+    existing_clean = [t.strip() for t in (existing_titles or ()) if isinstance(t, str) and t.strip()]
+    existing_low = {t.lower() for t in existing_clean}
+
+    if raw_role in {"mc", "mission-control", "mission control"} or "🛰" in raw_role:
+        max_num = 0
+        for title in existing_clean:
+            match = MC_ROTATION_NUM_RE.match(title)
+            if match:
+                num = int(match.group(1))
+                if num > max_num:
+                    max_num = num
+        next_num = max_num + 1
+        candidate = f"{DONE_PREFIX} MC #{next_num:02d}: {clean_topic}"
+        while candidate.lower() in existing_low:
+            next_num += 1
+            candidate = f"{DONE_PREFIX} MC #{next_num:02d}: {clean_topic}"
+        return candidate
+
+    if raw_role in {"ideas", "brainstorm", "brainstorming"} or "💡" in raw_role:
+        base = f"{DONE_PREFIX} Brainstorm: {clean_topic}"
+        if base.lower() not in existing_low:
+            return base
+        seq = 2
+        while f"{base} #{seq}".lower() in existing_low:
+            seq += 1
+        return f"{base} #{seq}"
+
+    prefix_label = role.strip() or "MC"
+    base = f"{DONE_PREFIX} {prefix_label}: {clean_topic}"
+    if base.lower() not in existing_low:
+        return base
+    seq = 2
+    while f"{base} #{seq}".lower() in existing_low:
+        seq += 1
+    return f"{base} #{seq}"
+
+
 def format_dated_archive_title(
     role: str,
     topic: str,
@@ -255,30 +306,8 @@ def format_dated_archive_title(
     *,
     date_str: str | None = None,
 ) -> str:
-    """Format `✅ MC YYYY-MM-DD: <Topic>` or `✅ Ideas YYYY-MM-DD: <Topic>` with `#2`/`#3` same-day dedup."""
-    raw_role = role.strip().lower()
-    if raw_role in {"mc", "mission-control", "mission control"} or "🛰" in raw_role:
-        prefix_label = "MC"
-    elif raw_role in {"ideas", "brainstorm", "brainstorming"} or "💡" in raw_role:
-        prefix_label = "Ideas"
-    else:
-        prefix_label = role.strip() or "MC"
-
-    day = (date_str or "").strip() or datetime.now().strftime("%Y-%m-%d")
-    clean_topic = " ".join(topic.strip().split()) or "Session"
-    day_prefix = f"{DONE_PREFIX} {prefix_label} {day}:"
-    existing_clean = [t.strip() for t in (existing_titles or ()) if isinstance(t, str) and t.strip()]
-    existing_low = {t.lower() for t in existing_clean}
-    same_day_count = sum(1 for t in existing_clean if t.lower().startswith(day_prefix.lower()))
-
-    base = f"{day_prefix} {clean_topic}"
-    if same_day_count == 0 and base.lower() not in existing_low:
-        return base
-
-    seq = max(2, same_day_count + 1)
-    while f"{base} #{seq}".lower() in existing_low:
-        seq += 1
-    return f"{base} #{seq}"
+    """Backwards-compatible alias for `format_rotation_title` (date-free sidebar rotation titles)."""
+    return format_rotation_title(role, topic, existing_titles, date_str=date_str)
 
 
 def format_conversation_link(conversation_id: str, title: str | None = None) -> str:
@@ -1129,13 +1158,18 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_rot_title = sub.add_parser(
         "propose-archive-title",
-        help="Compute collision-free '✅ MC/Ideas YYYY-MM-DD: <Topic>' archive title",
+        help="Compute date-free '✅ MC #NN: <Topic>' or '✅ Brainstorm: <Project>' rotation title",
     )
-    p_rot_title.add_argument("--role", required=True, choices=["mc", "ideas"], help="HQ room role (mc or ideas)")
-    p_rot_title.add_argument("--topic", required=True, help="Confirmed topic summary")
-    p_rot_title.add_argument("--date", help="Optional YYYY-MM-DD override")
-    p_rot_title.add_argument("--project-id", help="Optional projectId to scan for same-day archived titles")
-    p_rot_title.add_argument("--current-project", action="store_true", help="Scan $ANTIGRAVITY_PROJECT_ID for duplicates")
+    p_rot_title.add_argument(
+        "--role",
+        required=True,
+        choices=["mc", "ideas", "brainstorm"],
+        help="HQ room role (mc, brainstorm, or legacy alias ideas)",
+    )
+    p_rot_title.add_argument("--topic", required=True, help="Confirmed topic or project name")
+    p_rot_title.add_argument("--date", help="Deprecated no-op kept for backwards compatibility")
+    p_rot_title.add_argument("--project-id", help="Optional projectId to scan for existing rotation titles")
+    p_rot_title.add_argument("--current-project", action="store_true", help="Scan $ANTIGRAVITY_PROJECT_ID for existing rotation titles")
     p_rot_title.add_argument("--json", action="store_true")
 
     return parser

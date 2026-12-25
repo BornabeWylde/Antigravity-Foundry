@@ -89,7 +89,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             "🛰️ Mission Control",
             "/hub",
             "Ideas.md",
-            "✅ Ideas YYYY-MM-DD: <Topic>",
+            "✅ Brainstorm: <Project>",
             "very last line",
             "<ProjectEmoji>",
             "3-Room Strict Redirect Contract",
@@ -287,10 +287,14 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["args"][0], "-3")
 
                     rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
-                    self.assertEqual(rendered_plugin["version"], "1.1.4")
+                    self.assertEqual(rendered_plugin["version"], "1.1.5")
                     self.assertIn("One-Decision-Per-Turn", agents_txt)
+                    self.assertIn("Zero Skips (Consider Every Thought)", agents_txt)
+                    self.assertIn("Focus Anchor & Anti-Drift Brake", agents_txt)
+                    self.assertIn("On-Demand Only Side Panel", agents_txt)
                     self.assertIn("Public ↔ Public", agents_txt)
                     self.assertIn("zero cross-repo writes", agents_txt)
+                    self.assertNotIn("tlog", agents_txt)
 
                     qs_txt = (foundry / "QUICKSTART.md").read_text(encoding="utf-8")
                     for tab_tok in ("🏠 Overview", "📄 Plans", "📡 Live Radar", "🏥 Host & Standards", "🧭 Guide & Commands"):
@@ -338,13 +342,23 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         cfg_ex = json.loads((REPO_ROOT / "foundry.config.example.json").read_text(encoding="utf-8"))
         self.assertEqual(cfg_ex.get("hub_title"), "Studio Hub")
         self.assertIs(cfg_ex.get("sidebar_dashboard_shortcut"), False)
-        self.assertIs(cfg_ex.get("auto_open_side_pane"), True)
+        self.assertIs(cfg_ex.get("auto_open_side_pane"), False)
         self.assertIn("_Legacy", cfg_ex.get("ignored_project_dirs", []))
 
         mc_skill_pub = (AGENTS_DIR / "skills" / "mission-control" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("auto_open_side_pane", mc_skill_pub)
+        self.assertIn("NEVER auto-call `studio_dashboard`", mc_skill_pub)
+        self.assertIn("✅ MC #01: <Topic>", mc_skill_pub)
         agents_tmpl = (REPO_ROOT / "standards" / "template" / "rules" / "AGENTS.md.tmpl").read_text(encoding="utf-8")
         self.assertIn("auto-triggers a skill pill", agents_tmpl)
+        uiux_tmpl = (REPO_ROOT / "standards" / "template" / "skills" / "ui-ux" / "SKILL.md.tmpl").read_text(encoding="utf-8")
+        self.assertIn("UI Copy & Casing Standard", uiux_tmpl)
+        self.assertIn("Ctrl+Shift+B", uiux_tmpl)
+        hub_tmpl = (REPO_ROOT / "standards" / "template" / "skills" / "hub" / "SKILL.md.tmpl").read_text(encoding="utf-8")
+        self.assertIn("NEVER auto-call `studio_dashboard`", hub_tmpl)
+        self.assertIn("Crisp 1-Line Layer Close-Out", hub_tmpl)
+        np_pub = (AGENTS_DIR / "skills" / "newproject" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`/hub` alone on the very last line", np_pub)
         sys.path.insert(0, str(REPO_ROOT / "scripts"))
         try:
             import foundry_lib as pub_foundry_lib
@@ -353,6 +367,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("bierner.markdown-preview-github-styles", pub_foundry_lib.UNIVERSAL_VSCODE_EXTENSIONS)
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.5]", changelog)
         self.assertIn("## [1.1.4]", changelog)
         self.assertIn("## [1.1.3]", changelog)
         self.assertIn("## [1.1.2]", changelog)
@@ -366,7 +381,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.1.4")
+        self.assertEqual(ptmpl["version"], "1.1.5")
 
         # Slice C public contracts: few-shot references, load_or_recover, and 4 native-first upgrades
         self.assertTrue((AGENTS_DIR / "skills" / "init" / "references" / "few-shot-examples.md").is_file())
@@ -381,6 +396,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("load_or_recover", rust_tmpl)
+        self.assertIn("concat!(", rust_tmpl)
         self.assertIn('TypeName="browser"', web_tmpl)
         self.assertIn("a11y-debugging", web_tmpl)
         self.assertIn('TypeName="research"', kick_tmpl)

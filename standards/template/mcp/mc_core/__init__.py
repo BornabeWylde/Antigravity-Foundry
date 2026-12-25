@@ -275,7 +275,7 @@ def is_sidebar_shortcut_enabled(plugin_root: Path, foundry_root: Path | None) ->
 
 
 def is_auto_open_side_pane_enabled(plugin_root: Path, foundry_root: Path | None) -> tuple[bool, str]:
-    """Return `(enabled, source)` for automatic right Side Panel opening on `/mission-control`."""
+    """Return `(enabled, source)` for automatic right Side Panel opening (Universal On-Demand Only default: False)."""
     candidates: list[Path] = []
     if foundry_root is not None:
         candidates.append(foundry_root / "foundry.config.json")
@@ -286,7 +286,7 @@ def is_auto_open_side_pane_enabled(plugin_root: Path, foundry_root: Path | None)
             return False, "foundry.config.json"
         if cfg.get("auto_open_side_pane") is True:
             return True, "foundry.config.json"
-    return True, "default"
+    return False, "default"
 
 
 def is_private_agent_charter(agent_txt: str) -> bool:

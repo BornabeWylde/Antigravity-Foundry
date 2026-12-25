@@ -504,14 +504,14 @@ class TestInitRender(unittest.TestCase):
             self.assertEqual(res1["hub_title"], "Northstar Hub")
             cfg1 = json.loads((foundry / "foundry.config.json").read_text(encoding="utf-8"))
             self.assertEqual(cfg1["hub_title"], "Northstar Hub")
-            self.assertIs(cfg1["auto_open_side_pane"], True)
+            self.assertIs(cfg1["auto_open_side_pane"], False)
             qs1 = (foundry / "QUICKSTART.md").read_text(encoding="utf-8")
             self.assertIn("Side-Pane Cockpit (`Northstar Hub`):", qs1)
             self.assertIn("🧭 Guide & Commands", qs1)
 
-            # 2. Simulate v1.0.x config lacking hub_title -> re-apply populates default cleanly without crashing
+            # 2. Simulate v1.0.x config lacking hub_title -> re-apply preserves explicit auto_open_side_pane override
             cfg1.pop("hub_title", None)
-            cfg1["auto_open_side_pane"] = False
+            cfg1["auto_open_side_pane"] = True
             (foundry / "foundry.config.json").write_text(json.dumps(cfg1, indent=2) + "\n", encoding="utf-8")
             proc2 = subprocess.run(
                 [
@@ -530,7 +530,7 @@ class TestInitRender(unittest.TestCase):
             )
             self.assertEqual(json.loads(proc2.stdout)["hub_title"], "Northstar Hub")
             cfg2 = json.loads((foundry / "foundry.config.json").read_text(encoding="utf-8"))
-            self.assertIs(cfg2["auto_open_side_pane"], False)
+            self.assertIs(cfg2["auto_open_side_pane"], True)
 
             # 3. Custom --hub-title is saved and preserved across re-runs
             proc3 = subprocess.run(

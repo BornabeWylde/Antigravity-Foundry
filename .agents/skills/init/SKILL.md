@@ -57,7 +57,7 @@ If the user opted in to scanning their Projects root:
    ```bash
    <python_cmd> scripts/init-render.py --apply --answers-json "<temp_answers.json>" --no-install
    ```
-   *(Writes `foundry.config.json` with `"hub_title": "<StudioShort> Hub"`, `"sidebar_dashboard_shortcut": false`, and `"auto_open_side_pane": true` defaults, stamps `<python_cmd>` into hooks & MCP config, renders `standards/<studio-slug>-standards/` + Schema v2 `bundle/`, bootstraps `.Development/` + `01-References/Ideas.md`, and generates `QUICKSTART.md`.)*
+   *(Writes `foundry.config.json` with `"hub_title": "<StudioShort> Hub"`, `"sidebar_dashboard_shortcut": false`, and `"auto_open_side_pane": false` On-Demand Only defaults, stamps `<python_cmd>` into hooks & MCP config, renders `standards/<studio-slug>-standards/` + Schema v2 `bundle/`, bootstraps `.Development/` + `01-References/Ideas.md`, and generates `QUICKSTART.md`.)*
 2. Apply `standards_scope`:
    - `standards_scope == "global"`: run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`), then run a fail-open MCP refresh (`BypassSandbox: true`) so the updated 5-tab `<hub_title>` MCP UI activates immediately without restarting Antigravity: `POST http://${ANTIGRAVITY_LS_ADDRESS:-localhost:5387}/exa.language_server_pb.LanguageServerService/RefreshMcpServers` with header `x-codeium-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN}` and JSON `{"serverName": "<standards_plugin_name>_mission-control"}` *(fail-open: if headless CLI or LS is unavailable, tell the user to click **MCP Servers → Refresh**)*.
    - `standards_scope == "projects-only"`: skip global install (or run `<python_cmd> scripts/sync-global-standards.py --uninstall` if a global plugin was previously installed).

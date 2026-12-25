@@ -33,8 +33,8 @@ Read `host.python_cmd` and `standards_plugin_name` from `foundry.config.json`:
 
 | Role / Room | Active Title | On `rotate` / `/wrapup` (`Mode: done` — Rename-Only) | Default Model Flag |
 | :--- | :--- | :--- | :--- |
-| **Foundry Fleet VP** | `🛰️ Mission Control` | `✅ MC YYYY-MM-DD: <Topic>` *(`#2`/`#3` same-day)* | *(Current chat)* |
-| **Foundry Idea Lab** | `💡 Brainstorming` | `✅ Ideas YYYY-MM-DD: <Topic>` *(`#2`/`#3` same-day)* | *(Current chat)* |
+| **Foundry Fleet VP** | `🛰️ Mission Control` | `✅ MC #01: <Topic>` *(`max_existing + 1`)* | *(Current chat)* |
+| **Foundry Idea Lab** | `💡 Brainstorming` | `✅ Brainstorm: <Project>` | *(Current chat)* |
 | **Foundry Engine Hub** | `🛠️ Meta: Foundry vX.Y` | `✅ Meta: Foundry vX.Y` → `🛠️ Meta: Foundry vX.(Y+1)` | `--model auto` *(or `pro` for heavy arch)* |
 | **Per-Project Hub** | `<ProjectEmoji> <Project>: vX.Y.Z` | `✅ <Project>: vX.Y.Z` | `--model auto` |
 | **Disposable Workers** | `📐 Forge: <Name>` · `🛠️ Meta: <Scope>` | `✅ Forge: <Name>` · `✅ Meta: <Scope>` | `--model auto` |
@@ -43,13 +43,13 @@ Read `host.python_cmd` and `standards_plugin_name` from `foundry.config.json`:
 
 ## Execution Capabilities
 
-### 1. Entry, `<hub_title>` Side-Pane, UI Plugin Pills, Manual-Chat Onboarding & Bidirectional `rotate`
+### 1. Entry, On-Demand `<hub_title>` Side Panel, UI Plugin Pills, Manual-Chat Onboarding & Bidirectional `rotate`
 - State `[Stage: Manage | Mode: mission-control]`.
-- When `<standards_plugin_name>_mission-control` (`studio_dashboard`) is available, check `foundry.config.json` (`auto_open_side_pane`, default `true`): auto-call `studio_dashboard` (`{}`) on entry only when not `false` (when `false`, call only on explicit request). Surface a 1-click `[<View Title>](sidecar://<sidecar-id>/<view-path>)` toggle pill sparingly via **`ui-plugin-navigation`** only for running sidecar UI plugins (`has_web_ui: true` & `SIDECAR_UI_ENTRYPOINT_AUX_PANE`).
+- **On-Demand Only Side Panel (`auto_open_side_pane` default `false`):** NEVER auto-call `studio_dashboard` on entry, close-out, or any turn unprompted — call `studio_dashboard` (`{}`) ONLY when the user explicitly asks to open **`<hub_title>`** in the right Side Panel. Surface a 1-click `[<View Title>](sidecar://<sidecar-id>/<view-path>)` toggle pill sparingly via **`ui-plugin-navigation`** only for running sidecar UI plugins (`has_web_ui: true` & `SIDECAR_UI_ENTRYPOINT_AUX_PANE`).
 - List active conversations (`BypassSandbox: true`): `<ctl> list --all-pages --json`. Group by `projectId` / role (`RUNNING`/`NEEDS_ALLOW`, active Hubs `<Emoji> <Project>: vX.Y.Z` / `🛰️` / `💡` / `🛠️ Meta: Foundry vX.Y`, and `✅` chats ready for **Advance & Rename**) with `[Title](conversation://<id>)` links.
-- **Bidirectional Rotation (`rotate` & Manual New Chat — Rename-Only):**
-  - *Manual new `/mission-control`:* If untitled and an older unarchived `🛰️ Mission Control` exists, propose `<Topic>` once and offer to rename it (`<ctl> propose-archive-title --role mc --topic "<Topic>" --current-project` → `<ctl> update <old-id> --unpin --title "✅ MC YYYY-MM-DD: <Topic>"`) and title this chat `🛰️ Mission Control` (unpinned), or leave as scratch. If none exists, offer `<ctl> update --current --title "🛰️ Mission Control"`.
-  - *In-chat `rotate`:* Confirm `<Topic>` → compute `✅ MC YYYY-MM-DD: <Topic>` (`#2`/`#3`) via `<ctl> propose-archive-title --role mc --topic "<Topic>" --current-project` → spawn fresh unpinned `🛰️ Mission Control` (`--model auto`) → rename outgoing (`<ctl> update --current --unpin --title "✅ MC YYYY-MM-DD: <Topic>"`, never `--archive` or asking to archive).
+- **Bidirectional Rotation (`rotate` & Manual New Chat — Rename-Only, Date-Free):**
+  - *Manual new `/mission-control`:* If untitled and an older unarchived `🛰️ Mission Control` exists, propose `<Topic>` once and offer to rename it (`<ctl> propose-archive-title --role mc --topic "<Topic>" --current-project` → `<ctl> update <old-id> --unpin --title "✅ MC #NN: <Topic>"`) and title this chat `🛰️ Mission Control` (unpinned), or leave as scratch. If none exists, offer `<ctl> update --current --title "🛰️ Mission Control"`.
+  - *In-chat `rotate`:* Confirm `<Topic>` → compute date-free `✅ MC #NN: <Topic>` (`max_existing + 1`) via `<ctl> propose-archive-title --role mc --topic "<Topic>" --current-project` → spawn fresh unpinned `🛰️ Mission Control` (`--model auto`) → rename outgoing (`<ctl> update --current --unpin --title "✅ MC #NN: <Topic>"`, never `--archive` or asking to archive).
 
 ### 2. Executive PM Review Mode (`"check <Project>"` / `"look at <Project>"`) & Delta Touchpoints
 Never rely on stale cached state — use `.Development/01-References/Project-Touchpoints.json` strictly as a **delta cursor**:

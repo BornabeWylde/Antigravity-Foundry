@@ -976,7 +976,7 @@
           lines: [
             "Keep one active unpinned Hub per project version (<Emoji> <Project>: vX.Y.Z); /hub dynamically retitles SemVer in place and delegates post-/approve builds to a scoped subagent.",
             "Foundry HQ enforces 3 rooms: 🛰️ Mission Control (Fleet PM & 'check <Project>' only), 💡 Brainstorming (New App Lab + 📐 Forge only), and 🛠️ Meta: Foundry vX.Y (double-locked Foundry engineering Hub).",
-            "On rotate or completion, agents cleanly rename outgoing chats (✅ <Project>: vX.Y.Z, ✅ MC YYYY-MM-DD: <Topic>, ✅ Ideas YYYY-MM-DD: <Topic>, ✅ Meta: Foundry vX.Y) and NEVER auto-archive or ask to archive — click Archive manually whenever ready."
+            "On rotate or completion, agents cleanly rename outgoing chats (✅ <Project>: vX.Y.Z, ✅ MC #01: <Topic>, ✅ Brainstorm: <Project>, ✅ Meta: Foundry vX.Y) and NEVER auto-archive or ask to archive — click Archive manually whenever ready."
           ]
         },
         {
@@ -2598,9 +2598,9 @@
           <div class="list-row">
             <span>Auto-Open Side Pane</span>
             <span class="meta-mono">${
-              h.auto_open_side_pane === false
-                ? "Off (foundry.config.json · manual open only)"
-                : "On (auto-opens on /mission-control)"
+              h.auto_open_side_pane === true
+                ? "On (foundry.config.json override)"
+                : "Off (On-Demand Only — never auto-opens)"
             }</span>
           </div>
           <div class="list-row">
@@ -2901,7 +2901,7 @@
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Studio Hub", version: "1.1.4" },
+            appInfo: { name: "Studio Hub", version: "1.1.5" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

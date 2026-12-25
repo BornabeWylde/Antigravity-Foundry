@@ -14,7 +14,7 @@
   "visual_style": "native-clean",
   "hub_title": "Studio Hub",
   "sidebar_dashboard_shortcut": false,
-  "auto_open_side_pane": true,
+  "auto_open_side_pane": false,
   "antigravity_surfaces": ["app", "ide"],
   "host": {
     "os": "linux",

@@ -441,9 +441,9 @@ def _render_quickstart(config: dict[str, Any], foundry_root: Path) -> str:
         "## 🏛️ Progressive Chat Operating Model\n\n"
         "| Chat Role | Slash Command | Habit |\n"
         "| :--- | :--- | :--- |\n"
-        "| 💡 Brainstorming | `/brainstorm` | Auto-spawned unpinned on `/init`; New App Idea Lab -> spawns `📐 Forge` & rotates as `✅ Ideas YYYY-MM-DD: <Topic>`. |\n"
+        "| 💡 Brainstorming | `/brainstorm` | Auto-spawned unpinned on `/init`; New App Idea Lab -> spawns `📐 Forge` & rotates as `✅ Brainstorm: <Project>`. |\n"
         "| 📐 Project Forge | `/newproject` | Disposable 1-per-project chat; stamps `Emoji:` & scaffolds `<projects_root>/<Name>` -> renames `✅ Forge: <Name>`. |\n"
-        "| 🛰️ Mission Control | `/mission-control` | Unlocked after Project #1; Fleet VP, `\"check <Project>\"` delta reviews, Side-Pane MCP App & audits. |\n"
+        "| 🛰️ Mission Control | `/mission-control` | Unlocked after Project #1; Fleet VP, `\"check <Project>\"` delta reviews, on-demand MCP App & audits -> rotates `✅ MC #01: <Topic>`. |\n"
         "| 🛠️ Meta: Foundry vX.Y | `/meta` | Double-locked Foundry engineering Hub (free design; edits gated; rotates `✅ Meta: Foundry vX.Y`). |\n"
         "| `<Emoji> <Project>: vX.Y.Z` | `/hub` | Open inside each project for single-chat planning, `/approve`, builder subagents & version `rotate`. |\n\n"
         f"- **Side-Pane Cockpit (`{hub_title}`):** 5-tab right-pane MCP UI — **`🏠 Overview`** (full-height live ledgers, Studio Inbox & Fleet Rollup), **`📄 Plans`** (rendered plans & history), **`📡 Live Radar`** (real sidebar titles & status), **`🏥 Host & Standards`** (token budgets & sync health), and **`🧭 Guide & Commands`** (searchable command & workflow reference).\n\n"
@@ -536,7 +536,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
         else:
             hub_title = derive_default_hub_title(studio_name)
     sidebar_shortcut = bool(_pick("sidebar_dashboard_shortcut", False))
-    auto_open_side_pane = bool(_pick("auto_open_side_pane", True))
+    auto_open_side_pane = bool(_pick("auto_open_side_pane", False))
     surfaces_raw = _pick("antigravity_surfaces", ["app", "ide"])
     surfaces = [str(s).strip().lower() for s in surfaces_raw if str(s).strip()] or ["app", "ide"]
     python_cmd = str(_pick("python_cmd", host["python_cmd"])).strip() or host["python_cmd"]
@@ -599,7 +599,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.4")
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.5")
     plugin_tmpl["description"] = (
         f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, 5-tab {hub_title} MCP App, and studio/workflow/stack skills for {studio_name}."
     )

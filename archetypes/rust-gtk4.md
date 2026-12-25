@@ -10,6 +10,7 @@
   - Zero warnings under `cargo clippy --all-targets -- -D warnings` + `rustfmt`.
   - Enforce Pillar F at compile time: workspace `[workspace.lints.clippy]` (`unwrap_used = "warn"`, `dbg_macro = "warn"`, `todo = "warn"`, `undocumented_unsafe_blocks = "warn"`, inherited via `[lints] workspace = true`) + root `clippy.toml` (`allow-unwrap-in-tests = true`, `allow-expect-in-tests = true`).
   - Build bottom-up (`*-core` + unit/`proptest` tests → daemon/OS adapter → GTK4 UI → polish); avoid `.unwrap()`/`.expect()` on fallible runtime paths.
+  - Defer GUI workspace dependencies (`gtk4`, `libadwaita`, and any shared GTK4/Adw chrome crate) to Layer 3 when `*-gui` is created rather than pre-declaring them in root `[workspace.dependencies]` on Day 1 so Layer 1–2 builds stay free of `unused_workspace_dependencies` warnings.
   - Libadwaita 1.x modern widgets only (`adw::NavigationSplitView`, `adw::PreferencesDialog`, `adw::AlertDialog`, `adw::ToastOverlay`).
   - `glib::clone!` weak refs; never block the GLib main loop.
   - Pure Wayland hygiene (HiDPI, keyboard shortcuts, `uinput` instead of `xdotool`).

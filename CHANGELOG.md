@@ -4,6 +4,21 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.5] - 2026-12-25
+
+### Added
+- **Focus Anchor / Anti-Drift Brake (Agent + User) & Full Zero-Skips (`AGENTS.md.tmpl`):** Upgraded `Zero Skips` to consider and acknowledge every question, constraint, observation, and nuance in user prompts, and added an explicit **Focus Anchor & Anti-Drift Brake** so neither agent nor user silently drifts past an open step or decision.
+- **UI Copy & Casing Standard (`ui-ux`):** Codified Title Case (app names, window/dialog headers, button labels, menu items, section headers, and crisp 2–4 word row subtitles) vs. Sentence case (full sentences, descriptions, banners, toasts, tooltips, empty states, and Legal paragraphs) plus a Pre-Ship Visual Audit checkbox.
+
+### Changed
+- **Universal On-Demand Only Side Panel (`AGENTS.md.tmpl`, `/hub`, `/mission-control`, `ui-ux`, `foundry.config.example.json`, `init-render.py`, `mc_core`):** Locked `"auto_open_side_pane": false` as the On-Demand Only default and removed automatic `studio_dashboard` calls on entry or close-out in `/hub` and `/mission-control`. Compact `generative_ui` mockups (`<= 450px`) render inline (`<agent-embed>`) while richer/multi-tab mockups write reusable click-to-open standalone `.html` artifact cards updated in place via `edit_file` (close with `Ctrl+Shift+B`).
+- **Unified Forge Day-1 `/hub` Startup Prompt & Crisp 1-Line Single-Chat Layer Transitions (`/newproject`, `/hub`):** Beat 4's Startup Kick-Off Prompt now ends with `/hub` alone on the very last line so freshly forged projects immediately adopt `<ProjectEmoji> <Name>: v0.1.0` + `hub_layer_builder` on Day 1, and verified single-chat Hub layers close with a crisp 1-line check-in (zero self-copy-paste prompts or stale standalone-chat rename notices).
+- **Date-Free Sidebar Rotation Titles (`conversations_ctl.py`, `/mission-control`, `/brainstorm`, `mission_control_app.html`, `README.md`, `QUICKSTART.md`):** Replaced date-stamped `✅ MC YYYY-MM-DD: <Topic>` and `✅ Ideas YYYY-MM-DD: <Topic>` with clean date-free **`✅ MC #01: <Topic>`** (`max_existing + 1`, resetting to `#01` on full wipe) and **`✅ Brainstorm: <Project>`** (with `#2` collision dedup).
+
+### Fixed
+- **Hook-Safe Privacy-Scrubber Test Vectors (`stack-rust-core`):** Instructed unit tests to assemble synthetic secret fixtures via compile-time or runtime concatenation (`concat!("ghp_", ...)` / `["sk-", ...].concat()`) so `scan-secrets-edit.py` stays 100% strict without stalling background `hub_layer_builder` subagents on `force_ask`.
+- **Warning-Free Layer 1–2 `rust-gtk4` Workspaces (`archetypes/rust-gtk4.md`):** Deferred GUI crates (`gtk4`, `libadwaita`, and shared GTK4/Adw chrome crates) to Layer 3 when `*-gui` is created to eliminate `unused_workspace_dependencies` warnings in Layers 1–2.
+
 ## [1.1.4] - 2026-12-25
 
 ### Added

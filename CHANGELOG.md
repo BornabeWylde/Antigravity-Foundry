@@ -4,6 +4,27 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- **5-Tab Dual-Identity `<StudioShort> Hub` Side-Pane Cockpit (`🏠 Overview` · `📄 Plans` · `📡 Live Radar` · `🏥 Host & Standards` · `🧭 Guide & Commands`):**
+  - **Customizable `hub_title` & Workspace Auto-Scope:** Configure your right-pane MCP tab title during `/init` (`"hub_title"` in `foundry.config.json`, defaulting cleanly to `<StudioShort> Hub` with full backwards-compatibility for `v1.0.x` configs). Opening inside any project auto-scopes to `<Emoji> <Project> Hub` with zero sibling-repo leakage; opening inside Foundry renders `🛰️ <StudioShort> Mission Control` with Foundry's own live `📋 TODO`, **`📥 Studio Inbox`** (unharvested `Standard-Candidates.md`, shared-kit git tag drift, `agent.md` vs. `registry/ecosystem.md` drift, and fleet `HANDOFF.md` / `🔴 Crit`+`🟠 High` bugs — strictly count-only for `private_projects`), and an `A → Z` **Fleet Rollup** with `"Last reviewed · +N commits since"` deltas.
+  - **Full-Viewport Ledger Viewer (`LEDGER_CHAR_CAP = 24000` + `<details>`) & `🧭 Guide & Commands` Tab:** Raised `LEDGER_CHAR_CAP` from `2,600` → `24,000` chars with native collapsible `<details>` DOM rendering (`0` `innerHTML`), full-height flex layout (zero double-scrolling), `A → Z` dropdown/plan `<optgroup>` sorting, and a `0`-LLM-token 5th tab (`🧭 Guide & Commands`, `Shortcut: 5`) with searchable Foundry + built-in Antigravity slash commands, 1-click Copy, and 6 collapsible workflow cards.
+- **Single-Chat Versioned `<Emoji> <Project>: vX.Y.Z` Hubs & Scoped Builder Subagent (`/hub`):**
+  - Keeps planning, Co-Designer Elevations, `generative_ui` mockups, `/approve`, and manual QA inside **one active versioned Hub chat** per project while delegating post-`/approve` multi-file builds and Tier 1/2 verification to an airlocked `hub_layer_builder` subagent (`define_subagent` / `invoke_subagent` + `send_message`, strictly blocked pre-`/approve`, zero `.agents/` / cross-repo / Foundry access).
+  - Added optional `- **Emoji:** <Emoji>` to `agent.md` Schema v2 (`inspect-project.py` + `mc_core` fall back gracefully by archetype), **dynamic SemVer self-retitle** on mid-cycle scope shifts, **smart manual-chat onboarding** in `/hub` & `/kickoff`, and approval-gated **`rotate`** (`✅ <Project>: vX.Y.Z`).
+- **3-Room Strict Redirect Contract, Bidirectional HQ Rotation & Executive PM Delta Touchpoints (`touchpoints_ctl.py`):**
+  - Enforced strict role boundaries across **`🛰️ Mission Control`** (Fleet VP only → redirects Foundry work to `🛠️ Meta: Foundry vX.Y` and new apps to `💡 Brainstorming`), **`💡 Brainstorming`** (New Product Lab & `📐 Forge` only), and **`🛠️ Meta: Foundry vX.Y`** (double-locked Foundry engineering Hub), with collision-free **`✅ MC YYYY-MM-DD: <Topic>`** / **`✅ Ideas YYYY-MM-DD: <Topic>`** (`#2`/`#3` same-day dedup) bidirectional rotation.
+  - Added 100% stdlib `touchpoints_ctl.py` (`delta` + atomic 10-event privacy-airlocked `record`) powering `"check <Project>"` executive delta reviews (`read_file(..., StartLine=last_line+1)` + `git log <last_sha>..HEAD --stat`, auto-resetting on rotated chats or rebased SHAs).
+- **Explicit Read-Only Cross-Project Reference Policy, 4 Native-First Upgrades, `load_or_recover` Standard & 0-Token Few-Shots:**
+  - Codified read-only `Public ↔ Public` & `Foundry → Siblings` cross-project inspection (`read_file` / `research` flash subagents, `0` cross-repo writes, preserving hard `private_projects` and `Foundry`-from-siblings airlocks).
+  - Wired `invoke_subagent(TypeName="research", Model="flash")` in `/newproject` & `/kickoff`, `invoke_subagent(TypeName="browser", Model="flash")` + Chrome DevTools MCP skills (`a11y-debugging`, `debug-optimize-lcp`) in `stack-web-ts` & `/verify` Tier 2, `search_marketplace` discovery in `/brainstorm` & `/newproject`, and `ui-plugin-navigation` (`sidecar://`) pills in `/mission-control` & `/hub`.
+  - Promoted the format-agnostic `load_or_recover` (`<file>.corrupt` single-slot atomic backup) persistence contract in `stack-rust-core` and added on-demand `references/` few-shot output examples + canonical 4-block worker brief (`0` always-on tokens).
+
+### Changed
+- **Modular Stdlib Architecture (`mc_core/` & `audit_checks/`) & Positive-Rule `AGENTS.md` Diet:** Split `mission_control_server.py` into `mcp/mc_core/{__init__,radar,ledgers,plans,health,inbox,scrub}.py` + thin entrypoint and `audit-portfolio.py` into `scripts/audit_checks/{__init__,git_privacy,desk_gov,standards_sync,release_host}.py` with 100% CLI/JSON compatibility across Linux, macOS, and Windows; converted dense `NEVER` chains in `AGENTS.md.tmpl` into positive-action rules (`< 16,000 B` across all coaching/guardrail combinations).
+- **Unpinned Conversations + 3-Click Sidebar Setup & Reopened-Chat Guard:** Removed `--pin` defaults across `/init`, `/brainstorm`, `/mission-control`, `/meta`, and `/hub` (guiding users to pin the `Foundry` project folder with `Auto Pin: Off` and `A → Z` flat view), and added a hard rule never to auto-re-archive reopened or `✅` chats without asking first.
+
 ## [1.0.2] - 2026-12-24
 
 ### Added

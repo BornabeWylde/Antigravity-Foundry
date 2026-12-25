@@ -12,6 +12,7 @@
   "standards_scope": "global",
   "experience_level": "guided",
   "visual_style": "native-clean",
+  "hub_title": "Studio Hub",
   "sidebar_dashboard_shortcut": false,
   "antigravity_surfaces": ["app", "ide"],
   "host": {

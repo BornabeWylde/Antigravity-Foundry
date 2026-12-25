@@ -29,7 +29,7 @@
 > **New to Coding or AI Vibe-Coding?**
 > You don't need to know terminal commands or software architecture jargon. Download the ZIP, open the folder in Google Antigravity, and type **`/init`** — Foundry walks you through plain-English choice cards, works on **Free, Plus, Pro, and Ultra** Antigravity plans, lets you choose **✨ Fast / Vibe Mode** or **🛡️ Structured Mode**, and cleanly removes itself in 5 seconds with **`/uninstall`** if you ever change your mind.
 
-Instead of cluttering your active coding repos with brainstorming notes, new-project setup, and cross-repo audits, keep them all in **one dedicated local Foundry folder**. Run `/init` once, and Foundry auto-spawns your pinned **`💡 Brainstorming`** chat—progressively unlocking **`📐 Forge`**, **`🛰️ Mission Control`** (with the live right-pane **Foundry Mission Control** MCP App), and per-project **`🎛️ Hub`** chats as your studio grows.
+Instead of cluttering your active coding repos with brainstorming notes, new-project setup, and cross-repo audits, keep them all in **one dedicated local Foundry folder**. Run `/init` once, pin the **`Foundry`** project folder in your sidebar (keeping individual chats unpinned inside their own project folders), and Foundry auto-spawns your **`💡 Brainstorming`** room—progressively unlocking **`📐 Forge`**, **`🛰️ Mission Control`** (with your customizable 5-tab **`<StudioShort> Hub`** right-pane MCP App), **`🛠️ Meta: Foundry vX.Y`**, and single-chat versioned **`<Emoji> <Project>: vX.Y.Z`** Hubs as your studio grows.
 
 ---
 
@@ -56,25 +56,25 @@ Instead of cluttering your active coding repos with brainstorming notes, new-pro
 
 ## 🧭 How It Works
 
-Foundry keeps your Antigravity sidebar clutter-free by unlocking chats **only when you actually need them**—paired with the live right-pane **Foundry Mission Control** cockpit for real sidebar titles, full in-pane rendered plans + Plan History (`/approve` + `Open Raw File`), and `TODO.md` milestone progress:
+Foundry keeps your Antigravity sidebar clutter-free by unlocking chats **only when you actually need them**—paired with the customizable 5-tab right-pane **`<StudioShort> Hub`** cockpit for full-height live ledgers, `📥 Studio Inbox`, real sidebar titles, full in-pane rendered plans + Plan History (`/approve` + `Open Raw File`), `TODO.md` milestone progress, and a searchable `🧭 Guide & Commands` reference:
 
 ```mermaid
 flowchart LR
-    Init["/init (60s Choice Cards)"] --> Brainstorm["💡 Brainstorming (Pinned)"]
-    Brainstorm --> Forge["📐 Forge (Scaffold + 0 Drift)"]
-    Forge --> MC["🛰️ Mission Control (Side-Pane Cockpit)"]
-    MC --> Hub["🎛️ Per-Project Hub (/hub)"]
+    Init["/init (60s Choice Cards)"] --> Brainstorm["💡 Brainstorming (New App Lab)"]
+    Brainstorm --> Forge["📐 Forge (Emoji + 0 Drift)"]
+    Forge --> MC["🛰️ Mission Control (5-Tab Studio Hub)"]
+    MC --> Hub["<Emoji> <Project>: vX.Y.Z (/hub)"]
 ```
 
 | Chat Role | Command | Lifecycle | What Happens Automatically |
 | :--- | :--- | :--- | :--- |
-| **💡 Brainstorming** | `/brainstorm` | Pinned *(self-rotating)* | Auto-spawned & pinned by `/init` (no empty Mission Control yet). Prevents duplicates via `registry/ecosystem.md`, researches any stack (`search_web` + `context7`), spawns `📐 Forge: <Name>`, watches/recovers it via zero-prompt `read_file` Auto-Watch, unlocks `🛰️ Mission Control` after Project #1 scaffolds, flushes remaining sparks to `.Development/01-References/Ideas.md`, archives itself as `✅ Brainstorm — <Name>`, and spawns a fresh pinned `💡 Brainstorming`. |
-| **📐 Forge: `<Name>`** | `/newproject` | Disposable *(1 per repo → `✅` + archive)* | Guided 4-beat wizard across **17 built-in archetypes** + on-demand `stack-<slug>` synthesis + **Clean-Room Re-Forge** (`_Legacy/<App>` → `Legacy-Lessons.md`); verifies `0` drift on Day 1. |
-| **🛰️ Mission Control** | `/mission-control` | Permanent pinned HQ | Live cross-project conversation radar + right-pane **Foundry Mission Control** 4-tab MCP App (`🏠 Overview` w/ 4-Ledger Switcher & `TODO.md` milestone progress, `📄 Plans` w/ full safe plan renderer + history + `Open Raw File`, `📡 Live Radar` w/ real sidebar titles & `Show archived`, and `🏥 Host & Standards`), Guided One-Step Layer Gate, Advance & Archive hygiene, read-only `audit-portfolio.py`, and disabled-by-default Weekly Studio Pulse. |
-| **🎛️ Per-Project Hub** | `/hub` | Permanent pinned *(per project)* | Open any forged project and type `/hub` to pin its project-scoped Command Hub, follow live `TODO.md` milestones in the Side Panel, and dispatch disposable layer/feature/fix workers. |
-| **🛠️ Meta** | `/meta` | Disposable *(never inside hubs)* | **Hard `/meta` Airlock:** `/meta` never runs inside `💡`, `🛰️`, or `🎛️` hubs—invoking `/meta` in any hub declines in-place edits and offers a clean disposable `🛠️ Meta` worker chat. |
+| **💡 Brainstorming** | `/brainstorm` | Unpinned HQ room *(self-rotating)* | Auto-spawned unpinned by `/init` (New App Idea Lab only; redirects Foundry edits → `🛠️ Meta` & existing-app PM → `🛰️ Mission Control`). Picks a signature `Emoji:`, researches any stack (`search_web` + `context7`), spawns `📐 Forge: <Name>`, unlocks `🛰️ Mission Control` after Project #1, flushes sparks to `.Development/01-References/Ideas.md`, rotates as `✅ Ideas YYYY-MM-DD: <Topic>`, and spawns a fresh `💡 Brainstorming`. |
+| **📐 Forge: `<Name>`** | `/newproject` | Disposable *(1 per repo → `✅` + archive)* | Guided 4-beat wizard across **17 built-in archetypes** + on-demand `stack-<slug>` synthesis + **Clean-Room Re-Forge** (`_Legacy/<App>` → `Legacy-Lessons.md`); stamps `Emoji:` and verifies `0` drift on Day 1. |
+| **🛰️ Mission Control** | `/mission-control` | Unpinned HQ room *(Fleet VP)* | Portfolio VP & `"check <Project>"` executive delta advisor (`Project-Touchpoints.json`) + 5-tab **`<StudioShort> Hub`** MCP App (`🏠 Overview` w/ full-height live ledgers, `📥 Studio Inbox` & `A → Z` Fleet Rollup, `📄 Plans` w/ full safe plan renderer + history + `Open Raw File`, `📡 Live Radar`, `🏥 Host & Standards`, and `🧭 Guide & Commands`); redirects Foundry edits → `🛠️ Meta: Foundry vX.Y`; rotates as `✅ MC YYYY-MM-DD: <Topic>`. |
+| **`<Emoji> <Project>: vX.Y.Z`** | `/hub` | Single-chat versioned *(per project)* | Open any project and type `/hub`: keeps planning, mockups, and `/approve` in **one** unpinned versioned Hub chat, delegates post-`/approve` coding/testing to a scoped builder subagent, dynamically retitles SemVer on scope shifts, and rotates as `✅ <Project>: vX.Y.Z` on release. |
+| **🛠️ Meta: `Foundry vX.Y`** | `/meta` | Double-locked versioned Hub | **3-Room `/meta` Airlock:** `/meta` never runs inside `💡`, `🛰️`, or project Hubs—Foundry engine/standards design runs freely inside `🛠️ Meta: Foundry vX.Y` with tracked edits gated behind `/approve`, rotating `✅ Meta: Foundry vX.Y` per release. |
 
-Inside every project, you also have **`/kickoff`** (read-only 5-lens pulse), **`/new-feature`** (Smart-Defaults + Co-Designer Elevation), **`/triage`** (`Ctrl+Shift+L` / `--diagnostics` first), **`/verify`** (3-Tier QA + Zero-Leak proof), **`/wrapup`** (Desk v2 + `HANDOFF.md` pause/resume + `✅` worker rename), **`/upgrade-project`** (Schema v2 drift & baseline sync), **`/audit`** (`run_workflow` parallel 7-Pass hardening ladder), **`/review`** (`run_workflow` parallel 4-lens product review), **`ui-ux`**, and **`art-direction`** (`render-contact-sheet.py`).
+Inside every project, you also have **`/kickoff`** (read-only 5-lens pulse + `research` subagent recon), **`/new-feature`** (Smart-Defaults + Co-Designer Elevation), **`/triage`** (`Ctrl+Shift+L` / `--diagnostics` first), **`/verify`** (3-Tier QA + Zero-Leak proof + native `browser`/DevTools web checks), **`/wrapup`** (Desk v2 + `HANDOFF.md` pause/resume + `✅` worker rename), **`/upgrade-project`** (Schema v2 drift & baseline sync), **`/audit`** (`run_workflow` parallel 7-Pass hardening ladder), **`/review`** (`run_workflow` parallel 4-lens product review), **`ui-ux`**, **`art-direction`** (`render-contact-sheet.py`), and explicit **read-only cross-project reference** (`Public ↔ Public`, zero cross-repo writes, strict `private_projects` & Foundry isolation).
 
 ---
 
@@ -99,7 +99,7 @@ Pick your speed and coaching style in `/init` — you can change either one anyt
 
 ## 🧩 17 Built-In Stacks *(+ Unknown-Stack Auto-Research)*
 
-Build web apps, Python/Rust/Go tools, cross-platform desktop & mobile apps, Godot/Unity/Unreal/Lua/Java games & mods, browser extensions, containers/IaC, or Antigravity plugins—and if your stack isn't listed, Foundry researches it live via `search_web` + `context7` and synthesizes a reusable `stack-<slug>` guide automatically.
+Build web apps, Python/Rust/Go tools, cross-platform desktop & mobile apps, Godot/Unity/Unreal/Lua/Java games & mods, browser extensions, containers/IaC, or Antigravity plugins—Foundry checks `search_marketplace` for first-party plugins first, and if your stack isn't listed, researches it live via `search_web` + `context7` and synthesizes a reusable `stack-<slug>` guide automatically.
 
 <details>
 <summary><strong>Browse all 17 built-in archetypes</strong></summary>
@@ -152,9 +152,9 @@ Build web apps, Python/Rust/Go tools, cross-platform desktop & mobile apps, Godo
 - **Routine Updates (`/upgrade`):** Manifest-protected SHA-256 upgrader backs up to `.Development/05-Archive/`, updates unmodified engine files, retires obsolete pre-`v1.0` skill folders cleanly, stages any customized files for guided merge, and **never** touches `foundry.config.json`, `registry/ecosystem.md`, or `.Development/`.
 
 <details>
-<summary><strong>Upgrading from <code>v0.1.x</code> / <code>v0.2.0</code> to <code>v1.0.x</code> (2-Step Migration)</strong></summary>
+<summary><strong>Upgrading from <code>v0.1.x</code> / <code>v0.2.0</code> to <code>v1.x</code> (2-Step Migration)</strong></summary>
 
-1. **Step 1:** Run **`/upgrade`** inside Foundry (downloads the latest Release ZIP independently of git history while preserving `foundry.config.json`, `registry/ecosystem.md`, and `.Development/`) — **or** if syncing a `git clone` against the clean-slate `v1.0.x` `main` branch, back up tracked `registry/ecosystem.md` (`cp registry/ecosystem.md .Development/ecosystem.bak.md`), run `git fetch origin main && git reset --hard origin/main`, and restore `cp .Development/ecosystem.bak.md registry/ecosystem.md` (gitignored `foundry.config.json` and `.Development/` stay untouched).
+1. **Step 1:** Run **`/upgrade`** inside Foundry (downloads the latest Release ZIP independently of git history while preserving `foundry.config.json`, `registry/ecosystem.md`, and `.Development/`) — **or** if syncing a `git clone` against the clean-slate `v1.x` `main` branch, back up tracked `registry/ecosystem.md` (`cp registry/ecosystem.md .Development/ecosystem.bak.md`), run `git fetch origin main && git reset --hard origin/main`, and restore `cp .Development/ecosystem.bak.md registry/ecosystem.md` (gitignored `foundry.config.json` and `.Development/` stay untouched).
 2. **Step 2:** Re-render & sync your local setup via `python3 scripts/init-render.py --apply` (replace `python3` with `python` or `py -3` on Windows) so your hooks, MCP App config, `standards/<studio>-standards/`, and `QUICKSTART.md` refresh cleanly.
 
 </details>
@@ -168,7 +168,7 @@ Build web apps, Python/Rust/Go tools, cross-platform desktop & mobile apps, Godo
 - `archetypes/` — **17 built-in stack, game, mod & infra blueprints** + quick-picker matrix (`README.md`).
 - `profiles/` — **15 Antigravity IDE profiles** & extension catalog (`ide-profiles.md`).
 - `registry/` — Starter ecosystem registry (`ecosystem.md`).
-- `standards/template/` — Source templates rendered by `/init` into `standards/<studio>-standards/` (`rules/AGENTS.md <= 16,000 B`, 4 root lifecycle hooks, Side-Pane `Foundry Mission Control` MCP App, 7 studio skills, 7 dynamic workflow skills, and 4 live Layer 2 `stack-*` skills).
+- `standards/template/` — Source templates rendered by `/init` into `standards/<studio>-standards/` (`rules/AGENTS.md <= 16,000 B`, 4 root lifecycle hooks, 5-tab Dual-Identity `<StudioShort> Hub` Side-Pane MCP App, 7 studio skills, 7 dynamic workflow skills, and 4 live Layer 2 `stack-*` skills).
 - `templates/` — `templates/common/` (Schema v2 rules, Desk v2 ledgers + optional `01-References/` templates, storefront `README.md.tmpl`), `templates/stacks/` (10 dormant Layer 2 stack blueprints), `templates/baselines/` (Rust, TS & 15 `.vscode/` baselines), and `templates/automations/` (disabled-by-default Weekly Studio Pulse).
 - `scripts/` — 100% Python 3 stdlib tooling (`foundry_lib.py`, `init-render.py`, `upgrade-foundry.py`, `sync-global-standards.py`, `audit-portfolio.py`, `check-sanitized.py`).
 - `tests/` — Cross-OS `unittest` suite (including automated byte-budget & leak checks) run in GitHub Actions.

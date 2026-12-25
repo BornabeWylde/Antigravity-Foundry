@@ -477,6 +477,93 @@ class TestInitRender(unittest.TestCase):
             )
             self.assertEqual(chk.returncode, 0, msg=chk.stderr)
 
+    def test_hub_title_customization_and_v10x_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            foundry = Path(tmp) / "Foundry"
+            _copy_minimal_foundry(foundry)
+
+            # 1. Default derives "<StudioShort> Hub" ("Northstar Hub")
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(INIT_SCRIPT),
+                    "--foundry-root",
+                    str(foundry),
+                    "--apply",
+                    "--studio-name",
+                    "Northstar Studio",
+                    "--no-install",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            res1 = json.loads(proc1.stdout)
+            self.assertEqual(res1["hub_title"], "Northstar Hub")
+            cfg1 = json.loads((foundry / "foundry.config.json").read_text(encoding="utf-8"))
+            self.assertEqual(cfg1["hub_title"], "Northstar Hub")
+            qs1 = (foundry / "QUICKSTART.md").read_text(encoding="utf-8")
+            self.assertIn("Side-Pane Cockpit (`Northstar Hub`):", qs1)
+            self.assertIn("🧭 Guide & Commands", qs1)
+
+            # 2. Simulate v1.0.x config lacking hub_title -> re-apply populates default cleanly without crashing
+            cfg1.pop("hub_title", None)
+            (foundry / "foundry.config.json").write_text(json.dumps(cfg1, indent=2) + "\n", encoding="utf-8")
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(INIT_SCRIPT),
+                    "--foundry-root",
+                    str(foundry),
+                    "--apply",
+                    "--no-install",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(proc2.stdout)["hub_title"], "Northstar Hub")
+
+            # 3. Custom --hub-title is saved and preserved across re-runs
+            proc3 = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(INIT_SCRIPT),
+                    "--foundry-root",
+                    str(foundry),
+                    "--apply",
+                    "--hub-title",
+                    "Northstar Deck",
+                    "--no-install",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(proc3.stdout)["hub_title"], "Northstar Deck")
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(INIT_SCRIPT),
+                    "--foundry-root",
+                    str(foundry),
+                    "--apply",
+                    "--no-install",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            cfg_final = json.loads((foundry / "foundry.config.json").read_text(encoding="utf-8"))
+            self.assertEqual(cfg_final["hub_title"], "Northstar Deck")
+
 
 if __name__ == "__main__":
     unittest.main()

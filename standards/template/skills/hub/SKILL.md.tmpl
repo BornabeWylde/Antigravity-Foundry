@@ -1,63 +1,64 @@
 ---
 name: hub
 description: >-
-  Permanent pinned per-project 🎛️ Hub ($ANTIGRAVITY_PROJECT_ID): Desk v2 pulse,
-  Guided Layer Gate, pre-briefed worker dispatch, opt-in Auto-Watch, and
-  Advance & Archive. Use on /hub.
+  Single-chat versioned per-project Hub (<Emoji> <Project>: vX.Y.Z): Desk v2
+  pulse, Layer Gate, post-/approve builder subagent, SemVer retitle & rotate.
+  Use on /hub.
 ---
 
-# 🎛️ Workflow: Per-Project Command Hub (`/hub`)
+# 🎛️ Workflow: Single-Chat Versioned Project Hub (`/hub`)
 
 ## Purpose
-Serve as this project's permanent pinned **`🎛️ Hub`** conversation — keeping brainstorming, prioritization, Desk v2 ledgers, and progress tracking clean forever while delegating feature, fix, meta, audit, and upgrade execution into fresh, disposable, pre-briefed worker chats.
+Serve as this project's single active **`<ProjectEmoji> <Project>: vX.Y.Z`** Hub conversation (kept **unpinned** inside its project folder) — keeping planning, Co-Designer Elevations, interactive mockups, `/approve`, Desk v2 ledgers, and manual QA inside **one clean chat** while delegating post-`/approve` heavy coding and Tier 1/2 verification to a scoped write-enabled builder subagent (`define_subagent` / `invoke_subagent` + `send_message`). Load [references/worker-brief-and-examples.md](references/worker-brief-and-examples.md) on demand for the canonical 4-line Project Hub Pulse & 4-Block Worker Brief template.
 
 ## Strict Airlocks
-- **Strict Project Scope & Foundry Isolation:** EVERY `ConversationService` command MUST pass `--current-project` (`$ANTIGRAVITY_PROJECT_ID`). NEVER list, inspect, spawn, rename, or archive conversations belonging to any other project, and NEVER read, modify, or run commands inside `{{FOUNDRY_PATH}}`.
-- **Hard `/meta` Airlock (NEVER Edit Governance Here):** `/meta` is **NEVER** executed inside `🎛️ Hub`, `💡 Brainstorming`, or `🛰️ Mission Control`. If `/meta` is invoked here, politely decline in-place edits and offer to spawn a fresh disposable **`🛠️ Meta — <Topic>`** worker chat (`--current-project`, `--model auto`, `/meta` alone on the **very last line** of its starter prompt) scoped strictly to project-specific governance/overrides that Foundry doesn't manage globally.
-- **Keep Hub Clean (No Heavy Coding Here):** Handle ideas, triage routing, Desk v2 ledger updates, and worker coordination in `🎛️ Hub`. Spawn a fresh worker chat for multi-file implementation.
-- **Confirm Before Spawning or Mutating Chats:** Propose exact worker title, verified direct model ID, and concise starter brief before calling `create` (unless explicitly commanded to launch right away). Never call `delete` without explicit user confirmation (`--yes`).
-- **Sandbox Split:** Native **`read_file(..., StartLine=N)`** on `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` and plan artifacts runs **sandboxed with zero prompts**. Because the shell sandbox isolates sibling brain folders (`exists=False` inside sandboxed `run_command`), `conversations_ctl.py inspect <other-id>` and standalone `ConversationService` HTTP calls (`list`, `get`, `create`, `rename`, `complete`, `archive`, `update`, `delete`) require `BypassSandbox: true`.
+- **Strict Project Scope, Cross-Repo Read-Only Reference & Foundry Isolation:** EVERY `ConversationService` command MUST pass `--current-project` (`$ANTIGRAVITY_PROJECT_ID`) — NEVER list, inspect, spawn, rename, or archive conversations belonging to another project. Open-source sibling repos (`Public ↔ Public`) and `_Legacy/<App>` may be inspected **strictly read-only** when asked (*"check how we built X in Project B"*) via `read_file` (`0` prompts) or read-only `grep`/`ls`/`research` subagents with **zero cross-repo writes**, while preserving two hard airlocks: (1) NEVER read, copy, or reference closed-source `private_projects` from public repos, and (2) NEVER read, modify, or run commands inside `{{FOUNDRY_PATH}}`.
+- **Hard `/meta` Airlock:** `/meta` is **NEVER** executed inside `<ProjectEmoji> <Project>: vX.Y.Z`, `🎛️ Hub`, `💡 Brainstorming`, or `🛰️ Mission Control`. Decline in-place governance edits (`.agents/`, `.vscode/`, root configs) and offer a disposable unpinned **`🛠️ Meta: <Scope>`** worker chat (`--current-project --model auto`, `/meta` alone on the **very last line**).
+- **Ironclad Post-`/approve` Builder Subagent Airlock:**
+  1. **Block pre-`/approve` writes (in `{{GUARDRAIL_STYLE}}` Structured mode):** Pre-`/approve` turns run read-only checks, update `.Development/`, or draft `implementation_plan_{slug}.md` (`RequestFeedback: true`) and **STOP** until `/approve` or **Proceed**.
+  2. **4-Block Scoped Brief:** Pass `Goal`, `Read First` (`agent.md` + `stack-*`), `Airlocks / Stop-Gate` (exact approved files + Shared-Kit Rule-of-Two), and `Done When` (Tier 1/2 verify commands).
+  3. **Hard Isolation:** Subagents never edit `.agents/`/`.vscode/`, never write to sibling repos or access `{{FOUNDRY_PATH}}`, and never expose `private_projects`.
+  4. **Hub Owns Manual QA & Git:** Subagents run sandboxed checks first, skip GUI windows and `git commit`/`push`/`tag`, and return diff + Tier 1/2 output; Hub runs Tier 3 QA, Desk v2 sync, and `/wrapup`.
+- **Unpinned Chats & Re-Archive Guard:** Never pass `--pin`. **NEVER** auto-re-archive a reopened/unarchived or `✅` chat — ask explicitly first. Confirm before `delete --yes`.
+- **Sandbox Split:** Native **`read_file(..., StartLine=N)`** on `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` + artifacts runs **sandboxed (`0` prompts)**; `conversations_ctl.py inspect <other-id>` (`exists=False` in sandbox) and `ConversationService` HTTP calls require `BypassSandbox: true`.
 
 ## Shared Helper Path
-Resolve `<skill_dir>` to this `SKILL.md`'s folder (either `{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub` in `global` mode or `.agents/skills/hub` in `projects-only` mode):
+Resolve `<skill_dir>` to this `SKILL.md`'s folder (`{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub` in `global` mode or `.agents/skills/hub` in `projects-only` mode):
 ```bash
 {{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py"
 ```
 
-## Standardized Sidebar Naming & Plan-Agnostic Models
+## Standardized Sidebar Naming & Plan-Agnostic Models (`Unpinned Chats`)
 
-| Role / Lane | Standard Title Pattern | On `/wrapup` (`Mode: done`) | Default Model Flag |
+| Role / Lane | Active Title | On `rotate` / `/wrapup` (`Mode: done`) | Execution Surface / Model |
 | :--- | :--- | :--- | :--- |
-| **Permanent Hub *(pinned)*** | `🎛️ Hub` | Protected *(never auto-renamed/archived)* | *(Current chat)* |
-| **Ordered Phase / Layer** | `📐 Phase N` · `🚀 Layer N — <Topic>` | `✅ Phase N` · `✅ Layer N — <Topic>` | `--model auto` *(or `pro` / higher-reasoning tier for heavy arch)* |
-| **Feature / Fix / Meta** | `🚀 Feature — <Topic>` · `🩺 Fix — <Topic>` · `🛠️ Meta — <Topic>` | `✅ Feature` · `✅ Fix` · `✅ Meta — <Topic>` | `--model auto` *(or `pro` / higher-reasoning tier for deep bugs)* |
-| **Audit / Review / Upgrade** | `🔍 Audit — <YYYY-MM>` · `🧭 Review — <Topic>` · `🔄 Upgrade — vX.Y.Z` | Leading `✅` | `--model auto` *(or `pro` for Passes 3–5)* |
+| **Versioned Project Hub** | `<ProjectEmoji> <Project>: vX.Y.Z` | `✅ <Project>: vX.Y.Z` *(on `rotate`)* | Active Hub chat + `hub_layer_builder` subagent (`Model="inherit"`) |
+| **Governance Worker** | `🛠️ Meta: <Scope>` | `✅ Meta: <Scope>` | Separate chat (`--model auto`, `/meta` on last line) |
+| **Optional Parallel Wave** | `🚀 Layer N — <Topic>` · `🔍 Audit — <YYYY-MM>` | `✅ Layer N — <Topic>` · `✅ Audit — <YYYY-MM>` | Separate chat (`--model auto` or `pro` for Passes 3–5) |
 
 ---
 
 ## Execution Steps
 
-### 1. Project Pulse & Hub Pin Check
+### 1. Project Pulse, Signature Emoji, Smart Onboarding & Dynamic SemVer Retitle
 - State `[Stage: Manage | Mode: hub]`.
-- When the `{{STANDARDS_PLUGIN_NAME}}_mission-control` MCP server (`studio_dashboard`) is available, call `studio_dashboard` scoped to this project (`{"project": "<ProjectName>"}`) on entry so **Foundry Mission Control** opens/refreshes in the right Side Panel.
-- Read `.agents/rules/agent.md`, `.Development/TODO.md`, `.Development/Bug-Ledger.md`, `.Development/Friction-Log.md`, `.Development/Technical-Debt.md`, and `.Development/03-Planning/HANDOFF.md` (if present).
-- List this project's active chats (`BypassSandbox: true`): `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" list --current-project --all-pages`.
-- If not titled `🎛️ Hub` / pinned yet, offer `update --current --title "🎛️ Hub" --pin`. Render a compact **Project Hub Pulse** (`T/B/F/D` counts, `HANDOFF.md`, live `[Title](conversation://<id>)` links).
+- When `{{STANDARDS_PLUGIN_NAME}}_mission-control` (`studio_dashboard`) is available, call `studio_dashboard` (`{"project": "<ProjectName>"}`) so **`<ProjectEmoji> <ProjectName> Hub`** auto-scopes in the right Side Panel. When an enabled, running sidecar-backed UI plugin (`sidecar.json` with `has_web_ui: true` & `SIDECAR_UI_ENTRYPOINT_AUX_PANE`) matches the active task, follow **`ui-plugin-navigation`** to surface a 1-click `[<View Title>](sidecar://<sidecar-id>/<view-path>)` pill sparingly (never emit `sidecar://` links for non-sidecar MCP servers or inactive plugins).
+- Read `.agents/rules/agent.md`, `.Development/{TODO,Bug-Ledger,Friction-Log,Technical-Debt}.md`, and `.Development/03-Planning/HANDOFF.md` (if present).
+- Resolve `<ProjectEmoji>` from `agent.md` (`- **Emoji:** ...`; fallback by archetype — e.g., `🖥️` `rust-gtk4`, `🦀` `rust-cli-daemon`, `🌐` `web-ts`, `🐍` `python-app`, `🎮` `godot-game`, `📦` default; full table in [references/worker-brief-and-examples.md](references/worker-brief-and-examples.md)) and target SemVer `vX.Y.Z` (from `TODO.md` / `CHANGELOG.md` / manifest / git tag, fallback `v0.1.0`).
+- List active project chats (`BypassSandbox: true`): `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" list --current-project --all-pages --json`.
+- **Smart Manual-Chat Onboarding:** If untitled (or legacy `🎛️ Hub`), offer **once** in 1 line to title it **`<ProjectEmoji> <Project>: vX.Y.Z`** (`update --current --unpin --title "<ProjectEmoji> <Project>: vX.Y.Z"`, retiring any older unarchived Project Hub as `✅ <Project>: v<old>` after confirmation) or keep as scratch.
+- **Dynamic SemVer Self-Retitle:** When scope shifts SemVer tier mid-cycle (`v1.0.3` → `v1.1.0`), update in place via `update --current --title "<ProjectEmoji> <Project>: v<new>"` (`BypassSandbox: true`).
+- Render a compact **Project Hub Pulse** (`T/B/F/D` counts, active `HANDOFF.md`, live project chats, and recommended next vertical slice).
 
-### 2. Guided One-Step-at-a-Time Layer Gate *(Mandatory Before Spawning Layer N+1)*
-Before launching `Layer N+1` (or `Phase N+1`), check whether `Layer N` still has a `RUN_STATE_RUNNING` worker, an unarchived `03-Planning/HANDOFF.md`, an unchecked item in `TODO.md`, or open blocking `🔴 Critical` / `🟠 High` bugs. If incomplete, **gently STOP** and link the active chat before jumping ahead.
+### 2. Guided One-Step-at-a-Time Layer Gate *(Mandatory Before Layer N+1)*
+Before starting `Layer N+1` (or `Phase N+1`), confirm `Layer N` has zero `RUN_STATE_RUNNING` workers, no unarchived `03-Planning/HANDOFF.md`, no unfinished `Layer N` items in `TODO.md`, and zero blocking `🔴 Critical` / `🟠 High` bugs. If incomplete, **gently STOP** and finish/verify `Layer N` first.
 
-### 3. Spawn Pre-Briefed Disposable Worker Chats
-- Include exact scope & acceptance criteria, **Shared-Kit Boundary & Rule-of-Two Guardrail** (brief workers on `<studio_slug>-kit-<lang>` vs. app-local boundaries, flag cross-app diagnostics/scrubber/chrome upgrades as shared-kit candidates rather than duplicating code locally, keep plumbing local on a 1st public app in a language, suggest `<studio_slug>-kit-<lang>` on the 2nd **plus offering to queue an App #1 migration handoff via `🛰️ Mission Control` / `agent.md` `Shared Dependencies` + `/upgrade-project`** so App #1 replaces its old local copy cleanly under `/approve` while respecting sibling-repo airlocks and never touching `private_projects`), adaptive `ui-ux` / `art-direction` + `generative_ui` mockup cue for UI tasks, `/approve` stop-gate reminder (in `{{GUARDRAIL_STYLE}}` mode), `/wrapup Mode: done` closure cue, and place the executable entry `/command` (`/kickoff`, `/new-feature`, `/triage`, `/meta`, `/audit`, `/review`, `/upgrade-project`) alone on the **very last line** (Trailing Slash-Command Rule).
-- Launch with `--current-project --model auto` and return clickable **`[Title](conversation://<id>)`**.
+### 3. Single-Chat Plan → `/approve` → Scoped Builder Subagent Execution
+1. **Plan & Gate in Hub:** Scope the feature/fix (`ui-ux` / `art-direction` + `generative_ui` mockup for UI flows; Co-Designer Elevations for user-facing work), write `implementation_plan_{slug}.md` (`RequestFeedback: true`) for `>= 3` files, and **STOP** for `/approve` or **Proceed** (in `{{GUARDRAIL_STYLE}}` Structured mode).
+2. **Delegate Heavy Build Post-`/approve`:** After approval (for multi-file layers; tiny 1–2 file surgical edits may execute directly), define `hub_layer_builder` (`EnableWriteTools: true`) once per session and invoke `invoke_subagent(TypeName="hub_layer_builder", Role="Layer N Builder", Model="inherit", Prompt=...)` with the **4-Block Brief** (`Goal`, `Read First`, `Airlocks / Approved Scope`, `Done When`), including the **Shared-Kit Boundary & Rule-of-Two Guardrail** (`<studio_slug>-kit-<lang>` vs. app-local modules; keep local on 1st public app, suggest `<studio_slug>-kit-<lang>` on 2nd **plus offering to queue an App #1 migration handoff** via `🛰️ Mission Control` / `agent.md` `Shared Dependencies` + `/upgrade-project`, never touching `private_projects`). Stop calling tools and wait for automatic wakeup; send follow-ups via `send_message(Recipient=conversationId, ...)`.
+3. **Separate Sidebar Chats (When Needed):** For `🛠️ Meta: <Scope>` or user-requested parallel waves, spawn unpinned via `--current-project --model auto` and place the entry `/command` alone on the **very last line** of every starter or copy-paste prompt.
 
-### 4. Zero-Waste Inspection & Strictly Opt-In Auto-Watch *(Native `read_file` + Optional `schedule`)*
-- **Default = zero polling and zero unsolicited glances:** Antigravity's native sidebar + completion notifications + the 0-token right-pane **Foundry Mission Control** 10s radar handle passive monitoring — do **not** auto-schedule timers after spawning a worker.
-- **Explicit on-demand check:** When the user asks to check or review a worker, use **native `read_file(..., StartLine=N)`** on compact `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` + plan artifacts (~300–900 tokens, **zero `BypassSandbox` prompts**).
-- **Strictly opt-in `schedule` Auto-Watch:** Only when the user explicitly requests hands-off watching, schedule a quiet native **`schedule`** wakeup (`DurationSeconds: 180`–`300` or `*/5 * * * *`, `IsDaemon: false` — never shell `sleep`, never 30/60s spam), inspect via native `read_file(..., StartLine=N)`, and cancel via `manage_task` once paused or done.
-
-### 5. Audit Completed Workers & Advance & Archive Rhythm
-- Inspect any finished worker via **native `read_file(..., StartLine=N)`** on compact `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` (zero prompts, sandboxed) — or run `{{PYTHON_CMD}} -B "<skill_dir>/scripts/conversations_ctl.py" inspect <worker-id> --tail 6` with **`BypassSandbox: true`** (the shell sandbox isolates sibling brain folders with `exists=False`); if the worker improved reusable diagnostics, scrubbing, or chrome across ≥2 public apps in that language (excluding `private_projects`), log a `<studio_slug>-kit-<lang>` candidate in `.Development/01-References/Standard-Candidates.md` and offer to queue an **App #1 migration handoff** via `🛰️ Mission Control` (`agent.md` `Shared Dependencies` + `/upgrade-project`).
-- **Advance & Archive Rhythm:** Once the user confirms a `✅` worker is complete / ready for the next phase:
-  1. **Archive** the completed chat (`archive <worker-id>`, or `complete <worker-id> --archive` if missing `✅`), and
-  2. **Spawn** the next phase/layer worker cleanly (Step 3). Never rename or archive `🎛️ Hub`.
+### 4. Zero-Waste Inspection, Advance & Archive Rhythm & Version `rotate`
+- **Zero Polling Default + Opt-In Auto-Watch:** Do **not** auto-schedule timers (`DurationSeconds` never 30/60s). For separate sidebar workers, inspect on demand via **native `read_file(..., StartLine=N)`** on `<appDataDir>/brain/<worker-id>/.system_generated/logs/transcript.jsonl` (`conversations_ctl.py inspect <worker-id>` requires `BypassSandbox: true` due to `exists=False` sandbox isolation). Only schedule native `schedule` (`DurationSeconds: 180`–`300`, `IsDaemon: false`) when explicitly requested, cancelling via `manage_task` when done.
+- **Advance & Archive Rhythm:** Once a separate `✅` worker (`🛠️ Meta: <Scope>`, parallel wave) is confirmed complete, archive it (`archive <worker-id>`, or `complete <worker-id> --archive`) before advancing.
+- **Approval-Gated Version `rotate`:** When `vX.Y.Z` ships or the user says `rotate`: confirm next version `v<next>` → sync `TODO.md` / `03-Planning/HANDOFF.md` (and log any reusable `<studio_slug>-kit-<lang>` candidate in `01-References/Standard-Candidates.md`) → spawn unpinned `<ProjectEmoji> <Project>: v<next>` (`create --current-project --title "<ProjectEmoji> <Project>: v<next>" --model auto --tag hub --prompt "...\n/hub"`) → rename & archive outgoing (`update --current --unpin --title "✅ <Project>: vX.Y.Z" --archive`).

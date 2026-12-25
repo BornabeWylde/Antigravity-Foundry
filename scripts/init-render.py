@@ -22,6 +22,7 @@ from foundry_lib import (
     atomic_write_bytes,
     atomic_write_text,
     build_upgrade_bundle,
+    derive_default_hub_title,
     detect_host_environment,
     expand_path,
     format_ecosystem_matrix,
@@ -361,6 +362,10 @@ def _render_quickstart(config: dict[str, Any], foundry_root: Path) -> str:
     experience_label = EXPERIENCE_LEVEL_LABELS.get(experience_level, experience_level)
     visual_style = str(config.get("visual_style") or "native-clean").strip().lower()
     visual_label = VISUAL_STYLE_LABELS.get(visual_style, visual_style)
+    hub_title = (
+        str(config.get("hub_title") or "").strip()
+        or derive_default_hub_title(str(config.get("studio_name") or "Studio"))
+    )
     guardrail_desc = (
         "**Structured** (strict `/approve` or Plan **Proceed** stop-gate, `/meta` lock, agent-managed `.Development/`)"
         if config["guardrail_style"] == "structured"
@@ -428,14 +433,19 @@ def _render_quickstart(config: dict[str, Any], foundry_root: Path) -> str:
         f"- **Local Desk:** `.Development/` (gitignored, agent-managed — ready for `/brainstorm` parked ideas, `/meta` friction items, and `/wrapup pause` handoffs)\n"
         f"{plugin_link_line}"
         f"{guided_section}\n"
+        "## 🗂️ 3-Click Sidebar Setup (Recommended)\n\n"
+        "1. **Pin the `Foundry` project folder** in the Antigravity sidebar *(keep individual conversations unpinned so they stay grouped inside their own project folder)*.\n"
+        "2. **Set `Auto Pin: Off`** in sidebar settings.\n"
+        "3. **Choose Conversations (Flat) view + Alphabetical (`A → Z`) sort** — active Hubs stay on top while `✅` archived chats stay out of sight.\n\n"
         "## 🏛️ Progressive Chat Operating Model\n\n"
         "| Chat Role | Slash Command | Habit |\n"
         "| :--- | :--- | :--- |\n"
-        "| 💡 Brainstorming | `/brainstorm` | Auto-spawned & pinned on `/init`; spawns `📐 Forge` & self-rotates cleanly. |\n"
-        "| 📐 Project Forge | `/newproject` | Disposable 1-per-project chat; scaffolds `<projects_root>/<Name>` -> archive. |\n"
-        "| 🛰️ Mission Control | `/mission-control` | Auto-unlocked after Project #1; live radar, Side-Pane MCP App, audits & releases. |\n"
-        "| 🎛️ Per-Project Hub | `/hub` | Open inside each forged project to pin its Hub & dispatch vertical layers. |\n\n"
-        "- **Side-Pane Cockpit (`Foundry Mission Control`):** 4-tab right-pane MCP UI — **`🏠 Overview`** (live milestones & 4-ledger switcher), **`📄 Plans`** (rendered plans & history), **`📡 Live Radar`** (real sidebar titles & status), and **`🏥 Host & Standards`** (token budgets & sync health).\n\n"
+        "| 💡 Brainstorming | `/brainstorm` | Auto-spawned unpinned on `/init`; New App Idea Lab -> spawns `📐 Forge` & rotates as `✅ Ideas YYYY-MM-DD: <Topic>`. |\n"
+        "| 📐 Project Forge | `/newproject` | Disposable 1-per-project chat; stamps `Emoji:` & scaffolds `<projects_root>/<Name>` -> archive. |\n"
+        "| 🛰️ Mission Control | `/mission-control` | Unlocked after Project #1; Fleet VP, `\"check <Project>\"` delta reviews, Side-Pane MCP App & audits. |\n"
+        "| 🛠️ Meta: Foundry vX.Y | `/meta` | Double-locked Foundry engineering Hub (free design; edits gated; rotates `✅ Meta: Foundry vX.Y`). |\n"
+        "| `<Emoji> <Project>: vX.Y.Z` | `/hub` | Open inside each project for single-chat planning, `/approve`, builder subagents & version `rotate`. |\n\n"
+        f"- **Side-Pane Cockpit (`{hub_title}`):** 5-tab right-pane MCP UI — **`🏠 Overview`** (full-height live ledgers, Studio Inbox & Fleet Rollup), **`📄 Plans`** (rendered plans & history), **`📡 Live Radar`** (real sidebar titles & status), **`🏥 Host & Standards`** (token budgets & sync health), and **`🧭 Guide & Commands`** (searchable command & workflow reference).\n\n"
         "## 🔁 Everyday Project Loop\n\n"
         "1. **Start fresh** in any project chat with `/kickoff` (read-only 5-lens pulse).\n"
         "2. **Plan** features with `/new-feature` or diagnose bugs with `/triage`.\n"
@@ -507,6 +517,23 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
             f"Unsupported visual_style: {visual_style!r} "
             "(expected 'native-clean', 'per-project', 'tactile-craft', or 'bold-expressive')."
         )
+    if answers.get("hub_title") is not None:
+        raw_hub_title = str(answers["hub_title"]).strip()
+        hub_title = raw_hub_title if raw_hub_title else derive_default_hub_title(studio_name)
+    else:
+        old_hub_title = str(existing.get("hub_title") or "").strip()
+        old_studio_name = str(existing.get("studio_name") or "").strip()
+        if (
+            old_hub_title
+            and not (
+                answers.get("studio_name") is not None
+                and old_studio_name
+                and old_hub_title == derive_default_hub_title(old_studio_name)
+            )
+        ):
+            hub_title = old_hub_title
+        else:
+            hub_title = derive_default_hub_title(studio_name)
     sidebar_shortcut = bool(_pick("sidebar_dashboard_shortcut", False))
     surfaces_raw = _pick("antigravity_surfaces", ["app", "ide"])
     surfaces = [str(s).strip().lower() for s in surfaces_raw if str(s).strip()] or ["app", "ide"]
@@ -530,6 +557,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
         "standards_scope": standards_scope,
         "experience_level": experience_level,
         "visual_style": visual_style,
+        "hub_title": hub_title,
         "sidebar_dashboard_shortcut": sidebar_shortcut,
         "antigravity_surfaces": surfaces,
         "host": {
@@ -568,9 +596,9 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.0.2")
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.0")
     plugin_tmpl["description"] = (
-        f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, Foundry Mission Control MCP App, and studio/workflow/stack skills for {studio_name}."
+        f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, 5-tab {hub_title} MCP App, and studio/workflow/stack skills for {studio_name}."
     )
     author_obj: dict[str, str] = {"name": author_name}
     if github_handle:
@@ -670,7 +698,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
                 continue
             dst_mcp = out_plugin_dir / "mcp" / src_mcp.relative_to(mcp_tmpl_dir)
             atomic_write_bytes(dst_mcp, src_mcp.read_bytes())
-            if dst_mcp.suffix == ".py" and os.name != "nt":
+            if dst_mcp.name == "mission_control_server.py" and os.name != "nt":
                 os.chmod(dst_mcp, 0o755)
 
     build_upgrade_bundle(foundry_root, out_plugin_dir, private_projects, standards_scope=standards_scope)
@@ -698,6 +726,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
         "standards_scope": standards_scope,
         "experience_level": experience_level,
         "visual_style": visual_style,
+        "hub_title": hub_title,
         "plugin_source_dir": str(out_plugin_dir),
         "agents_bytes": agents_bytes,
         "max_rule_bytes": MAX_RULE_BYTES,
@@ -729,6 +758,7 @@ def main() -> int:
         "--visual-style",
         choices=["native-clean", "per-project", "tactile-craft", "bold-expressive"],
     )
+    parser.add_argument("--hub-title", help="Custom Side-Pane Hub tab title (defaults to '<StudioShort> Hub')")
     parser.add_argument("--surfaces", help="Comma-separated Antigravity surfaces (app,ide,cli)")
     parser.add_argument("--python-cmd")
     parser.add_argument("--plugins-dir")
@@ -778,6 +808,7 @@ def main() -> int:
             ("standards_scope", args.standards_scope),
             ("experience_level", args.experience_level),
             ("visual_style", args.visual_style),
+            ("hub_title", args.hub_title),
             ("python_cmd", args.python_cmd),
             ("plugins_dir", args.plugins_dir),
         ):

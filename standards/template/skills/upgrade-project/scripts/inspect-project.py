@@ -95,6 +95,43 @@ AGENT_V2_FIELD_PATTERNS: tuple[tuple[str, str], ...] = (
     ("Diagnostics", r"(?m)^\s*-\s*\*\*Diagnostics:?\*\*:?\s*(.+)$"),
     ("License", r"(?m)^\s*-\s*\*\*License:?\*\*:?\s*(.+)$"),
 )
+EMOJI_LINE_RE = re.compile(r"(?m)^\s*-\s*\*\*(?:Project\s+)?Emoji:?\*\*:?\s*([^\s`*]+)")
+ARCHETYPE_LINE_RE = re.compile(r"(?m)^\s*-\s*\*\*Archetype:?\*\*:?\s*`?([a-z0-9-]+)`?", re.I)
+ARCHETYPE_EMOJI_MAP: dict[str, str] = {
+    "rust-gtk4": "🖥️",
+    "rust-cli-daemon": "🦀",
+    "gnome-shell-gjs": "🧩",
+    "web-ts": "🌐",
+    "browser-extension": "🧭",
+    "python-app": "🐍",
+    "go-app": "🐹",
+    "cross-platform-desktop": "🪟",
+    "android-kotlin": "🤖",
+    "mobile-cross-platform": "📱",
+    "godot-game": "🎮",
+    "lua-addon-mod": "🌙",
+    "csharp-dotnet": "💠",
+    "cpp-native": "⚙️",
+    "java-mod-jvm": "☕",
+    "infra-iac": "🏗️",
+    "agy-plugin-mcp": "🔌",
+}
+STACK_EMOJI_MAP: dict[str, str] = {
+    "stack-rust-gtk4": "🖥️",
+    "stack-rust-core": "🦀",
+    "stack-gnome-gjs": "🧩",
+    "stack-web-ts": "🌐",
+    "stack-python": "🐍",
+    "stack-go": "🐹",
+    "stack-kotlin-android": "🤖",
+    "stack-flutter": "📱",
+    "stack-godot": "🎮",
+    "stack-lua-addon-mod": "🌙",
+    "stack-csharp-dotnet": "💠",
+    "stack-cpp-native": "⚙️",
+    "stack-java-mod-jvm": "☕",
+    "stack-infra-iac": "🏗️",
+}
 RUST_REQUIRED_CLIPPY_KEYS = ("unwrap_used", "dbg_macro", "todo", "undocumented_unsafe_blocks")
 
 
@@ -230,7 +267,47 @@ def _extract_placeholders(project_dir: Path, agent_txt: str) -> dict[str, str]:
         match = re.search(pat, agent_txt)
         if match:
             extracted[key] = match.group(1).strip()
+    emoji_m = EMOJI_LINE_RE.search(agent_txt)
+    if emoji_m and not emoji_m.group(1).strip().startswith("{{"):
+        extracted["PROJECT_EMOJI"] = emoji_m.group(1).strip()
     return extracted
+
+
+def _infer_project_emoji(project_dir: Path, agent_txt: str, active_stacks: list[str]) -> tuple[str, str]:
+    """Return `(declared_emoji, effective_emoji)` using optional `Emoji:` or archetype/stack fallback."""
+    em = EMOJI_LINE_RE.search(agent_txt) if agent_txt else None
+    if em:
+        tok = em.group(1).strip()
+        if tok and not tok.startswith("{{"):
+            return tok, tok
+    am = ARCHETYPE_LINE_RE.search(agent_txt) if agent_txt else None
+    if am:
+        arch = am.group(1).strip().lower()
+        if arch in ARCHETYPE_EMOJI_MAP:
+            return "", ARCHETYPE_EMOJI_MAP[arch]
+    for st in active_stacks:
+        if st in STACK_EMOJI_MAP:
+            return "", STACK_EMOJI_MAP[st]
+    if (project_dir / "Cargo.toml").is_file():
+        ctxt = (project_dir / "Cargo.toml").read_text(encoding="utf-8", errors="replace")
+        return "", ("🖥️" if ("gtk4" in ctxt or "libadwaita" in ctxt) else "🦀")
+    if (project_dir / "extension" / "metadata.json").is_file():
+        return "", "🧩"
+    if (project_dir / "project.godot").is_file():
+        return "", "🎮"
+    if (project_dir / "pubspec.yaml").is_file():
+        return "", "📱"
+    if (project_dir / "build.gradle.kts").is_file():
+        return "", "🤖"
+    if (project_dir / "pyproject.toml").is_file():
+        return "", "🐍"
+    if (project_dir / "go.mod").is_file():
+        return "", "🐹"
+    if (project_dir / "package.json").is_file():
+        return "", "🌐"
+    if (project_dir / "plugin.json").is_file():
+        return "", "🔌"
+    return "", "📦"
 
 
 def _escape_template_literal(chunk: str) -> str:
@@ -1278,12 +1355,15 @@ def inspect_project(project_dir: Path, bundle_dir: Path) -> dict[str, Any]:
     hygiene_warnings.extend(_check_storefront(resolved, is_private))
     pending_handoffs = _find_pending_handoffs(bundle_dir, project_name, set(applied_handoffs))
 
+    declared_emoji, effective_emoji = _infer_project_emoji(resolved, agent_txt, active_stacks)
     agent_migration = {
         "current_agent_schema": schema_v2_info["agent_schema"],
         "target_agent_schema": target_agent_schema,
         "missing_fields": schema_v2_info["missing_fields"],
         "declared_stacks": schema_v2_info["declared_stacks"],
         "inferred_stacks": inferred_stacks,
+        "declared_emoji": declared_emoji,
+        "project_emoji": effective_emoji,
     }
 
     if bundle_schema >= 2:

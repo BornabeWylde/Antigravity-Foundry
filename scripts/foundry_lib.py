@@ -273,6 +273,37 @@ def slugify(text: str) -> str:
     return slug or "my-studio"
 
 
+_STRIP_STUDIO_SUFFIXES: tuple[str, ...] = (
+    "standards",
+    "foundry",
+    "studio",
+    "labs",
+    "software",
+    "works",
+    "interactive",
+)
+_GENERIC_POSSESSIVES: frozenset[str] = frozenset({"my", "your", "our", "the", "studio", "default"})
+
+
+def derive_studio_short(raw_name: str) -> str:
+    """Derive `<StudioShort>` cleanly from a Studio Name or Plugin Display Name."""
+    cleaned = " ".join(raw_name.replace("_", " ").replace("-", " ").split()).strip()
+    if not cleaned:
+        return "Studio"
+    words = cleaned.split()
+    while len(words) > 1 and words[-1].lower() in _STRIP_STUDIO_SUFFIXES:
+        words.pop()
+    candidate = " ".join(words).strip()
+    if not candidate or candidate.lower() in _GENERIC_POSSESSIVES or candidate.lower() in _STRIP_STUDIO_SUFFIXES:
+        return "Studio"
+    return candidate
+
+
+def derive_default_hub_title(studio_name: str) -> str:
+    """Return the default Side-Pane Hub tab title (`<StudioShort> Hub`)."""
+    return f"{derive_studio_short(studio_name)} Hub"
+
+
 def atomic_write_bytes(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")

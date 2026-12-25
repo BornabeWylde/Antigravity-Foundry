@@ -73,6 +73,8 @@ WORKER_PREFIXES: tuple[str, ...] = (
 )
 
 DONE_PREFIX = "✅"
+VERSIONED_PROJECT_HUB_RE = re.compile(r"^([^\w\s]+)\s*([A-Za-z0-9][A-Za-z0-9._ -]*?):\s*(v\d+\.\d+(?:\.\d+)?[^\s]*)$")
+VERSIONED_FOUNDRY_META_RE = re.compile(r"^🛠\ufe0f?\s*(Meta:\s*Foundry\s+v\d+\.\d+(?:\.\d+)?[^\s]*)$", re.I)
 
 RUN_STATE_MAP: dict[str, str] = {
     "running": "RUN_STATE_RUNNING",
@@ -202,15 +204,23 @@ def resolve_model_id(
 
 
 def is_permanent_hub_title(title: str) -> bool:
-    """Return True when title starts with a protected permanent control-chat icon."""
+    """Return True when title denotes a protected HQ room, Project Hub, or versioned Foundry Meta Hub."""
     stripped = title.strip()
-    return any(stripped.startswith(prefix) for prefix in PERMANENT_HUB_PREFIXES)
+    if not stripped or stripped.startswith(DONE_PREFIX):
+        return False
+    if any(stripped.startswith(prefix) for prefix in PERMANENT_HUB_PREFIXES):
+        return True
+    if VERSIONED_FOUNDRY_META_RE.match(stripped):
+        return True
+    if any(stripped.startswith(w_prefix) for w_prefix in WORKER_PREFIXES):
+        return False
+    return bool(VERSIONED_PROJECT_HUB_RE.match(stripped))
 
 
 def mark_title_done(title: str, *, force: bool = False) -> tuple[str, bool]:
-    """Convert a worker chat title to a leading '✅ ...' completed title idempotently.
+    """Convert a worker or rotated hub title to a leading '✅ ...' completed title idempotently.
 
-    Raises ValueError for permanent pinned hub titles unless `force=True`.
+    Raises ValueError for protected active hub titles unless `force=True`.
     Returns `(new_title, changed)`.
     """
     stripped = title.strip()
@@ -222,12 +232,53 @@ def mark_title_done(title: str, *, force: bool = False) -> tuple[str, bool]:
         )
     if stripped.startswith(DONE_PREFIX):
         return stripped, False
-    for prefix in WORKER_PREFIXES:
+    m_meta = VERSIONED_FOUNDRY_META_RE.match(stripped)
+    if m_meta:
+        new_title = f"{DONE_PREFIX} {m_meta.group(1)}"
+        return new_title, new_title != stripped
+    m_proj_hub = VERSIONED_PROJECT_HUB_RE.match(stripped)
+    if m_proj_hub and not any(stripped.startswith(wp) for wp in WORKER_PREFIXES):
+        new_title = f"{DONE_PREFIX} {m_proj_hub.group(2).strip()}: {m_proj_hub.group(3).strip()}"
+        return new_title, new_title != stripped
+    for prefix in (*WORKER_PREFIXES, *PERMANENT_HUB_PREFIXES):
         if stripped.startswith(prefix):
             remainder = stripped[len(prefix) :].lstrip(" \t\ufe0f")
             new_title = f"{DONE_PREFIX} {remainder}" if remainder else DONE_PREFIX
             return new_title, new_title != stripped
     return f"{DONE_PREFIX} {stripped}", True
+
+
+def format_dated_archive_title(
+    role: str,
+    topic: str,
+    existing_titles: list[str] | set[str] | tuple[str, ...] | None = None,
+    *,
+    date_str: str | None = None,
+) -> str:
+    """Format `✅ MC YYYY-MM-DD: <Topic>` or `✅ Ideas YYYY-MM-DD: <Topic>` with `#2`/`#3` same-day dedup."""
+    raw_role = role.strip().lower()
+    if raw_role in {"mc", "mission-control", "mission control"} or "🛰" in raw_role:
+        prefix_label = "MC"
+    elif raw_role in {"ideas", "brainstorm", "brainstorming"} or "💡" in raw_role:
+        prefix_label = "Ideas"
+    else:
+        prefix_label = role.strip() or "MC"
+
+    day = (date_str or "").strip() or datetime.now().strftime("%Y-%m-%d")
+    clean_topic = " ".join(topic.strip().split()) or "Session"
+    day_prefix = f"{DONE_PREFIX} {prefix_label} {day}:"
+    existing_clean = [t.strip() for t in (existing_titles or ()) if isinstance(t, str) and t.strip()]
+    existing_low = {t.lower() for t in existing_clean}
+    same_day_count = sum(1 for t in existing_clean if t.lower().startswith(day_prefix.lower()))
+
+    base = f"{day_prefix} {clean_topic}"
+    if same_day_count == 0 and base.lower() not in existing_low:
+        return base
+
+    seq = max(2, same_day_count + 1)
+    while f"{base} #{seq}".lower() in existing_low:
+        seq += 1
+    return f"{base} #{seq}"
 
 
 def format_conversation_link(conversation_id: str, title: str | None = None) -> str:
@@ -1076,6 +1127,17 @@ def _build_parser() -> argparse.ArgumentParser:
     p_insp.add_argument("--artifacts-only", action="store_true")
     p_insp.add_argument("--json", action="store_true")
 
+    p_rot_title = sub.add_parser(
+        "propose-archive-title",
+        help="Compute collision-free '✅ MC/Ideas YYYY-MM-DD: <Topic>' archive title",
+    )
+    p_rot_title.add_argument("--role", required=True, choices=["mc", "ideas"], help="HQ room role (mc or ideas)")
+    p_rot_title.add_argument("--topic", required=True, help="Confirmed topic summary")
+    p_rot_title.add_argument("--date", help="Optional YYYY-MM-DD override")
+    p_rot_title.add_argument("--project-id", help="Optional projectId to scan for same-day archived titles")
+    p_rot_title.add_argument("--current-project", action="store_true", help="Scan $ANTIGRAVITY_PROJECT_ID for duplicates")
+    p_rot_title.add_argument("--json", action="store_true")
+
     return parser
 
 
@@ -1256,6 +1318,35 @@ def main(argv: list[str] | None = None) -> int:
                 _print_json(rep)
             else:
                 _print_inspect(rep)
+            return 0
+
+        if args.command == "propose-archive-title":
+            existing_titles: list[str] = []
+            if args.project_id or args.current_project:
+                try:
+                    pid = _resolve_project_id(args.project_id, args.current_project)
+                    listed = list_conversations(
+                        project_id=pid,
+                        include_archived=True,
+                        all_pages=True,
+                        address=args.address,
+                        csrf_token=args.csrf_token,
+                    )
+                    for item in listed.get("conversations") or []:
+                        if isinstance(item, dict):
+                            existing_titles.append(conversation_display_title(item))
+                except (ConversationApiError, ValueError):
+                    existing_titles = []
+            proposed = format_dated_archive_title(
+                args.role,
+                args.topic,
+                existing_titles,
+                date_str=args.date,
+            )
+            if args.json:
+                _print_json({"title": proposed, "role": args.role, "existing_checked": len(existing_titles)})
+            else:
+                print(proposed)
             return 0
 
     except (ConversationApiError, ValueError, OSError) as exc:

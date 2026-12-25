@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Foundry Mission Control</title>
+  <title>Studio Hub</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -84,9 +84,15 @@
     }
 
     * { box-sizing: border-box; }
-    body {
+    html, body {
+      height: 100%;
       margin: 0;
+    }
+    body {
       padding: 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background: var(--bg-primary);
       color: var(--fg-primary);
       font-family: var(--font-ui);
@@ -96,8 +102,10 @@
     }
 
     .shell {
-      max-width: 920px;
+      width: 100%;
+      max-width: 960px;
       margin: 0 auto;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -158,7 +166,7 @@
     }
     button { cursor: pointer; }
     button:hover, select:hover { background: var(--bg-tertiary); }
-    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible {
       outline: 2px solid var(--ring-primary);
       outline-offset: 1px;
     }
@@ -324,6 +332,14 @@
       border-bottom-color: var(--fg-info);
     }
 
+    .tab-panel-flex {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
     .filter-strip {
       display: flex;
       flex-wrap: wrap;
@@ -400,9 +416,11 @@
     }
 
     .project-cards {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-height: 0;
     }
     .project-card {
       border: 1px solid var(--border-primary);
@@ -412,6 +430,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+    .project-card.primary-ledger-card {
+      flex: 1 1 auto;
     }
     .ledger-tabs {
       display: flex;
@@ -435,13 +456,25 @@
       border-color: var(--border-info);
       font-weight: 600;
     }
+    /* Full-viewport flex ledger viewer — zero fixed mini-scrollbox, zero double-scrolling */
     .ledger-viewer {
+      flex: 1 1 auto;
       border: 1px solid var(--border-secondary);
       border-radius: 5px;
       background: var(--bg-primary);
-      padding: 8px 10px;
-      max-height: 260px;
-      overflow-y: auto;
+      padding: 10px 12px;
+      min-height: 220px;
+    }
+
+    .section-heading {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-secondary);
+      margin: 4px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .plan-toolbar {
@@ -469,15 +502,14 @@
       gap: 8px;
     }
     .plan-doc {
+      flex: 1 1 auto;
       border: 1px solid var(--border-primary);
       border-radius: 6px;
       background: var(--bg-secondary);
       padding: 12px 14px;
-      max-height: 520px;
-      overflow-y: auto;
     }
 
-    /* Safe DOM Markdown styling */
+    /* Safe DOM Markdown styling (including native collapsible <details>) */
     .md-view {
       display: flex;
       flex-direction: column;
@@ -552,6 +584,28 @@
     .md-view .md-alert-caution { border-color: var(--border-danger); background: var(--bg-danger); }
     .md-view .md-alert-caution .md-alert-title { color: var(--fg-danger); }
     .md-view hr { border: none; border-top: 1px solid var(--border-secondary); margin: 4px 0; width: 100%; }
+    .md-view details.md-details, details.guide-card {
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      padding: 6px 10px;
+    }
+    .md-view details.md-details > summary, details.guide-card > summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--fg-primary);
+      user-select: none;
+    }
+    .md-view .md-details-body, .guide-card-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--fg-secondary);
+      font-size: 12px;
+    }
 
     .plan-box {
       margin-top: 6px;
@@ -593,6 +647,23 @@
       font-weight: 600;
     }
 
+    .guide-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cmd-code {
+      font-family: var(--font-code);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      color: var(--fg-info);
+      white-space: nowrap;
+    }
+
     .state-panel {
       border: 1px solid var(--border-primary);
       border-radius: 6px;
@@ -623,12 +694,12 @@
           <rect x="2.5" y="2.5" width="15" height="15" rx="3.5" stroke="currentColor" stroke-width="1.7"/>
           <path d="M5.8 12.6L8.9 9.5L11.4 11.4L14.4 7.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <h1 class="brand-title">Foundry Mission Control</h1>
+        <h1 id="brandTitle" class="brand-title">Studio Hub</h1>
         <span id="updatedStamp" class="meta-mono">Connecting…</span>
       </div>
 
       <div class="controls">
-        <select id="projectSelect" aria-label="Filter by project" title="Filter dashboard by project">
+        <select id="projectSelect" aria-label="Filter by project" title="Filter dashboard by project (sorted A to Z)">
           <option value="ALL">All Projects</option>
         </select>
         <button id="autoBtn" type="button" title="Toggle 10-second auto-refresh (pauses automatically when hidden)" aria-label="Toggle auto-refresh">
@@ -642,16 +713,16 @@
 
     <!-- Global-View Tip Banner (Shown only when opened from Left Sidebar with no active chat pane) -->
     <div id="globalSurfaceTip" class="list-row hidden" style="border: 1px solid var(--border-info); border-radius: 6px; background: var(--bg-info); color: var(--fg-info); font-size: 12px;">
-      <span>💡 Left-sidebar view — open <strong>+ → Foundry Mission Control</strong> in a conversation's right Side Panel for 1-click <code>TODO.md</code> / <code>Open Raw File</code> previews and chat pinning.</span>
+      <span>💡 Left-sidebar view — open <strong id="globalTipTitle">+ → Studio Hub</strong> in a conversation's right Side Panel for auto-scoped Project Hub view and 1-click <code>TODO.md</code> / <code>Open Raw File</code> previews.</span>
     </div>
 
-    <!-- Live Top Progress Banner -->
+    <!-- Live Top Progress Banner (Hidden in Project Hub Mode) -->
     <section id="topBanner" class="banner" aria-label="Active phase and worker progress">
       <div class="banner-row">
         <div class="banner-left">
           <span id="bannerBadge" class="badge">⏸ Loading</span>
           <span id="bannerProject" class="chip">Studio</span>
-          <a id="bannerLink" href="#" target="_top" class="jump-link" title="Jump to conversation">Initializing Mission Control…</a>
+          <a id="bannerLink" href="#" target="_top" class="jump-link" title="Jump to conversation">Initializing Studio Hub…</a>
         </div>
         <div class="controls">
           <span id="bannerMeta" class="meta-mono"></span>
@@ -676,41 +747,46 @@
 
     <!-- Error State Banner -->
     <div id="errorBox" class="state-panel hidden" role="alert">
-      <div id="errorText" style="color: var(--fg-danger); font-weight: 600;">Unable to refresh Foundry Mission Control.</div>
+      <div id="errorText" style="color: var(--fg-danger); font-weight: 600;">Unable to refresh Studio Hub.</div>
       <button id="retryBtn" type="button" class="btn-primary">Retry Refresh</button>
     </div>
 
-    <!-- 4-Tab All-in-One Cockpit Navigation -->
-    <nav class="tabs-bar" role="tablist" aria-label="Mission Control views">
+    <!-- 5-Tab All-in-One Cockpit Navigation -->
+    <nav class="tabs-bar" role="tablist" aria-label="Studio Hub views">
       <div class="tabs-group">
-        <button type="button" role="tab" class="tab-btn" data-tab="overview" aria-selected="true" title="Milestone progress, project cards, and 4-Ledger Switcher (Shortcut: 1)">
+        <button type="button" role="tab" class="tab-btn" data-tab="overview" aria-selected="true" title="Full live TODO ledger, Studio Inbox, and Fleet Rollup (Shortcut: 1)">
           🏠 Overview <span id="overviewCount" class="meta-mono">(0)</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" data-tab="plans" aria-selected="false" title="Latest non-private implementation plan and plan history (Shortcut: 2)">
+        <button type="button" role="tab" class="tab-btn" data-tab="plans" aria-selected="false" title="Latest non-private implementation plan and A-Z plan history (Shortcut: 2)">
           📄 Plans <span id="plansCount" class="meta-mono">(0)</span>
         </button>
         <button type="button" role="tab" class="tab-btn" data-tab="radar" aria-selected="false" title="Active and recent Antigravity conversations (Shortcut: 3)">
           📡 Live Radar <span id="radarCount" class="meta-mono">(0)</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" data-tab="health" aria-selected="false" title="Global plugin SSoT byte/token budgets and host toolchains (Shortcut: 4)">
-          🏥 Host &amp; Standards
+        <button type="button" role="tab" class="tab-btn" data-tab="health" aria-selected="false" title="Project governance sync, SSoT byte/token budgets, and host toolchains (Shortcut: 4)">
+          <span id="healthTabLabel">🏥 Host &amp; Standards</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="guide" aria-selected="false" title="Foundry commands, built-in Antigravity slash commands, and quick-reference cards (Shortcut: 5)">
+          🧭 Guide &amp; Commands
         </button>
       </div>
       <span id="toastLabel" class="meta-mono" style="color: var(--fg-success);" aria-live="polite"></span>
     </nav>
 
-    <!-- TAB 1: OVERVIEW (Milestones + Project Cards + 4-Ledger Switcher) -->
-    <main id="panel-overview">
-      <div id="milestoneBar" class="banner" style="margin-bottom: 8px;" aria-label="Live TODO.md milestone progress"></div>
-      <div id="deskKpis" class="kpi-grid" style="margin-bottom: 8px;"></div>
+    <!-- TAB 1: OVERVIEW (Full-Height Primary Ledger + Studio Inbox + A->Z Fleet Rollup) -->
+    <main id="panel-overview" class="tab-panel-flex">
+      <div id="studioInboxBox" class="hidden" aria-label="Studio Inbox 2-way signals"></div>
+      <div id="milestoneBar" class="banner" aria-label="Live TODO.md milestone progress"></div>
+      <div id="deskKpis" class="kpi-grid"></div>
       <div id="overviewCards" class="project-cards"></div>
+      <section id="fleetRollupSection" class="hidden" aria-label="Fleet Rollup sorted A to Z"></section>
     </main>
 
-    <!-- TAB 2: PLANS (Full Safe Plan Renderer + Plan History Dropdown) -->
-    <section id="panel-plans" class="hidden" aria-label="Implementation plan viewer">
-      <div class="banner" style="margin-bottom: 8px;">
+    <!-- TAB 2: PLANS (Full Safe Plan Renderer + A->Z Grouped Plan History Dropdown) -->
+    <section id="panel-plans" class="tab-panel-flex hidden" aria-label="Implementation plan viewer">
+      <div class="banner">
         <div class="plan-toolbar">
-          <select id="planSelect" aria-label="Select implementation plan from history" title="Switch between recent non-private plans">
+          <select id="planSelect" aria-label="Select implementation plan from history" title="Switch between recent non-private plans (grouped A to Z by project)">
             <option value="">No non-private plans found</option>
           </select>
           <div class="controls">
@@ -723,7 +799,7 @@
           <span id="planCueBadge" class="badge badge-run">/approve in chat</span>
         </div>
       </div>
-      <div id="planDocContainer"></div>
+      <div id="planDocContainer" class="tab-panel-flex"></div>
     </section>
 
     <!-- TAB 3: LIVE RADAR -->
@@ -750,9 +826,19 @@
       </aside>
     </section>
 
-    <!-- TAB 4: HOST & STANDARDS -->
+    <!-- TAB 4: HOST & STANDARDS (+ PROJECT HEALTH IN PROJECT HUB MODE) -->
     <section id="panel-health" class="hidden" aria-label="Host and standards health">
+      <div id="projectHealthBox" class="boxed-list hidden" style="margin-bottom: 10px;"></div>
       <div id="healthList" class="boxed-list"></div>
+    </section>
+
+    <!-- TAB 5: GUIDE & COMMANDS (0 LLM TOKENS) -->
+    <section id="panel-guide" class="hidden" aria-label="Guide and slash command reference">
+      <div class="filter-strip" style="margin-bottom: 8px;">
+        <span class="meta-mono">1-click Copy any command · Zero LLM context tokens</span>
+        <input id="guideSearch" type="search" placeholder="Search commands &amp; tips…" aria-label="Search commands and quick-reference cards" />
+      </div>
+      <div id="guideContainer" class="guide-stack"></div>
     </section>
   </div>
 
@@ -762,25 +848,127 @@
 
       const PROTOCOL_VERSION = "2026-01-26";
       const AUTO_INTERVAL_MS = 10000;
+      const VALID_TABS = ["overview", "plans", "radar", "health", "guide"];
+
+      const FOUNDRY_COMMAND_CATALOG = {
+        loop: {
+          title: "🔁 Everyday Project Loop",
+          items: [
+            { cmd: "/hub", skill: "hub", summary: "Open or refresh this project's Hub, Desk v2 pulse, and single-chat builder flow." },
+            { cmd: "/kickoff", skill: "kickoff", summary: "Read-only 5-lens partner pulse recommending the smartest next vertical slice." },
+            { cmd: "/new-feature", skill: "new-feature", summary: "Scope and vet a feature from TODO.md with Co-Designer Elevation and interactive mockups." },
+            { cmd: "/triage", skill: "triage", summary: "Diagnose bugs from --diagnostics bundles, crash logs, and zero-leak scrub counts first." },
+            { cmd: "/approve", skill: "approve", summary: "Unlock code or governance execution strictly within the approved proposal or Plan Artifact." },
+            { cmd: "/verify", skill: "verify", summary: "Run Tier 1 lints/tests, Tier 2 headless diagnostics zero-leak proof, and Tier 3 1-case manual QA." },
+            { cmd: "/build-install", skill: "build-install", summary: "Build inside the sandbox and refresh local runtime binaries or extensions cleanly." },
+            { cmd: "/wrapup", skill: "wrapup", summary: "Run verification, sync Desk v2 ledgers or HANDOFF.md checkpoint, and commit/push tracked files." }
+          ]
+        },
+        hq: {
+          title: "🏛️ Foundry HQ",
+          items: [
+            { cmd: "/brainstorm", skill: "brainstorm", summary: "Pure ideation, duplicate check, Unknown-Stack research, Idea Vault, and progressive Forge spawn." },
+            { cmd: "/newproject", skill: "newproject", summary: "Guided 4-beat project discovery, Clean-Room Re-Forge, and Day-1 ultra-thin scaffolding." },
+            { cmd: "/mission-control", skill: "mission-control", summary: "Fleet radar, Studio Inbox harvest, portfolio/release audits, and executive project reviews." },
+            { cmd: "/init", skill: "init", optional: true, summary: "Interactive cross-OS setup wizard for config, Guardrail Style, Hub tab title, and global sync." },
+            { cmd: "/upgrade", skill: "upgrade", optional: true, summary: "Manifest-protected self-upgrade preserving your config, ecosystem registry, and custom files." },
+            { cmd: "/uninstall", skill: "uninstall", optional: true, summary: "Remove Foundry's global standards plugin cleanly with zero residue." },
+            { cmd: "/publish-public", skill: "publish-public", privateOnly: true, summary: "Zero-leak export, SemVer/CHANGELOG gate, 3-OS CI check, and public GitHub Release." }
+          ]
+        },
+        hardening: {
+          title: "🔍 Hardening, Design & Sync",
+          items: [
+            { cmd: "/audit", skill: "audit", summary: "Gated 7-Pass Codebase Audit Ladder with parallel read-only recon and logic-frozen commits." },
+            { cmd: "/review", skill: "review", summary: "Read-only 4-lens product, UX, architecture, and competitive benchmark review." },
+            { cmd: "/upgrade-project", skill: "upgrade-project", summary: "Align this repo to 3-Layer SSoT: hash-safe pruning, agent.md Schema v2, baselines & handoffs." },
+            { cmd: "/meta", skill: "meta", summary: "Maintain governance files (.agents/, .vscode/, standards/) inside a disposable Meta worker." }
+          ]
+        }
+      };
+
+      const BUILTIN_AGY_COMMANDS = [
+        { cmd: "/compact", summary: "Compact and summarize a long conversation to reclaim context-window headroom." },
+        { cmd: "/plan", summary: "Ask Antigravity for a structured step-by-step plan before touching files." },
+        { cmd: "/goal", summary: "Run a thorough long-running autonomous task that continues until the goal is verified." },
+        { cmd: "/grill-me", summary: "Interactive design interview to stress-test assumptions and lock architectural tradeoffs." },
+        { cmd: "/schedule", summary: "Create a recurring cron automation or one-time wakeup timer." },
+        { cmd: "/browser", summary: "Delegate live web/PWA navigation, visual checks, or multi-step UI flows to the browser agent." },
+        { cmd: "/teamwork", summary: "Coordinate a team of autonomous agents across a large multi-module initiative." },
+        { cmd: "/learn", summary: "Persist a new workflow correction or setup preference for future tasks." },
+        { cmd: "/boost", summary: "Engage deep multi-perspective reasoning and rigorous verification on complex problems." }
+      ];
+
+      const QUICK_REFERENCE_CARDS = [
+        {
+          title: "🚦 Proceed Button vs. /approve Stop-Gate",
+          lines: [
+            "In Structured Mode, plain-text replies like 'yes' or 'looks good' never mutate product code or governance files.",
+            "Click Proceed directly on a Plan Artifact card OR type /approve in chat to unlock strictly scoped execution.",
+            "Prompts ending in '?' or pasting errors/stack traces run in read-only DIAGNOSIS ONLY mode until you approve a fix."
+          ]
+        },
+        {
+          title: "🗂️ 3-Click Flat Alphabetical Sidebar Setup",
+          lines: [
+            "1. Pin the Foundry project folder in the Antigravity sidebar (keep individual conversations unpinned so they never detach from their project folder).",
+            "2. Set Auto Pin: Off in sidebar settings so background chats stay neatly inside their own project group.",
+            "3. Choose Conversations (Flat) view + Alphabetical sort — active Hubs stay right on top while ✅ completed chats archive out of sight."
+          ]
+        },
+        {
+          title: "🔄 Versioned Hub & 3-Room HQ Rotation",
+          lines: [
+            "Keep one active unpinned Hub per project version (<Emoji> <Project>: vX.Y.Z); /hub dynamically retitles SemVer in place and delegates post-/approve builds to a scoped subagent.",
+            "Foundry HQ enforces 3 rooms: 🛰️ Mission Control (Fleet PM & 'check <Project>' only), 💡 Brainstorming (New App Lab + 📐 Forge only), and 🛠️ Meta: Foundry vX.Y (double-locked Foundry engineering Hub).",
+            "On rotate, outgoing chats rename before archiving (✅ <Project>: vX.Y.Z, ✅ MC YYYY-MM-DD: <Topic>, ✅ Ideas YYYY-MM-DD: <Topic>, ✅ Meta: Foundry vX.Y); reopened ✅ chats are never auto-re-archived."
+          ]
+        },
+        {
+          title: "🧠 Model Pacing Rhythm",
+          lines: [
+            "Use your fast daily-driver model for routine implementation, Desk syncs, and verified single-slice edits.",
+            "Step up to a high-reasoning model for greenfield architecture, security/schema design, intricate SVG art, gnarly OS/async bugs, or /audit Passes 3–5 — then step back down once the heavy phase finishes."
+          ]
+        },
+        {
+          title: "⚡ Instant MCP Refresh (Zero Restart)",
+          lines: [
+            "After syncing global standards or changing foundry.config.json (such as hub_title or sidebar_dashboard_shortcut), click MCP Servers → Refresh in Antigravity.",
+            "Running /init or /upgrade also triggers the local RefreshMcpServers RPC automatically when available."
+          ]
+        },
+        {
+          title: "🧹 Switching Scope or Clean /uninstall",
+          lines: [
+            "Re-run /init anytime inside Foundry to switch cleanly between Global plugin mode and Foundry-forged projects only mode.",
+            "Run /uninstall to remove Foundry's global plugin directory with zero residue while leaving all other Antigravity plugins untouched."
+          ]
+        }
+      ];
 
       let rpcNextId = 1;
       const pendingRpc = new Map();
       let hostCapabilities = {};
       let hostContext = {};
+      let hostWorkspaceHint = "";
+      let hostConversationId = "";
       let isConnected = false;
 
       let snapshot = null;
+      let uiMode = "";
+      let lockedProject = "";
       let activeTab = "overview";
       let selectedProject = "ALL";
       let selectedPlanId = "";
       let pulseFilter = "ALL";
       let showArchived = false;
       let searchQuery = "";
+      let guideQuery = "";
       let autoRefresh = true;
       let autoTimer = null;
       let refreshInFlight = false;
       const projectLedgerTab = new Map();
-      const projectExpanded = new Map();
 
       function escapeHtml(val) {
         return String(val == null ? "" : val)
@@ -800,6 +988,16 @@
         }, 1800);
       }
 
+      function copyTextToClipboard(text, label) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(label || "Copied ✓"),
+            () => showToast("Clipboard blocked")
+          );
+        }
+      }
+
       function isGlobalSurface() {
         return Boolean(
           isConnected &&
@@ -810,6 +1008,38 @@
       function syncSurfaceChrome() {
         const tip = document.getElementById("globalSurfaceTip");
         if (tip) tip.classList.toggle("hidden", !isGlobalSurface());
+      }
+
+      function extractHostScopeHints(ctx) {
+        if (!ctx || typeof ctx !== "object") return;
+        const agy = (ctx["com.google.antigravity"] && typeof ctx["com.google.antigravity"] === "object")
+          ? ctx["com.google.antigravity"]
+          : {};
+
+        const candWorkspace =
+          ctx.project ||
+          ctx.projectId ||
+          ctx.workspacePath ||
+          ctx.workspace ||
+          ctx.cwd ||
+          ctx.uri ||
+          agy.projectId ||
+          agy.workspacePath ||
+          agy.workspace ||
+          agy.cwd ||
+          (Array.isArray(ctx.workspaceFolders) && ctx.workspaceFolders[0]
+            ? (typeof ctx.workspaceFolders[0] === "string"
+                ? ctx.workspaceFolders[0]
+                : (ctx.workspaceFolders[0].uri || ctx.workspaceFolders[0].path || ""))
+            : "");
+        if (typeof candWorkspace === "string" && candWorkspace.trim()) {
+          hostWorkspaceHint = candWorkspace.trim();
+        }
+
+        const candConv = ctx.conversationId || ctx.sessionId || agy.conversationId || "";
+        if (typeof candConv === "string" && candConv.trim()) {
+          hostConversationId = candConv.trim();
+        }
       }
 
       async function openFileInAuxPane(fileUri, okToast) {
@@ -837,7 +1067,7 @@
         await openFileInAuxPane(planUri, "Opened Raw File ✓");
       }
 
-      /* Safe DOM Markdown renderer — zero innerHTML on untrusted/markdown text */
+      /* Safe DOM Markdown renderer — zero innerHTML on untrusted/markdown text + native <details> */
       function appendInlineNodes(parent, text) {
         const str = String(text || "");
         const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
@@ -877,27 +1107,87 @@
         return trimmed.split("|").map((c) => c.trim());
       }
 
-      function renderMarkdownSafe(container, markdownText) {
-        container.textContent = "";
-        const wrap = document.createElement("div");
-        wrap.className = "md-view";
-        const raw = String(markdownText || "").trim();
-        if (!raw) {
-          const empty = document.createElement("p");
-          empty.style.color = "var(--fg-secondary)";
-          empty.textContent = "(empty)";
-          wrap.appendChild(empty);
-          container.appendChild(wrap);
-          return;
-        }
+      function stripSimpleTags(rawSummary) {
+        return String(rawSummary || "").replace(/<\/?[a-zA-Z][^>]*>/g, "").trim();
+      }
 
-        const lines = raw.split(/\r?\n/);
+      function renderMarkdownBlocks(wrap, lines) {
         let i = 0;
         while (i < lines.length) {
           const line = lines[i];
           const trimmed = line.trim();
           if (!trimmed) {
             i++;
+            continue;
+          }
+
+          // Collapsible <details> blocks (safe DOM elements, supporting nested GFM tables & lists)
+          if (/^<details(?:\s|>)/i.test(trimmed)) {
+            const isOpen = /^<details\b[^>]*\bopen\b/i.test(trimmed);
+            let summaryText = "Details";
+            const inlineSum = /<summary[^>]*>([\s\S]*?)<\/summary>/i.exec(trimmed);
+            if (inlineSum) {
+              summaryText = stripSimpleTags(inlineSum[1]) || "Details";
+            }
+
+            if (/<\/details>\s*$/i.test(trimmed)) {
+              const detSingle = document.createElement("details");
+              detSingle.className = "md-details";
+              if (isOpen) detSingle.open = true;
+              const sumSingle = document.createElement("summary");
+              appendInlineNodes(sumSingle, summaryText);
+              detSingle.appendChild(sumSingle);
+              wrap.appendChild(detSingle);
+              i++;
+              continue;
+            }
+
+            i++;
+            let depth = 1;
+            const innerLines = [];
+            let capturedSummary = Boolean(inlineSum);
+            while (i < lines.length && depth > 0) {
+              const curTrim = lines[i].trim();
+              if (/^<details(?:\s|>)/i.test(curTrim) && !/<\/details>\s*$/i.test(curTrim)) {
+                depth++;
+                innerLines.push(lines[i]);
+                i++;
+                continue;
+              }
+              if (/^<\/details>/i.test(curTrim)) {
+                depth--;
+                if (depth === 0) {
+                  i++;
+                  break;
+                }
+                innerLines.push(lines[i]);
+                i++;
+                continue;
+              }
+              if (depth === 1 && !capturedSummary) {
+                const sumLine = /<summary[^>]*>([\s\S]*?)<\/summary>/i.exec(curTrim);
+                if (sumLine) {
+                  summaryText = stripSimpleTags(sumLine[1]) || "Details";
+                  capturedSummary = true;
+                  i++;
+                  continue;
+                }
+              }
+              innerLines.push(lines[i]);
+              i++;
+            }
+
+            const det = document.createElement("details");
+            det.className = "md-details";
+            if (isOpen) det.open = true;
+            const sumEl = document.createElement("summary");
+            appendInlineNodes(sumEl, summaryText);
+            det.appendChild(sumEl);
+            const bodyEl = document.createElement("div");
+            bodyEl.className = "md-details-body md-view";
+            renderMarkdownBlocks(bodyEl, innerLines);
+            det.appendChild(bodyEl);
+            wrap.appendChild(det);
             continue;
           }
 
@@ -944,9 +1234,10 @@
               bqLines.push(lines[i].trim().replace(/^>\s?/, ""));
               i++;
             }
-            const alertMatch = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i.exec((bqLines[0] || "").trim());
+            const alertMatch = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i.exec((bqLines[0] || "").trim());
             if (alertMatch) {
               const kind = alertMatch[1].toUpperCase();
+              const trailingFirst = (alertMatch[2] || "").trim();
               const box = document.createElement("div");
               const extraCls =
                 kind === "TIP"
@@ -961,6 +1252,11 @@
               titleEl.className = "md-alert-title";
               titleEl.textContent = kind;
               box.appendChild(titleEl);
+              if (trailingFirst) {
+                const p0 = document.createElement("p");
+                appendInlineNodes(p0, trailingFirst);
+                box.appendChild(p0);
+              }
               bqLines.slice(1).forEach((bl) => {
                 if (!bl.trim()) return;
                 const p = document.createElement("p");
@@ -1022,13 +1318,26 @@
             continue;
           }
 
-          // Unordered / Checklist / Ordered Lists
+          // Unordered / Checklist / Ordered Lists (including indented sub-bullets)
           const ulMatch = /^\s*[-*+]\s+/.test(line);
           const olMatch = /^\s*\d+\.\s+/.test(line);
           if (ulMatch || olMatch) {
             const listEl = document.createElement(olMatch ? "ol" : "ul");
+            let lastLi = null;
             while (i < lines.length) {
               const cur = lines[i];
+              const isIndentedSub = !olMatch && lastLi && /^\s{2,}[-*+]\s+/.test(cur);
+              if (isIndentedSub) {
+                const subBody = cur.replace(/^\s+[-*+]\s+/, "");
+                const subDiv = document.createElement("div");
+                subDiv.style.color = "var(--fg-secondary)";
+                subDiv.style.fontSize = "12px";
+                subDiv.style.marginTop = "2px";
+                appendInlineNodes(subDiv, "↳ " + subBody);
+                lastLi.appendChild(subDiv);
+                i++;
+                continue;
+              }
               const isItem = olMatch ? /^\s*\d+\.\s+/.test(cur) : /^\s*[-*+]\s+/.test(cur);
               if (!isItem) break;
               const body = cur.replace(olMatch ? /^\s*\d+\.\s+/ : /^\s*[-*+]\s+/, "");
@@ -1040,12 +1349,14 @@
                 const checked = taskMatch[1].toLowerCase() === "x";
                 boxSpan.className = checked ? "md-check" : "md-uncheck";
                 boxSpan.textContent = checked ? "[✓]" : "[ ]";
-                const txtSpan = document.createElement("span");
-                appendInlineNodes(txtSpan, taskMatch[2]);
+                const txtWrap = document.createElement("div");
+                appendInlineNodes(txtWrap, taskMatch[2]);
                 li.appendChild(boxSpan);
-                li.appendChild(txtSpan);
+                li.appendChild(txtWrap);
+                lastLi = txtWrap;
               } else {
                 appendInlineNodes(li, body);
+                lastLi = li;
               }
               listEl.appendChild(li);
               i++;
@@ -1062,17 +1373,38 @@
             !lines[i].trim().startsWith("#") &&
             !lines[i].trim().startsWith(">") &&
             !lines[i].trim().startsWith("```") &&
+            !lines[i].trim().startsWith("~~~") &&
+            !/^<details(?:\s|>)/i.test(lines[i].trim()) &&
             !/^\s*[-*+]\s+/.test(lines[i]) &&
             !/^\s*\d+\.\s+/.test(lines[i])
           ) {
             paraLines.push(lines[i].trim());
             i++;
           }
-          const p = document.createElement("p");
-          appendInlineNodes(p, paraLines.join(" "));
-          wrap.appendChild(p);
+          if (paraLines.length) {
+            const p = document.createElement("p");
+            appendInlineNodes(p, paraLines.join(" "));
+            wrap.appendChild(p);
+          } else {
+            i++;
+          }
         }
+      }
 
+      function renderMarkdownSafe(container, markdownText) {
+        container.textContent = "";
+        const wrap = document.createElement("div");
+        wrap.className = "md-view";
+        const raw = String(markdownText || "").trim();
+        if (!raw) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--fg-secondary)";
+          empty.textContent = "(empty)";
+          wrap.appendChild(empty);
+          container.appendChild(wrap);
+          return;
+        }
+        renderMarkdownBlocks(wrap, raw.split(/\r?\n/));
         container.appendChild(wrap);
       }
 
@@ -1096,6 +1428,7 @@
       function applyHostContext(ctx) {
         if (!ctx || typeof ctx !== "object") return;
         hostContext = Object.assign({}, hostContext, ctx);
+        extractHostScopeHints(ctx);
         if (ctx.theme) applyDocumentTheme(ctx.theme);
         if (ctx.styles && ctx.styles.variables) applyHostStyleVariables(ctx.styles.variables);
         if (ctx.safeAreaInsets) {
@@ -1164,6 +1497,13 @@
           }
           if (args.project) {
             selectedProject = args.project;
+            if (args.project.toUpperCase() === "ALL" || args.project.toLowerCase() === "foundry") {
+              uiMode = "foundry";
+              lockedProject = "";
+            } else {
+              uiMode = "project";
+              lockedProject = args.project;
+            }
           }
         } else if (data.method === "ui/notifications/tool-result") {
           if (params.isError) {
@@ -1179,9 +1519,17 @@
         if (!isConnected || refreshInFlight) return;
         refreshInFlight = true;
         try {
+          const effectiveProject =
+            uiMode === "project" && lockedProject
+              ? lockedProject
+              : (selectedProject !== "ALL" ? selectedProject : "");
           const args = Object.assign(
             {},
-            selectedProject !== "ALL" ? { project: selectedProject } : {},
+            uiMode ? { mode: uiMode } : {},
+            effectiveProject ? { project: effectiveProject } : {},
+            hostWorkspaceHint ? { workspace_hint: hostWorkspaceHint } : {},
+            hostConversationId ? { host_conversation_id: hostConversationId } : {},
+            { surface: isGlobalSurface() ? "global" : "aux_pane" },
             selectedPlanId ? { plan_id: selectedPlanId } : {},
             extraArgs || {}
           );
@@ -1219,13 +1567,7 @@
       }
 
       function copyJumpPill(pillText) {
-        if (!pillText) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(pillText).then(
-            () => showToast("Copied pill ✓"),
-            () => showToast("Clipboard blocked")
-          );
-        }
+        copyTextToClipboard(pillText, "Copied pill ✓");
       }
 
       function pulseBadgeSpec(pulse) {
@@ -1248,20 +1590,52 @@
 
       function setActiveTab(rawTab) {
         const normalized = rawTab === "desk" ? "overview" : rawTab;
-        if (!["overview", "plans", "radar", "health"].includes(normalized)) return;
+        if (!VALID_TABS.includes(normalized)) return;
         activeTab = normalized;
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.setAttribute("aria-selected", btn.dataset.tab === activeTab ? "true" : "false");
         });
-        ["overview", "plans", "radar", "health"].forEach((name) => {
+        VALID_TABS.forEach((name) => {
           const panel = document.getElementById("panel-" + name);
           if (panel) panel.classList.toggle("hidden", name !== activeTab);
         });
       }
 
+      function syncDualIdentityChrome(data) {
+        const ident = data.identity || {};
+        const isProjectMode = ident.mode === "project";
+        uiMode = isProjectMode ? "project" : "foundry";
+        lockedProject = isProjectMode ? (ident.locked_project || "") : "";
+
+        const hubTitle = ident.hub_title || "Studio Hub";
+        const headerTitle = ident.header_title || hubTitle;
+        document.title = hubTitle;
+        const brandEl = document.getElementById("brandTitle");
+        if (brandEl) brandEl.textContent = headerTitle;
+        const tipTitle = document.getElementById("globalTipTitle");
+        if (tipTitle) tipTitle.textContent = "+ → " + hubTitle;
+
+        const projSel = document.getElementById("projectSelect");
+        if (projSel) projSel.classList.toggle("hidden", isProjectMode);
+
+        const bannerEl = document.getElementById("topBanner");
+        if (bannerEl) bannerEl.classList.toggle("hidden", isProjectMode);
+
+        const kpiEl = document.getElementById("deskKpis");
+        if (kpiEl) kpiEl.classList.toggle("hidden", isProjectMode);
+      }
+
       function renderProjectDropdown(data) {
         const sel = document.getElementById("projectSelect");
-        const projects = Array.isArray(data.available_projects) ? data.available_projects : [];
+        if (!sel) return;
+        const ident = data.identity || {};
+        if (ident.mode === "project") {
+          sel.textContent = "";
+          return;
+        }
+        const projects = Array.isArray(data.available_projects)
+          ? data.available_projects.slice().sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }))
+          : [];
         const current = data.selected_project || selectedProject || "ALL";
         selectedProject = current;
 
@@ -1282,6 +1656,9 @@
       }
 
       function renderBanner(data) {
+        const ident = data.identity || {};
+        if (ident.mode === "project") return;
+
         const b = data.banner || {};
         const badge = document.getElementById("bannerBadge");
         const proj = document.getElementById("bannerProject");
@@ -1346,36 +1723,391 @@
         }
       }
 
-      /* TAB 1: OVERVIEW (Milestones + Titled Project Cards + 4-Ledger Switcher) */
+      function buildPrimaryLedgerCard(p, opts) {
+        const card = document.createElement("article");
+        card.className = "project-card primary-ledger-card";
+
+        const c = p.counts || {};
+        const m = p.milestones || { shipped: 0, total: 0, progress_pct: 0 };
+        const ledgers = p.ledgers || {};
+        const canOpenTodo = !isGlobalSurface();
+
+        const head = document.createElement("div");
+        head.className = "banner-row";
+
+        const left = document.createElement("div");
+        left.className = "banner-left";
+
+        if (opts && opts.onBackToFoundry) {
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.textContent = "← Foundry HQ";
+          backBtn.title = "Return to Foundry HQ Overview";
+          backBtn.onclick = opts.onBackToFoundry;
+          left.appendChild(backBtn);
+        }
+
+        const titleEl = document.createElement("strong");
+        const emojiPrefix = p.emoji ? `${p.emoji} ` : "📋 ";
+        titleEl.textContent = p.is_private ? `${emojiPrefix}${p.name} 🔒` : `${emojiPrefix}${p.name} — Live Desk`;
+        left.appendChild(titleEl);
+
+        const syncBadge = document.createElement("span");
+        syncBadge.className = `badge ${p.clean_tree ? "badge-ok" : "badge-warn"}`;
+        syncBadge.textContent = `${p.standards_version} · ${p.clean_tree ? "Clean" : `${p.dirty_count} dirty`}`;
+        left.appendChild(syncBadge);
+
+        if (p.handoff_active) {
+          const hBadge = document.createElement("span");
+          hBadge.className = "badge badge-warn";
+          hBadge.textContent = "HANDOFF";
+          left.appendChild(hBadge);
+        }
+
+        if (m.total > 0) {
+          const mChip = document.createElement("span");
+          mChip.className = "chip";
+          mChip.textContent = `${m.shipped}/${m.total} (${m.progress_pct}%)`;
+          left.appendChild(mChip);
+        }
+
+        const right = document.createElement("div");
+        right.className = "controls";
+
+        const countsSpan = document.createElement("span");
+        countsSpan.className = "meta-mono";
+        countsSpan.textContent = `T:${c.todo || 0} B:${c.bugs || 0} F:${c.friction || 0} D:${c.debt || 0}`;
+        right.appendChild(countsSpan);
+
+        if (canOpenTodo && !p.is_private && p.todo_uri) {
+          const todoBtn = document.createElement("button");
+          todoBtn.type = "button";
+          todoBtn.textContent = "Open TODO.md";
+          todoBtn.title = `Open ${p.name} .Development/TODO.md in Side Panel`;
+          todoBtn.onclick = () => openProjectTodo(p.todo_uri);
+          right.appendChild(todoBtn);
+        }
+
+        head.appendChild(left);
+        head.appendChild(right);
+        card.appendChild(head);
+
+        if (p.is_private) {
+          const privBox = document.createElement("div");
+          privBox.className = "state-panel";
+          privBox.textContent = "Closed-source privacy airlock — numeric counts and git status only.";
+          card.appendChild(privBox);
+          return card;
+        }
+
+        const activeLedger = projectLedgerTab.get(p.name) || "todo";
+        const switcher = document.createElement("div");
+        switcher.className = "ledger-tabs";
+
+        const defs = [
+          { key: "todo", label: `📋 TODO (${c.todo || 0})` },
+          { key: "bugs", label: `🐛 Bugs (${c.bugs || 0})` },
+          { key: "friction", label: `💢 Friction (${c.friction || 0})` },
+          { key: "debt", label: `🔧 Debt (${c.debt || 0})` },
+        ];
+        if (p.handoff_active && ledgers.handoff) {
+          defs.push({ key: "handoff", label: "📌 HANDOFF.md" });
+        }
+
+        const viewer = document.createElement("div");
+        viewer.className = "ledger-viewer";
+
+        function activateLedger(key) {
+          projectLedgerTab.set(p.name, key);
+          switcher.querySelectorAll(".ledger-tab-btn").forEach((b) => {
+            b.setAttribute("aria-pressed", b.dataset.lkey === key ? "true" : "false");
+          });
+          renderMarkdownSafe(viewer, ledgers[key] || "*(empty)*");
+        }
+
+        defs.forEach((d) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ledger-tab-btn";
+          btn.dataset.lkey = d.key;
+          btn.textContent = d.label;
+          btn.setAttribute("aria-pressed", activeLedger === d.key ? "true" : "false");
+          btn.onclick = () => activateLedger(d.key);
+          switcher.appendChild(btn);
+        });
+
+        card.appendChild(switcher);
+        card.appendChild(viewer);
+        renderMarkdownSafe(viewer, ledgers[activeLedger] || "*(empty)*");
+        return card;
+      }
+
+      function renderStudioInbox(inboxBox, signals) {
+        inboxBox.textContent = "";
+        inboxBox.classList.remove("hidden");
+
+        if (!signals.length) {
+          const calm = document.createElement("div");
+          calm.className = "list-row";
+          calm.style.border = "1px solid var(--border-success)";
+          calm.style.borderRadius = "6px";
+          calm.style.background = "var(--bg-success)";
+          const left = document.createElement("span");
+          left.style.fontWeight = "600";
+          left.style.color = "var(--fg-success)";
+          left.textContent = "📥 Studio Inbox — All clear";
+          const right = document.createElement("span");
+          right.className = "meta-mono";
+          right.textContent = "0 unharvested candidates · shared kits & ecosystem in sync";
+          calm.appendChild(left);
+          calm.appendChild(right);
+          inboxBox.appendChild(calm);
+          return;
+        }
+
+        const det = document.createElement("details");
+        det.className = "guide-card";
+        det.open = true;
+        const sum = document.createElement("summary");
+        sum.textContent = `📥 Studio Inbox (${signals.length} actionable signal${signals.length === 1 ? "" : "s"})`;
+        det.appendChild(sum);
+
+        const list = document.createElement("div");
+        list.className = "boxed-list";
+        list.style.marginTop = "8px";
+
+        signals.forEach((sig) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+
+          const left = document.createElement("div");
+          left.className = "banner-left";
+
+          const sev = document.createElement("span");
+          sev.className =
+            sig.severity === "danger"
+              ? "badge badge-err"
+              : sig.severity === "warn"
+              ? "badge badge-warn"
+              : "badge badge-run";
+          sev.textContent = sig.title || sig.kind;
+          left.appendChild(sev);
+
+          const pChip = document.createElement("span");
+          pChip.className = "chip";
+          pChip.textContent = sig.is_private ? `${sig.project} 🔒` : sig.project;
+          left.appendChild(pChip);
+
+          if (sig.detail) {
+            const detailSpan = document.createElement("span");
+            detailSpan.style.color = "var(--fg-secondary)";
+            detailSpan.style.fontSize = "12px";
+            detailSpan.textContent = sig.detail;
+            left.appendChild(detailSpan);
+          }
+
+          const right = document.createElement("div");
+          right.className = "controls";
+          if (sig.cue) {
+            const cueBtn = document.createElement("button");
+            cueBtn.type = "button";
+            cueBtn.title = `Copy ${sig.cue} command`;
+            cueBtn.textContent = `📋 ${sig.cue}`;
+            cueBtn.onclick = () => copyTextToClipboard(sig.cue, `Copied ${sig.cue} ✓`);
+            right.appendChild(cueBtn);
+          }
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+
+        det.appendChild(list);
+        inboxBox.appendChild(det);
+      }
+
+      function renderFleetRollup(rollupSec, fleetRows) {
+        rollupSec.textContent = "";
+        if (!fleetRows.length) {
+          rollupSec.classList.add("hidden");
+          return;
+        }
+        rollupSec.classList.remove("hidden");
+
+        const sortedFleet = fleetRows
+          .slice()
+          .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" }));
+
+        const heading = document.createElement("div");
+        heading.className = "section-heading";
+        const hLeft = document.createElement("span");
+        hLeft.textContent = `🗺️ Fleet Rollup (A → Z · ${sortedFleet.length} project${sortedFleet.length === 1 ? "" : "s"})`;
+        const hRight = document.createElement("span");
+        hRight.className = "meta-mono";
+        hRight.textContent = "Click Inspect Desk to view a project's ledgers";
+        heading.appendChild(hLeft);
+        heading.appendChild(hRight);
+        rollupSec.appendChild(heading);
+
+        const list = document.createElement("div");
+        list.className = "boxed-list";
+        list.style.marginTop = "6px";
+
+        const canOpenTodo = !isGlobalSurface();
+        sortedFleet.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+
+          const left = document.createElement("div");
+          left.className = "banner-left";
+
+          const nameStrong = document.createElement("strong");
+          nameStrong.textContent = `${p.emoji || "📦"} ${p.name}${p.is_private ? " 🔒" : ""}`;
+          left.appendChild(nameStrong);
+
+          const syncB = document.createElement("span");
+          syncB.className = `badge ${p.clean_tree ? "badge-ok" : "badge-warn"}`;
+          syncB.textContent = `${p.standards_version} · ${p.clean_tree ? "Clean" : `${p.dirty_count} dirty`}`;
+          left.appendChild(syncB);
+
+          if (p.handoff_active) {
+            const hb = document.createElement("span");
+            hb.className = "badge badge-warn";
+            hb.textContent = "HANDOFF";
+            left.appendChild(hb);
+          }
+
+          if (p.touchpoint && p.touchpoint.summary) {
+            const tpChip = document.createElement("span");
+            tpChip.className = "chip";
+            tpChip.textContent = p.touchpoint.summary;
+            left.appendChild(tpChip);
+          }
+
+          const right = document.createElement("div");
+          right.className = "controls";
+
+          const c = p.counts || {};
+          const m = p.milestones || {};
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "meta-mono";
+          const msPart = m.total > 0 ? `${m.shipped}/${m.total} · ` : "";
+          metaSpan.textContent = `${msPart}T:${c.todo || 0} B:${c.bugs || 0} F:${c.friction || 0} D:${c.debt || 0}`;
+          right.appendChild(metaSpan);
+
+          if (!p.is_private) {
+            const focusBtn = document.createElement("button");
+            focusBtn.type = "button";
+            focusBtn.textContent = "Inspect Desk";
+            focusBtn.title = `Filter Foundry HQ view to ${p.name}`;
+            focusBtn.onclick = () => {
+              selectedProject = p.name;
+              selectedPlanId = "";
+              callPulse({ mode: "foundry", project: p.name, plan_id: "" });
+            };
+            right.appendChild(focusBtn);
+          }
+
+          if (canOpenTodo && !p.is_private && p.todo_uri) {
+            const todoBtn = document.createElement("button");
+            todoBtn.type = "button";
+            todoBtn.className = "btn-flat";
+            todoBtn.textContent = "Open TODO.md";
+            todoBtn.onclick = () => openProjectTodo(p.todo_uri);
+            right.appendChild(todoBtn);
+          }
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+
+        rollupSec.appendChild(list);
+      }
+
+      /* TAB 1: OVERVIEW */
       function renderOverview(data) {
+        const ident = data.identity || {};
+        const isProjectMode = ident.mode === "project";
         const projects = Array.isArray(data.projects) ? data.projects : [];
         const t = data.totals || {};
         document.getElementById("overviewCount").textContent = `(${projects.length})`;
 
-        const shipped = t.shipped_milestones || 0;
-        const totalMs = t.total_milestones || 0;
-        const msPct = totalMs > 0 ? Math.min(100, Math.round((shipped / totalMs) * 1000) / 10) : 0;
-        const scopeLabel =
-          data.selected_project && data.selected_project !== "ALL"
-            ? `${data.selected_project} Milestones`
-            : "Studio-Wide Milestones";
+        const inboxBox = document.getElementById("studioInboxBox");
+        const rollupSec = document.getElementById("fleetRollupSection");
         const msBar = document.getElementById("milestoneBar");
-        if (msBar) {
+        const kpiBox = document.getElementById("deskKpis");
+        const cardsRoot = document.getElementById("overviewCards");
+        cardsRoot.textContent = "";
+
+        if (isProjectMode) {
+          inboxBox.classList.add("hidden");
+          rollupSec.classList.add("hidden");
+          kpiBox.classList.add("hidden");
+
+          const targetProj = projects[0] || null;
+          if (!targetProj) {
+            msBar.classList.add("hidden");
+            const empty = document.createElement("div");
+            empty.className = "state-panel";
+            empty.textContent = "Project desk not initialized yet.";
+            cardsRoot.appendChild(empty);
+            return;
+          }
+
+          const m = targetProj.milestones || { shipped: 0, total: 0, progress_pct: 0 };
+          msBar.classList.remove("hidden");
           msBar.innerHTML = `
             <div class="banner-row">
-              <strong>🎯 ${escapeHtml(scopeLabel)} (<code>TODO.md</code>)</strong>
-              <span class="meta-mono">${shipped} / ${totalMs} Shipped (${msPct}%)</span>
+              <strong>🎯 ${escapeHtml(targetProj.name)} Milestones (<code>TODO.md</code>)</strong>
+              <span class="meta-mono">${m.shipped || 0} / ${m.total || 0} Shipped (${m.progress_pct || 0}%)</span>
             </div>
-            <div class="meter"><div class="meter-fill" style="width: ${msPct}%;"></div></div>`;
+            <div class="meter"><div class="meter-fill" style="width: ${Math.min(100, m.progress_pct || 0)}%;"></div></div>`;
+
+          cardsRoot.appendChild(buildPrimaryLedgerCard(targetProj));
+          return;
         }
 
-        document.getElementById("deskKpis").innerHTML = `
+        // Foundry HQ Mode
+        const isUnfilteredHQ =
+          !data.selected_project ||
+          data.selected_project === "ALL" ||
+          (data.foundry_desk && data.selected_project.toLowerCase() === String(data.foundry_desk.name).toLowerCase());
+
+        if (isUnfilteredHQ) {
+          renderStudioInbox(inboxBox, Array.isArray(data.studio_inbox) ? data.studio_inbox : []);
+        } else {
+          inboxBox.classList.add("hidden");
+        }
+
+        const primaryDesk = isUnfilteredHQ
+          ? (data.foundry_desk || projects[0] || null)
+          : (projects[0] || null);
+
+        const msSource = primaryDesk ? (primaryDesk.milestones || {}) : {};
+        const shipped = isUnfilteredHQ && primaryDesk ? (msSource.shipped || 0) : (t.shipped_milestones || 0);
+        const totalMs = isUnfilteredHQ && primaryDesk ? (msSource.total || 0) : (t.total_milestones || 0);
+        const msPct = totalMs > 0 ? Math.min(100, Math.round((shipped / totalMs) * 1000) / 10) : 0;
+        const scopeLabel = primaryDesk
+          ? `${primaryDesk.name} Milestones`
+          : "Studio-Wide Milestones";
+
+        msBar.classList.remove("hidden");
+        msBar.innerHTML = `
+          <div class="banner-row">
+            <strong>🎯 ${escapeHtml(scopeLabel)} (<code>TODO.md</code>)</strong>
+            <span class="meta-mono">${shipped} / ${totalMs} Shipped (${msPct}%)</span>
+          </div>
+          <div class="meter"><div class="meter-fill" style="width: ${msPct}%;"></div></div>`;
+
+        kpiBox.classList.remove("hidden");
+        kpiBox.innerHTML = `
           <div class="kpi-box">
             <div class="kpi-label">Monitored Repos</div>
             <div class="kpi-val">${t.clean_count || 0} / ${t.project_count || 0} Clean</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Open TODOs (T)</div>
+            <div class="kpi-label">Fleet Open TODOs (T)</div>
             <div class="kpi-val">${t.todo || 0}</div>
           </div>
           <div class="kpi-box">
@@ -1387,10 +2119,8 @@
             <div class="kpi-val">${t.debt || 0} D · ${t.private_count || 0} 🔒</div>
           </div>`;
 
-        const cardsRoot = document.getElementById("overviewCards");
-        cardsRoot.textContent = "";
-
-        if (!projects.length) {
+        if (!primaryDesk) {
+          rollupSec.classList.add("hidden");
           const empty = document.createElement("div");
           empty.className = "state-panel";
           empty.textContent = "No projects match the current filter.";
@@ -1398,138 +2128,26 @@
           return;
         }
 
-        const canOpenTodo = !isGlobalSurface();
-        const singleRepo = projects.length === 1;
-
-        projects.forEach((p) => {
-          const card = document.createElement("article");
-          card.className = "project-card";
-
-          const c = p.counts || {};
-          const m = p.milestones || { shipped: 0, total: 0, progress_pct: 0 };
-          const ledgers = p.ledgers || {};
-
-          const head = document.createElement("div");
-          head.className = "banner-row";
-
-          const left = document.createElement("div");
-          left.className = "banner-left";
-
-          const titleEl = document.createElement("strong");
-          titleEl.textContent = p.is_private ? `${p.name} 🔒` : `📋 TODO — ${p.name}`;
-          left.appendChild(titleEl);
-
-          const syncBadge = document.createElement("span");
-          syncBadge.className = `badge ${p.clean_tree ? "badge-ok" : "badge-warn"}`;
-          syncBadge.textContent = `${p.standards_version} · ${p.clean_tree ? "Clean" : `${p.dirty_count} dirty`}`;
-          left.appendChild(syncBadge);
-
-          if (p.handoff_active) {
-            const hBadge = document.createElement("span");
-            hBadge.className = "badge badge-warn";
-            hBadge.textContent = "HANDOFF";
-            left.appendChild(hBadge);
-          }
-
-          if (m.total > 0) {
-            const mChip = document.createElement("span");
-            mChip.className = "chip";
-            mChip.textContent = `${m.shipped}/${m.total} (${m.progress_pct}%)`;
-            left.appendChild(mChip);
-          }
-
-          const right = document.createElement("div");
-          right.className = "controls";
-
-          const countsSpan = document.createElement("span");
-          countsSpan.className = "meta-mono";
-          countsSpan.textContent = `T:${c.todo || 0} B:${c.bugs || 0} F:${c.friction || 0} D:${c.debt || 0}`;
-          right.appendChild(countsSpan);
-
-          if (canOpenTodo && !p.is_private && p.todo_uri) {
-            const todoBtn = document.createElement("button");
-            todoBtn.type = "button";
-            todoBtn.textContent = "Open TODO.md";
-            todoBtn.title = `Open ${p.name} .Development/TODO.md in Side Panel`;
-            todoBtn.onclick = () => openProjectTodo(p.todo_uri);
-            right.appendChild(todoBtn);
-          }
-
-          head.appendChild(left);
-          head.appendChild(right);
-          card.appendChild(head);
-
-          const focusLine = document.createElement("div");
-          focusLine.style.color = "var(--fg-secondary)";
-          focusLine.style.fontSize = "12px";
-          focusLine.textContent = p.top_focus || "Clean";
-          card.appendChild(focusLine);
-
-          if (!p.is_private) {
-            const activeLedger = projectLedgerTab.get(p.name) || "todo";
-            const isExpanded = projectExpanded.has(p.name) ? projectExpanded.get(p.name) : singleRepo;
-
-            const switcher = document.createElement("div");
-            switcher.className = "ledger-tabs";
-
-            const defs = [
-              { key: "todo", label: `📋 TODO (${c.todo || 0})` },
-              { key: "bugs", label: `🐛 Bugs (${c.bugs || 0})` },
-              { key: "friction", label: `💢 Friction (${c.friction || 0})` },
-              { key: "debt", label: `🔧 Debt (${c.debt || 0})` },
-            ];
-            if (p.handoff_active && ledgers.handoff) {
-              defs.push({ key: "handoff", label: "📌 HANDOFF" });
-            }
-
-            const viewer = document.createElement("div");
-            viewer.className = "ledger-viewer" + (isExpanded ? "" : " hidden");
-
-            function activateLedger(key, expandNow) {
-              projectLedgerTab.set(p.name, key);
-              if (expandNow) projectExpanded.set(p.name, true);
-              const show = projectExpanded.get(p.name);
-              viewer.classList.toggle("hidden", !show);
-              switcher.querySelectorAll(".ledger-tab-btn").forEach((b) => {
-                b.setAttribute("aria-pressed", show && b.dataset.lkey === key ? "true" : "false");
-              });
-              if (show) {
-                renderMarkdownSafe(viewer, ledgers[key] || "*(empty)*");
-              }
-            }
-
-            defs.forEach((d) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "ledger-tab-btn";
-              btn.dataset.lkey = d.key;
-              btn.textContent = d.label;
-              btn.setAttribute("aria-pressed", isExpanded && activeLedger === d.key ? "true" : "false");
-              btn.onclick = () => {
-                const currentlyOpen = projectExpanded.has(p.name) ? projectExpanded.get(p.name) : singleRepo;
-                if (currentlyOpen && projectLedgerTab.get(p.name) === d.key && !singleRepo) {
-                  projectExpanded.set(p.name, false);
-                  viewer.classList.add("hidden");
-                  btn.setAttribute("aria-pressed", "false");
-                } else {
-                  activateLedger(d.key, true);
+        cardsRoot.appendChild(
+          buildPrimaryLedgerCard(primaryDesk, {
+            onBackToFoundry: !isUnfilteredHQ
+              ? () => {
+                  selectedProject = "ALL";
+                  selectedPlanId = "";
+                  callPulse({ mode: "foundry", project: "ALL", plan_id: "" });
                 }
-              };
-              switcher.appendChild(btn);
-            });
+              : null,
+          })
+        );
 
-            card.appendChild(switcher);
-            card.appendChild(viewer);
-            if (isExpanded) {
-              renderMarkdownSafe(viewer, ledgers[activeLedger] || "*(empty)*");
-            }
-          }
-
-          cardsRoot.appendChild(card);
-        });
+        if (isUnfilteredHQ) {
+          renderFleetRollup(rollupSec, Array.isArray(data.fleet_rollup) ? data.fleet_rollup : []);
+        } else {
+          rollupSec.classList.add("hidden");
+        }
       }
 
-      /* TAB 2: PLANS (Full Safe Plan Renderer + Plan History Dropdown) */
+      /* TAB 2: PLANS (Full Safe Plan Renderer + A->Z Grouped Plan History Dropdown) */
       function renderPlans(data) {
         const plans = Array.isArray(data.plans) ? data.plans : [];
         const activePlan = data.active_plan || null;
@@ -1564,14 +2182,36 @@
         }
 
         selectedPlanId = activePlan.plan_id || plans[0].plan_id;
-        plans.forEach((pl) => {
-          const opt = document.createElement("option");
-          opt.value = pl.plan_id;
-          const stamp = pl.updated_at ? ` · ${pl.updated_at}` : "";
-          opt.textContent = `[${pl.project}] ${pl.title || pl.filename}${stamp}`;
-          if (pl.plan_id === selectedPlanId) opt.selected = true;
-          selectEl.appendChild(opt);
-        });
+        const distinctProjects = Array.from(new Set(plans.map((p) => String(p.project || "Studio")))).sort((a, b) =>
+          a.localeCompare(b, undefined, { sensitivity: "base" })
+        );
+
+        if (distinctProjects.length > 1) {
+          distinctProjects.forEach((projName) => {
+            const grp = document.createElement("optgroup");
+            grp.label = projName;
+            plans
+              .filter((pl) => String(pl.project || "Studio") === projName)
+              .forEach((pl) => {
+                const opt = document.createElement("option");
+                opt.value = pl.plan_id;
+                const stamp = pl.updated_at ? ` · ${pl.updated_at}` : "";
+                opt.textContent = `${pl.title || pl.filename}${stamp}`;
+                if (pl.plan_id === selectedPlanId) opt.selected = true;
+                grp.appendChild(opt);
+              });
+            selectEl.appendChild(grp);
+          });
+        } else {
+          plans.forEach((pl) => {
+            const opt = document.createElement("option");
+            opt.value = pl.plan_id;
+            const stamp = pl.updated_at ? ` · ${pl.updated_at}` : "";
+            opt.textContent = `[${pl.project}] ${pl.title || pl.filename}${stamp}`;
+            if (pl.plan_id === selectedPlanId) opt.selected = true;
+            selectEl.appendChild(opt);
+          });
+        }
 
         if (activePlan.conversation_link) {
           convLink.href = activePlan.conversation_link;
@@ -1754,7 +2394,7 @@
             : "";
 
         body.innerHTML = `
-          <div>Model: ${escapeHtml(conv.model)} · Stage: ${escapeHtml(conv.stage_label)} (${conv.stage_pct}%) · Errors: ${conv.error_steps}</div>
+          <div>Model: ${escapeHtml(conv.model)} · Stage: ${escapeHtml(conv.stage_label)} (${escapeHtml(conv.stage_pct)}%) · Errors: ${conv.error_steps}</div>
           <div>Pulse: ${escapeHtml(conv.pulse)} — ${escapeHtml(conv.pulse_note)}</div>
           <div>${escapeHtml(artText)}</div>
           ${planHtml}
@@ -1767,9 +2407,48 @@
         drawer.classList.remove("hidden");
       }
 
-      /* TAB 4: HOST & STANDARDS */
+      /* TAB 4: HOST & STANDARDS (+ PROJECT GOVERNANCE IN PROJECT HUB MODE) */
       function renderHealth(data) {
         const h = data.health || {};
+        const ph = h.project_health || null;
+        const projBox = document.getElementById("projectHealthBox");
+        if (projBox) {
+          if (ph) {
+            projBox.classList.remove("hidden");
+            const stackChips = Array.isArray(ph.stack_skills) && ph.stack_skills.length
+              ? ph.stack_skills
+                  .map(
+                    (s) =>
+                      `<span class="badge ${s.active ? "badge-ok" : "badge-warn"}">${escapeHtml(s.name)} ${s.active ? "✓" : "dormant"}</span>`
+                  )
+                  .join(" ")
+              : `<span class="meta-mono">none declared</span>`;
+            const schemaOk = ph.agent_schema >= 2;
+            const agentBudgetOk = (ph.agent_md_bytes || 0) <= (ph.agent_md_budget || 3500);
+            const gitLabel = `${ph.git_branch || "HEAD"}${ph.latest_tag ? " · " + ph.latest_tag : ""} · ${ph.clean_tree ? "Clean ✓" : ph.dirty_count + " uncommitted"}`;
+            projBox.innerHTML = `
+              <div class="list-row">
+                <strong>Project Sync (<code>.foundry-sync.json</code>)</strong>
+                <span class="badge ${ph.version_aligned ? "badge-ok" : "badge-warn"}">v${escapeHtml(ph.standards_version)} / target v${escapeHtml(ph.target_version)} · Schema v${ph.sync_schema || 0}</span>
+              </div>
+              <div class="list-row">
+                <span>Project Charter (<code>.agents/rules/agent.md</code>)</span>
+                <span class="badge ${schemaOk && agentBudgetOk ? "badge-ok" : "badge-warn"}">Schema v${ph.agent_schema} · ${ph.agent_md_bytes} / ${ph.agent_md_budget} B</span>
+              </div>
+              <div class="list-row">
+                <span>Declared Layer 2 Stack Skills</span>
+                <div class="controls">${stackChips}</div>
+              </div>
+              <div class="list-row">
+                <span>Git Working Tree &amp; Latest Release Tag</span>
+                <span class="badge ${ph.clean_tree ? "badge-ok" : "badge-warn"}">${escapeHtml(gitLabel)}</span>
+              </div>`;
+          } else {
+            projBox.classList.add("hidden");
+            projBox.textContent = "";
+          }
+        }
+
         const pct = Math.min(100, Math.round(((h.agents_md_bytes || 0) / (h.max_rule_bytes || 24000)) * 1000) / 10);
         const holdOk = h.within_phase_hold !== false;
         const syncOk = h.in_sync !== false;
@@ -1818,17 +2497,195 @@
           </div>`;
       }
 
+      /* TAB 5: GUIDE & COMMANDS (0 LLM TOKENS) */
+      function renderGuide(data) {
+        const container = document.getElementById("guideContainer");
+        if (!container) return;
+        container.textContent = "";
+
+        const ident = (data && data.identity) || {};
+        const isProjectMode = ident.mode === "project";
+        const installedList = (data && data.health && Array.isArray(data.health.installed_skills))
+          ? data.health.installed_skills
+          : [];
+        const installedSet = new Set(installedList);
+        const q = guideQuery;
+
+        const groupOrder = isProjectMode
+          ? ["loop", "hardening", "hq"]
+          : ["hq", "loop", "hardening"];
+
+        let anyRendered = false;
+
+        groupOrder.forEach((gkey) => {
+          const group = FOUNDRY_COMMAND_CATALOG[gkey];
+          if (!group) return;
+          const visibleItems = group.items.filter((item) => {
+            if (item.privateOnly && !installedSet.has(item.skill)) return false;
+            if (item.optional && installedSet.size > 0 && !installedSet.has(item.skill) && gkey === "hq" && isProjectMode) {
+              return false;
+            }
+            if (!q) return true;
+            return `${item.cmd} ${item.summary} ${group.title}`.toLowerCase().includes(q);
+          });
+          if (!visibleItems.length) return;
+          anyRendered = true;
+
+          const sec = document.createElement("div");
+          const head = document.createElement("div");
+          head.className = "section-heading";
+          head.textContent = group.title;
+          sec.appendChild(head);
+
+          const box = document.createElement("div");
+          box.className = "boxed-list";
+          box.style.marginTop = "6px";
+
+          visibleItems.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "list-row";
+
+            const left = document.createElement("div");
+            left.className = "banner-left";
+
+            const codeEl = document.createElement("span");
+            codeEl.className = "cmd-code";
+            codeEl.textContent = item.cmd;
+            left.appendChild(codeEl);
+
+            if (installedSet.has(item.skill)) {
+              const instBadge = document.createElement("span");
+              instBadge.className = "badge badge-ok";
+              instBadge.textContent = "Installed ✓";
+              left.appendChild(instBadge);
+            }
+
+            const descEl = document.createElement("span");
+            descEl.style.color = "var(--fg-secondary)";
+            descEl.style.fontSize = "12px";
+            descEl.textContent = item.summary;
+            left.appendChild(descEl);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.textContent = "📋 Copy";
+            copyBtn.title = `Copy ${item.cmd} to clipboard`;
+            copyBtn.onclick = () => copyTextToClipboard(item.cmd, `Copied ${item.cmd} ✓`);
+
+            row.appendChild(left);
+            row.appendChild(copyBtn);
+            box.appendChild(row);
+          });
+
+          sec.appendChild(box);
+          container.appendChild(sec);
+        });
+
+        // Built-In Antigravity Slash Commands
+        const visibleBuiltins = BUILTIN_AGY_COMMANDS.filter((item) => {
+          if (!q) return true;
+          return `${item.cmd} ${item.summary} antigravity built-in`.toLowerCase().includes(q);
+        });
+        if (visibleBuiltins.length) {
+          anyRendered = true;
+          const bSec = document.createElement("div");
+          const bHead = document.createElement("div");
+          bHead.className = "section-heading";
+          bHead.textContent = "✨ Built-In Antigravity Slash Commands";
+          bSec.appendChild(bHead);
+
+          const bBox = document.createElement("div");
+          bBox.className = "boxed-list";
+          bBox.style.marginTop = "6px";
+
+          visibleBuiltins.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "list-row";
+            const left = document.createElement("div");
+            left.className = "banner-left";
+
+            const codeEl = document.createElement("span");
+            codeEl.className = "cmd-code";
+            codeEl.textContent = item.cmd;
+            left.appendChild(codeEl);
+
+            const descEl = document.createElement("span");
+            descEl.style.color = "var(--fg-secondary)";
+            descEl.style.fontSize = "12px";
+            descEl.textContent = item.summary;
+            left.appendChild(descEl);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.textContent = "📋 Copy";
+            copyBtn.title = `Copy ${item.cmd} to clipboard`;
+            copyBtn.onclick = () => copyTextToClipboard(item.cmd, `Copied ${item.cmd} ✓`);
+
+            row.appendChild(left);
+            row.appendChild(copyBtn);
+            bBox.appendChild(row);
+          });
+
+          bSec.appendChild(bBox);
+          container.appendChild(bSec);
+        }
+
+        // Collapsible Quick-Reference Cards
+        const visibleCards = QUICK_REFERENCE_CARDS.filter((card) => {
+          if (!q) return true;
+          return `${card.title} ${card.lines.join(" ")}`.toLowerCase().includes(q);
+        });
+        if (visibleCards.length) {
+          anyRendered = true;
+          const cHead = document.createElement("div");
+          cHead.className = "section-heading";
+          cHead.textContent = "📚 Quick-Reference Guides";
+          container.appendChild(cHead);
+
+          visibleCards.forEach((card, idx) => {
+            const det = document.createElement("details");
+            det.className = "guide-card";
+            if (Boolean(q) || idx === 0) det.open = true;
+            const sum = document.createElement("summary");
+            sum.textContent = card.title;
+            det.appendChild(sum);
+
+            const body = document.createElement("div");
+            body.className = "guide-card-body";
+            card.lines.forEach((ln) => {
+              const p = document.createElement("div");
+              p.textContent = ln;
+              body.appendChild(p);
+            });
+            det.appendChild(body);
+            container.appendChild(det);
+          });
+        }
+
+        if (!anyRendered) {
+          const empty = document.createElement("div");
+          empty.className = "state-panel";
+          empty.textContent = "No commands or quick-reference tips match your search.";
+          container.appendChild(empty);
+        }
+      }
+
       function renderSnapshot(data) {
         snapshot = data;
         if (data.generated_at) {
           document.getElementById("updatedStamp").textContent = "Updated " + data.generated_at.slice(11, 19) + "Z";
         }
+        if (data.active_tab && VALID_TABS.includes(data.active_tab) && activeTab !== data.active_tab && !refreshInFlight) {
+          setActiveTab(data.active_tab);
+        }
+        syncDualIdentityChrome(data);
         renderProjectDropdown(data);
         renderBanner(data);
         renderOverview(data);
         renderPlans(data);
         renderRadar(data);
         renderHealth(data);
+        renderGuide(data);
         if (data.selected_conversation) {
           renderDrawer(data.selected_conversation);
         }
@@ -1877,10 +2734,14 @@
         searchQuery = String(e.target.value || "").trim().toLowerCase();
         if (snapshot) renderRadar(snapshot);
       };
+      document.getElementById("guideSearch").oninput = (e) => {
+        guideQuery = String(e.target.value || "").trim().toLowerCase();
+        renderGuide(snapshot);
+      };
       document.getElementById("projectSelect").onchange = (e) => {
         selectedProject = e.target.value;
         selectedPlanId = "";
-        callPulse({ plan_id: "" });
+        callPulse({ mode: "foundry", project: selectedProject, plan_id: "" });
       };
       document.getElementById("planSelect").onchange = (e) => {
         selectedPlanId = e.target.value;
@@ -1915,13 +2776,16 @@
         else if (e.key === "2") setActiveTab("plans");
         else if (e.key === "3") setActiveTab("radar");
         else if (e.key === "4") setActiveTab("health");
+        else if (e.key === "5") setActiveTab("guide");
       });
+
+      renderGuide(null);
 
       async function connectHost() {
         try {
           const initRes = await sendRpcRequest("ui/initialize", {
             protocolVersion: PROTOCOL_VERSION,
-            appInfo: { name: "Foundry Mission Control", version: "1.0.2" },
+            appInfo: { name: "Studio Hub", version: "1.1.0" },
             appCapabilities: { availableDisplayModes: ["inline"] },
           });
           isConnected = true;

@@ -9,7 +9,7 @@ description: >-
 # 🚀 Workflow: Initialize Foundry (`/init`)
 
 ## Purpose
-Configure **Antigravity-Foundry** for your machine and workflow in one guided, re-runnable flow—without editing tracked scripts. Safe to re-run anytime to change Guardrail Style, switch `global` vs. `projects-only`, or refresh detected toolchains.
+Configure **Antigravity-Foundry** for your machine and workflow in one guided, re-runnable flow—without editing tracked scripts. Safe to re-run anytime to change Guardrail Style, switch `global` vs. `projects-only`, or refresh detected toolchains. Load [references/few-shot-examples.md](references/few-shot-examples.md) for canonical 4-line Beat 1 & Beat 4 output shapes.
 
 ## 4-Beat Onboarding Flow
 
@@ -45,7 +45,7 @@ State `[Stage: Meta | Mode: init]`.
      - If `has_existing_agy_setup` is **false**: `(Recommended) Global plugin — all workspaces inherit your rules, hooks, MCP dashboard & workflow skills`, `Foundry-forged projects only — zero global footprint`
    - **Which Google Antigravity surfaces do you use?** (multi-select): `App`, `IDE`, `CLI`
    - **Scan your Projects root to pre-seed `registry/ecosystem.md`?** (single-select): `(Recommended if you have existing repos) Yes — read-only scan`, `No — start with a blank registry (best if starting fresh)`
-2. Ask in 2–3 short lines for any values not already provided (reassure beginners they can reply **`defaults`**): **Studio / Author name**, **GitHub handle** *(optional)*, and **Projects root folder** *(showing the detected OS default)*.
+2. Ask in 2–3 short lines for any values not already provided (reassure beginners they can reply **`defaults`**): **Studio / Author name**, **GitHub handle** *(optional)*, **Projects root folder** *(showing the detected OS default)*, and **Side-Pane Hub tab title** *(optional — defaults to `<StudioShort> Hub`)*.
 
 ### Beat 3 — Optional Read-Only Projects Scan
 If the user opted in to scanning their Projects root:
@@ -57,18 +57,23 @@ If the user opted in to scanning their Projects root:
    ```bash
    <python_cmd> scripts/init-render.py --apply --answers-json "<temp_answers.json>" --no-install
    ```
-   *(Writes `foundry.config.json` with `"sidebar_dashboard_shortcut": false` default, stamps `<python_cmd>` into hooks & MCP config, renders `standards/<studio-slug>-standards/` + Schema v2 `bundle/`, bootstraps `.Development/` + `01-References/Ideas.md`, and generates `QUICKSTART.md`.)*
+   *(Writes `foundry.config.json` with `"hub_title": "<StudioShort> Hub"` and `"sidebar_dashboard_shortcut": false` defaults, stamps `<python_cmd>` into hooks & MCP config, renders `standards/<studio-slug>-standards/` + Schema v2 `bundle/`, bootstraps `.Development/` + `01-References/Ideas.md`, and generates `QUICKSTART.md`.)*
 2. Apply `standards_scope`:
-   - `standards_scope == "global"`: run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`), then run a fail-open MCP refresh (`BypassSandbox: true`) so the updated 4-tab `Foundry Mission Control` MCP UI activates immediately without restarting Antigravity: `POST http://${ANTIGRAVITY_LS_ADDRESS:-localhost:5387}/exa.language_server_pb.LanguageServerService/RefreshMcpServers` with header `x-codeium-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN}` and JSON `{"serverName": "<standards_plugin_name>_mission-control"}` *(fail-open: if headless CLI or LS is unavailable, tell the user to click **MCP Servers → Refresh**)*.
+   - `standards_scope == "global"`: run `<python_cmd> scripts/sync-global-standards.py` (`BypassSandbox: true`), then run a fail-open MCP refresh (`BypassSandbox: true`) so the updated 5-tab `<hub_title>` MCP UI activates immediately without restarting Antigravity: `POST http://${ANTIGRAVITY_LS_ADDRESS:-localhost:5387}/exa.language_server_pb.LanguageServerService/RefreshMcpServers` with header `x-codeium-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN}` and JSON `{"serverName": "<standards_plugin_name>_mission-control"}` *(fail-open: if headless CLI or LS is unavailable, tell the user to click **MCP Servers → Refresh**)*.
    - `standards_scope == "projects-only"`: skip global install (or run `<python_cmd> scripts/sync-global-standards.py --uninstall` if a global plugin was previously installed).
-3. **Progressive Auto-Spawn (`💡 Brainstorming` ONLY — No Empty `🛰️ Mission Control` Yet!):**
+3. **Progressive Auto-Spawn (`💡 Brainstorming` ONLY — Unpinned, No Empty `🛰️ Mission Control` Yet!):**
    - Check active Foundry chats via `<python_cmd> -B standards/<standards_plugin_name>/skills/hub/scripts/conversations_ctl.py list --current-project --all-pages --json` (`BypassSandbox: true`; graceful manual fallback if running in headless CLI / LS unavailable).
-   - If no active (non-archived) `💡 Brainstorming` chat exists yet, **auto-spawn and pin `💡 Brainstorming` ONLY**:
+   - If no active (non-archived) `💡 Brainstorming` chat exists yet, **auto-spawn `💡 Brainstorming` ONLY (unpinned — never pass `--pin`)**:
      ```bash
      <python_cmd> -B standards/<standards_plugin_name>/skills/hub/scripts/conversations_ctl.py create \
-       --current-project --title "💡 Brainstorming" --model auto --pin --tag hub \
+       --current-project --title "💡 Brainstorming" --model auto --tag hub \
        --prompt "Welcome to Foundry Ideas & Brainstorming! Load our ecosystem and Idea Vault so we're ready for our first project spark.
 /brainstorm"
      ```
-   - **Do NOT spawn `🛰️ Mission Control` yet** — `💡 Brainstorming` automatically unlocks & pins `🛰️ Mission Control` right after your first project scaffolds! *(If the user imported existing projects in Beat 3 and specifically asks for `🛰️ Mission Control` right away, note they can run `/mission-control` anytime.)*
-4. Deliver a warm, concise welcome summary linking [QUICKSTART.md](./QUICKSTART.md) and **`[💡 Brainstorming](conversation://<id>)`** as their 1-click jump into building!
+   - **Do NOT spawn `🛰️ Mission Control` yet** — `💡 Brainstorming` automatically unlocks unpinned `🛰️ Mission Control` right after your first project scaffolds! *(If the user imported existing projects in Beat 3 and specifically asks for `🛰️ Mission Control` right away, note they can run `/mission-control` anytime.)*
+4. **3-Click Sidebar Setup Guide & Welcome Handoff:**
+   - Include a crisp **3-Click Sidebar Setup** box in your welcome summary:
+     1. **Pin the `Foundry` project folder** in the Antigravity sidebar *(keep individual chats unpinned so they stay grouped inside their own project folder)*.
+     2. **Set `Auto Pin: Off`** in sidebar settings.
+     3. **Choose Conversations (Flat) view + Alphabetical (`A → Z`) sort** — active Hubs stay on top while `✅` archived chats clear out automatically.
+   - Link [QUICKSTART.md](./QUICKSTART.md) and **`[💡 Brainstorming](conversation://<id>)`** as their 1-click jump into building!

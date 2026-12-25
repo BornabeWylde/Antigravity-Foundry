@@ -66,6 +66,7 @@ EXECUTABLE_EXACT_PATHS = {
     "standards/template/skills/art-direction/scripts/render-contact-sheet.py",
     "standards/template/skills/upgrade-project/scripts/inspect-project.py",
     "standards/template/skills/hub/scripts/conversations_ctl.py",
+    "standards/template/skills/hub/scripts/touchpoints_ctl.py",
 }
 RETIRED_ENGINE_PATHS = {
     ".agents/skills/manage/SKILL.md",
@@ -103,6 +104,8 @@ def _validate_github_url(url: str) -> None:
 
 
 def _is_executable_path(rel_posix: str) -> bool:
+    if "/audit_checks/" in f"/{rel_posix}" or "/mc_core/" in f"/{rel_posix}":
+        return False
     if rel_posix in EXECUTABLE_EXACT_PATHS:
         return True
     if rel_posix.startswith(EXECUTABLE_REL_PREFIXES) and rel_posix.endswith((".py", ".sh")):

@@ -89,10 +89,28 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
             "🛰️ Mission Control",
             "/hub",
             "Ideas.md",
-            "✅ Brainstorm — <ProjectName>",
+            "✅ Ideas YYYY-MM-DD: <Topic>",
             "very last line",
+            "<ProjectEmoji>",
+            "3-Room Strict Redirect Contract",
         ):
             self.assertIn(token, bs_txt, msg=f"Missing progressive lifecycle token in brainstorm: {token}")
+
+        pin_cmd_re = re.compile(r"\b(?:create|update)\b[^`\n]*\s--pin\b")
+        for label, txt in (
+            ("init", init_txt),
+            ("brainstorm", bs_txt),
+            ("mission-control", mc_txt),
+            ("meta", meta_txt),
+            ("hub", hub_txt),
+        ):
+            self.assertIsNone(pin_cmd_re.search(txt), msg=f"Stale --pin CLI flag in {label}")
+
+        for tok in ("hub_layer_builder", "invoke_subagent", "send_message", "<ProjectEmoji> <Project>: vX.Y.Z"):
+            self.assertIn(tok, hub_txt, msg=f"Missing Single-Chat Hub token in hub: {tok}")
+        self.assertIn("touchpoints_ctl.py", mc_txt)
+        self.assertIn("🛠️ Meta: Foundry vX.Y", meta_txt)
+        self.assertIn("Auto Pin: Off", init_txt)
 
         for label, txt in (("brainstorm", bs_txt), ("mission-control", mc_txt), ("hub", hub_txt), ("meta", meta_txt)):
             self.assertIn("NEVER", txt, msg=f"Missing Hard /meta Airlock in {label}")
@@ -255,11 +273,13 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["args"][0], "-3")
 
                     rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
-                    self.assertEqual(rendered_plugin["version"], "1.0.2")
+                    self.assertEqual(rendered_plugin["version"], "1.1.0")
+                    self.assertIn("Public ↔ Public", agents_txt)
+                    self.assertIn("zero cross-repo writes", agents_txt)
 
                     qs_txt = (foundry / "QUICKSTART.md").read_text(encoding="utf-8")
-                    for tab_tok in ("🏠 Overview", "📄 Plans", "📡 Live Radar", "🏥 Host & Standards"):
-                        self.assertIn(tab_tok, qs_txt, msg=f"Missing QUICKSTART 4-tab cockpit intro token: {tab_tok}")
+                    for tab_tok in ("🏠 Overview", "📄 Plans", "📡 Live Radar", "🏥 Host & Standards", "🧭 Guide & Commands"):
+                        self.assertIn(tab_tok, qs_txt, msg=f"Missing QUICKSTART 5-tab cockpit intro token: {tab_tok}")
 
     def test_honest_disclaimers_and_v1_defaults(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -301,10 +321,12 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertLess(gif_path.stat().st_size, 409600, msg="assets/foundry-tour.gif exceeds 400 KB budget")
 
         cfg_ex = json.loads((REPO_ROOT / "foundry.config.example.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg_ex.get("hub_title"), "Studio Hub")
         self.assertIs(cfg_ex.get("sidebar_dashboard_shortcut"), False)
         self.assertIn("_Legacy", cfg_ex.get("ignored_project_dirs", []))
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.0]", changelog)
         self.assertIn("## [1.0.2]", changelog)
         self.assertIn("## [1.0.1]", changelog)
         self.assertIn("Scaffold Output Exception", changelog)
@@ -313,7 +335,24 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.0.2")
+        self.assertEqual(ptmpl["version"], "1.1.0")
+
+        # Slice C public contracts: few-shot references, load_or_recover, and 4 native-first upgrades
+        self.assertTrue((AGENTS_DIR / "skills" / "init" / "references" / "few-shot-examples.md").is_file())
+        self.assertTrue((AGENTS_DIR / "skills" / "brainstorm" / "references" / "few-shot-examples.md").is_file())
+        rust_tmpl = (REPO_ROOT / "standards" / "template" / "skills" / "stack-rust-core" / "SKILL.md.tmpl").read_text(
+            encoding="utf-8"
+        )
+        web_tmpl = (REPO_ROOT / "standards" / "template" / "skills" / "stack-web-ts" / "SKILL.md.tmpl").read_text(
+            encoding="utf-8"
+        )
+        kick_tmpl = (REPO_ROOT / "standards" / "template" / "skills" / "kickoff" / "SKILL.md.tmpl").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("load_or_recover", rust_tmpl)
+        self.assertIn('TypeName="browser"', web_tmpl)
+        self.assertIn("a11y-debugging", web_tmpl)
+        self.assertIn('TypeName="research"', kick_tmpl)
 
     def test_v101_cockpit_and_storefront_contracts(self) -> None:
         import importlib.util
@@ -479,6 +518,10 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                 by_proj["SecretApp"]["ledgers"],
                 {"todo": "", "bugs": "", "friction": "", "debt": "", "handoff": ""},
             )
+            self.assertGreaterEqual(mc_mod.LEDGER_CHAR_CAP, 20000)
+            self.assertIn("guide", mc_mod.VALID_TABS)
+            self.assertEqual(snap["identity"]["hub_title"], "Studio Hub")
+            self.assertEqual(snap["identity"]["mode"], "foundry")
 
 
 if __name__ == "__main__":

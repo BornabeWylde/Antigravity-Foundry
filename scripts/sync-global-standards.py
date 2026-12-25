@@ -55,6 +55,13 @@ def _validate_source(src_dir: Path) -> tuple[dict[str, Any], int]:
         if opt_path.is_file():
             json.loads(opt_path.read_text(encoding="utf-8"))
 
+    mcp_dir = src_dir / "mcp"
+    if mcp_dir.is_dir():
+        for py_file in sorted(mcp_dir.rglob("*.py")):
+            if "__pycache__" in py_file.parts:
+                continue
+            compile(py_file.read_text(encoding="utf-8"), str(py_file), "exec")
+
     rule_bytes = len(agents_md_path.read_bytes())
     if rule_bytes > MAX_RULE_BYTES:
         raise ValueError(

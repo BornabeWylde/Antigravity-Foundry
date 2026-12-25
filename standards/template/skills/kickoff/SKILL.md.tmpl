@@ -21,7 +21,7 @@ Orient a fresh chat quickly and act as a proactive engineering partner—never j
    - Read `.agents/rules/agent.md` and `.agents/rules/architecture.md` (if present).
    - Read all 4 `.Development/` ledgers (`TODO.md`, `Bug-Ledger.md`, `Friction-Log.md`, `Technical-Debt.md`) if present.
    - Check for `.Development/03-Planning/HANDOFF.md` (and any active non-archived files in `03-Planning/` or `04-QA-Triage/`); read `HANDOFF.md` first if present.
-   - Run sandboxed read-only `git status -s` and `git log -5 --oneline`.
+   - Run sandboxed read-only `git status -s` and `git log -5 --oneline`. *(For large codebases or multi-file `Legacy-Lessons.md` / architecture surveys, delegate broad read-only recon to `invoke_subagent(TypeName="research", Model="flash")` rather than flooding main-chat context; keep quick 1–3 file lookups direct.)*
 
 2. **Evaluate All 5 Engineering Lenses:**
    1. **Stability & Unfinished WIP:** Active `.Development/03-Planning/HANDOFF.md` pause checkpoint, dirty working tree, open bugs in `Bug-Ledger.md`, or regressions.
@@ -35,4 +35,5 @@ Orient a fresh chat quickly and act as a proactive engineering partner—never j
    - **My Honest Recommendation:** Lead directly with the **1 smartest move** right now and *why* (default to resuming an active `HANDOFF.md` unless a higher-severity blocker overrides it).
    - **2–3 Smart Alternatives:** Compact table (`Lane | Why Consider It | Entry Skill / Mode`) mapping to `/new-feature`, `/triage`, `/audit`, `/review`, `/meta`, `/verify`, or open brainstorming/research.
    - **Model Check:** Only if the recommended lane involves heavy greenfield architecture, security/schema design, flagship art, or gnarly OS/multi-file bugs (and the session is not already on a higher-reasoning model), add a 1-line note recommending stepping up per `AGENTS.md`.
+   - **Smart Manual-Chat Onboarding *(1-Line Non-Mutating Offer)*:** Infer `<ProjectEmoji>` (from `.agents/rules/agent.md` `Emoji:` or archetype/stack fallback) and next target SemVer `v<next>` (from `TODO.md` / `CHANGELOG.md` / manifest / git tag, fallback `v0.1.0`). If this manually opened chat isn't titled `<ProjectEmoji> <Project>: v...` yet, offer **once** in 1 line to adopt & rename it **`<ProjectEmoji> <Project>: v<next>`** as the active unpinned Project Hub (`conversations_ctl.py update --current --title "<ProjectEmoji> <Project>: v<next>"` only if accepted — never `--pin`) or leave it as a scratch chat.
    - Stop and ask which lane the user wants to take.

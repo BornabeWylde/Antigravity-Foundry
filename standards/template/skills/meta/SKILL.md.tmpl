@@ -11,8 +11,8 @@ description: >-
 
 ## Step 0 — Hard Permanent Hub Airlock
 `/meta` is **NEVER** executed inside **`🎛️ Hub`**, **`💡 Brainstorming`**, or **`🛰️ Mission Control`**.
-- Check whether this conversation is a permanent pinned hub (via current chat context or `{{PYTHON_CMD}} -B "{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub/scripts/conversations_ctl.py" get --current --json` when `$ANTIGRAVITY_CONVERSATION_ID` is set; fail-open if offline/CLI).
-- If inside `🎛️ Hub` (or any permanent hub), **STOP** immediately (`0` governance edits): politely decline running `/meta` inside the permanent hub and offer to spawn a fresh disposable **`🛠️ Meta — <Topic>`** worker chat (`conversations_ctl.py create --current-project --title "🛠️ Meta — <Topic>" --model auto`, placing `/meta` alone on the **very last line** of its starter prompt).
+- Check whether this conversation is a permanent hub (via current chat context or `{{PYTHON_CMD}} -B "{{PLUGINS_DIR}}/{{STANDARDS_PLUGIN_NAME}}/skills/hub/scripts/conversations_ctl.py" get --current --json` when `$ANTIGRAVITY_CONVERSATION_ID` is set; fail-open if offline/CLI).
+- If inside `🎛️ Hub` (or any permanent hub), **STOP** immediately (`0` governance edits): politely decline running `/meta` inside the permanent hub and offer to spawn a fresh disposable **`🛠️ Meta (<Project>): <Scope>`** worker chat (e.g., `🛠️ Meta (<Project>): vX.Y.Z Upgrade`; `conversations_ctl.py create --current-project --title "🛠️ Meta (<Project>): <Scope>" --model auto`, placing `/meta` alone on the **very last line** of its starter prompt).
 
 ## Purpose
 Review, edit, or optimize **project-specific** workspace governance files (`.agents/rules/<domain>.md`, `agent.md` project fields, `WORKSPACE OVERRIDE` or custom skills, additive hooks, `.vscode/`, `.gitignore`, `.editorconfig`) that Foundry does not manage globally.

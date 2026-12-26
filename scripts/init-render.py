@@ -35,28 +35,22 @@ from foundry_lib import (
 )
 
 STRUCTURED_GUARDRAILS = (
-    "- **Strict `/approve` Stop-Gate & Standalone Slash-Command Rule:** Do NOT create, edit, or delete product code "
+    "- **Strict `/approve` Stop-Gate & Standalone Slash-Command Rule:** Never create, edit, or delete product code "
     "or governance files from plain-text replies (\"yes\", \"looks good\", questions). Slash commands (`/approve`, "
-    "`/meta`, `/wrapup`, etc.) ONLY execute when triggered via Antigravity's slash-command pill (`<SKILL>`), clicked "
-    "via **Proceed** on a Plan Artifact, or placed **alone on their own standalone line** with clear execution intent—"
-    "never when mentioned inside a conversational sentence or question. *(Pre-`/approve` turns run read-only checks, "
-    "update `.Development/`, or write `implementation_plan_{slug}.md` and **STOP**.)*\n"
-    "- **Governance Lock (`/meta`):** Workspace governance files (`.agents/`, `.vscode/`, root configs) "
-    "stay locked during normal feature work. `/meta` enters review/proposal mode only; edits still require "
-    "`/approve` or **Proceed**.\n"
-    "- **Scale Gate:** For changes touching ≥ 3 files or new systems, write a uniquely named "
-    "`implementation_plan_{slug}.md` artifact with `RequestFeedback: true` (never overwrite an approved plan URI).\n"
-    "- **Agent-Managed Desk Exception (`.Development/`):** Ledger status, bug, debt, friction, and archive "
-    "maintenance is automatic without `/approve`; net-new brainstorm or `/review` ideas are parked in "
-    "`TODO.md` only when chosen by the user."
+    "`/meta`, `/wrapup`, etc.) ONLY execute via `<SKILL>` pill, **Proceed** on a Plan Artifact, or placed "
+    "**alone on their own standalone line** with clear intent—never inside prose/questions. *(Pre-`/approve` runs read-only "
+    "checks, updates `.Development/`, or writes `implementation_plan_{slug}.md` with `RequestFeedback: true` — "
+    "preserving prior URIs — and **STOPs**.)*\n"
+    "- **Governance Lock (`/meta`) & Desk Exception:** Lock `.agents/`, `.vscode/`, and root configs during feature "
+    "work (`/meta` proposes only; edits require `/approve`/`Proceed`). For `≥ 3` files or new systems, write "
+    "`implementation_plan_{slug}.md`. `.Development/` ledgers/archives auto-update (net-new ideas enter `TODO.md` "
+    "only when chosen)."
 )
 
 VIBE_GUARDRAILS = (
-    "- **Fast / Vibe Mode:** Safety hooks (`dangerous-git.py`, `scan-secrets-edit.py`) stay active at all "
-    "times, and large or multi-file changes (≥ 3 files / new systems) still get a Plan Artifact "
-    "(`implementation_plan_{slug}.md`). Small, clear tweaks may proceed without requiring `/approve`.\n"
-    "- **Desk Exception (`.Development/`):** Agent-managed ledgers and subfolders stay up to date "
-    "automatically."
+    "- **Fast / Vibe Mode:** Safety hooks (`dangerous-git.py`, `scan-secrets-edit.py`) stay active, and `≥ 3`-file "
+    "or new-system changes still get `implementation_plan_{slug}.md`. Small, clear tweaks proceed without `/approve`; "
+    "`.Development/` ledgers auto-update."
 )
 
 EXPERIENCE_LEVEL_LABELS: dict[str, str] = {
@@ -68,9 +62,8 @@ EXPERIENCE_LEVEL_LABELS: dict[str, str] = {
 EXPERIENCE_MODE_BLOCKS: dict[str, str] = {
     "guided": (
         "- **Coaching Style (`New to Coding / Guided`):** Explain technical terms, flags, and commands in plain "
-        "English without jargon walls. Recommend beginner-friendly stacks and simple defaults, walk one small "
-        "step at a time, and treat advanced extras (like property testing or formal verification) as optional "
-        "until the user asks."
+        "English without jargon walls. Recommend beginner-friendly stacks/defaults, move one small step at a time, "
+        "and keep advanced extras (property testing, formal verification) optional until asked."
     ),
     "intermediate": (
         "- **Coaching Style (`Intermediate Builder`):** Give clear, concise *why* notes for key commands, "
@@ -599,7 +592,7 @@ def apply_init(foundry_root: Path, answers: dict[str, Any], do_install: bool = T
     plugin_tmpl = json.loads((tmpl_dir / "plugin.json.tmpl").read_text(encoding="utf-8"))
     plugin_tmpl["name"] = plugin_name
     plugin_tmpl["displayName"] = f"{studio_name} Standards"
-    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.5")
+    plugin_tmpl["version"] = str(plugin_tmpl.get("version") or "1.1.6")
     plugin_tmpl["description"] = (
         f"Global operating rules, host truth, craftsmanship pillars, ecosystem matrix, 4 root lifecycle hooks, 5-tab {hub_title} MCP App, and studio/workflow/stack skills for {studio_name}."
     )

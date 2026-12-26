@@ -15,11 +15,14 @@ Run the active project's **3-Tier Developer Quality Gate** inside Standard Sandb
 
 ## Execution Steps
 1. **Stage Declaration:** State `[Stage: Verify | Mode: quality-gate]`. Read `.agents/rules/agent.md` (`Verify`, `Diagnostics`, `License`).
-2. **Tier 1 — Sandboxed Compiler, Linter, Test & Pillar F Gate:**
-   - Run formatter check, strict compiler/linter/typechecker, and unit/property tests in the sandbox.
-   - Confirm Pillar F hygiene (boundary contracts, canonical file order, zero dead code or undocumented suppressions) and **Pre-Public Privacy & Portability Check** (no personal usernames, personal hostnames, local machine paths, secrets, or single-distro assumptions in tracked files).
-3. **Tier 2 — Headless Smoke, Browser QA & Zero-Leak `--diagnostics` Proof:**
-   - Verify subsystem `INFO`/`WARN`/`ERROR` lifecycle logging and run headless read-only `--diagnostics` / `/diag` (when implemented) to confirm `0` unredacted sensitive tokens and intact `last-crash.log` handling.
+2. **Tier 1 — Sandboxed Compiler, Linter, Behavioral Tests & Pillar F Gate:**
+   - Run formatter check, strict compiler/linter/typechecker, and unit/property tests in the sandbox — requiring **OS-boundary & behavioral contract tests** over real state transitions and I/O contracts (non-blocking `O_NONBLOCK` drain loops, arm/disarm grab release, device-capability filtering, protocol framing) beyond isolated pure helpers.
+   - Confirm Pillar F hygiene (boundary contracts, canonical order, zero dead code or undocumented suppressions) and **Pre-Public Privacy & Portability Check** (no personal usernames, hostnames, local paths, secrets, or single-distro assumptions in tracked files).
+3. **Tier 2 — Headless Smoke, Logger Wiring, Browser QA & Zero-Leak `--diagnostics` Proof:**
+   - **Real Logger Wiring Check:** Inspect modified runtime modules for raw `eprintln!`/`println!`/`console.log` bypassing the rotating logger on lifecycle events (`start`, `grab`, `error`, `shutdown`); run headless read-only `--diagnostics`/`/diag` (when implemented) to confirm `0` unredacted leaks and intact `last-crash.log` handling.
    - For web/PWA projects (`stack-web-ts`) with a running local dev/preview server, verify live UI flows via **`invoke_subagent(TypeName="browser", Model="flash")`** and Chrome DevTools MCP skills (**`a11y-debugging`**, **`debug-optimize-lcp`**, **`chrome-devtools`** when installed) rather than `curl` scraping.
-4. **Tier 3 — One-Case-Per-Turn Manual QA (GUI / Hardware / Host Changes Only):**
+4. **Pre-Live Safety Gates & Tier 3 Manual QA (GUI / Hardware / Host Changes Only):**
+   - **Pre-Install Adversarial Gate:** Before first live host install of daemons, input/hardware tools, shell extensions, or DB/auth layers, require a read-only Pass 4 + Pass 5 `/audit` on a higher-reasoning model tier (blocking I/O, fd flags, grab/ungrab lifecycle, error paths, teardown — not `hub_layer_builder` self-tests alone).
+   - **Re-Forge Parity Diff:** When `Legacy-Lessons.md` exists, diff critical OS/protocol invariants (`O_NONBLOCK`, capability filters, IPC/audio/compositor contracts, teardown) read-only against `_Legacy/<App>` (or legacy source dir) before live testing.
+   - **Input (`EVIOCGRAB`)/HID/Display Daemon Safety Rail:** Verify an independent-thread deadman/autorelease watchdog (never inside the event loop), run `env <APP>_AUTORELEASE_SECS=10 <bin> ...` before `systemctl --user enable --now`, and print a 1-line keyboard Recovery Command above the test command.
    - Never launch blocking interactive GUI windows in headless commands; present **strictly 1 manual test case per turn** (`Prerequisites`, `Trigger`, `PASS`, `FAIL`) and wait for `Pass` / `Fail` / `Skip`.

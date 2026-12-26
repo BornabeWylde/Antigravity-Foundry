@@ -8,85 +8,69 @@ description: >-
 
 # 🎨 {{STUDIO_NAME}} — Visual, UX & Game-Feel Standard
 
-> **Core Philosophy:** **One Shared Visual DNA + Native Platform Clothes.**  
-> Every app should feel immediately recognizable as part of the same calm, crafted studio—while feeling 100% native to the user's operating system and never like an AI-generated web template or ported phone app.
+> **Core Philosophy:** **One Shared Visual DNA + Native Platform Clothes.** Every app feels calm, crafted, and 100% native to the user's OS — never an AI web template or ported phone app.
 
-> **Interactive Mockup Checkpoint (`generative_ui` — On-Demand Only Side Panel):** Never force-open the Side Panel unprompted in any chat. Before approving any new screen, dialog, preferences layout, or user-facing flow, prototype an interactive HTML mockup via `generative_ui`: render compact mockups (`<= 450px`) **inline** (`<agent-embed>`), and write richer/multi-tab or dialog mockups as **click-to-open reusable standalone `.html` artifact cards** updated in place via `edit_file` (so the user peeks on click and closes with `Ctrl+Shift+B`) to review layout, button hierarchy, tooltips, and Light/Dark states before writing UI code.
+> **Interactive Mockups (`generative_ui` — On-Demand Only Side Panel):** Never force-open the Side Panel unprompted. Before approving any new screen, dialog, or prefs layout, prototype via `generative_ui`: compact (`<= 450px`) **inline** (`<agent-embed>`), richer/multi-tab as **click-to-open reusable `.html` artifact cards** updated via `edit_file` (close with `Ctrl+Shift+B`) to verify hierarchy, tooltips, and Light/Dark states first.
 
 ---
 
-## 🧭 Platform Shell Matrix (Keep Core Assets OS-Agnostic)
-
-Keep **design tokens, spacing rhythm, shortcuts, empty-state copy, and SVG art** OS-agnostic so expanding to new platforms never requires a redesign. Let the thin UI shell wear native controls:
+## 🧭 Platform Shell Matrix *(Keep Tokens, Shortcuts, Copy & SVGs OS-Agnostic)*
 
 | Surface / Target | Native Design Language | Key Guardrail |
 | :--- | :--- | :--- |
-| **Linux Desktop** | **GTK4 / Libadwaita (GNOME HIG)** or **Qt / Kirigami** | Respect Freedesktop dark/light & accent portals (`@accent_bg_color`), user window-button layout, and narrow tiling-WM splits. |
-| **Windows Desktop** | **Fluent Design / WinUI** | Follow native title bars, system accent/dark mode, and desktop click density. |
-| **macOS Desktop** | **Apple Human Interface Guidelines** | Respect native menu bar, `Cmd` shortcuts, vibrancy, and standard window chrome. |
-| **Web / Mobile PWA / Android** | **Material 3 (M3 Expressive)** | Use M3 tonal surfaces, dynamic color tokens, expressive shapes, and touch-friendly targets. |
-| **Desktop & Casual Games** | **Diegetic / Cohesive Game UI** | Prioritize instant clarity, tactile feedback ("juice"), scalable HUDs, and `Esc` pause/close. |
-| **Chat Bots & CLIs** | **Native Platform Cards / Structured Output** | Clean sections, semantic accent bars, concise copy, and readable tables. |
+| **Linux Desktop** | **GTK4 / Libadwaita (GNOME HIG)** or **Qt / Kirigami** | Respect Freedesktop light/dark & accent (`@accent_bg_color`), window-button layout, and narrow tiling splits. |
+| **Windows Desktop** | **Fluent Design / WinUI** | Native title bars, system accent/dark mode, desktop click density. |
+| **macOS Desktop** | **Apple Human Interface Guidelines** | Native menu bar, `Cmd` shortcuts, vibrancy, standard window chrome. |
+| **Web / Mobile PWA / Android** | **Material 3 (M3 Expressive)** | M3 tonal surfaces, dynamic color tokens, expressive shapes, touch targets. |
+| **Desktop & Casual Games** | **Diegetic / Cohesive Game UI** | Instant clarity, tactile feedback ("juice"), scalable HUDs, `Esc` pause/close. |
+| **Chat Bots & CLIs** | **Native Platform Cards / Structured Output** | Clean sections, semantic accent bars, concise copy, readable tables. |
 
 ---
 
 ## 🧱 The 10 Universal Design & UX Pillars
 
 ### 1. Precision Controls & Strict Button Tiers (Ban AI "Pill Spam")
-- **Kill oversized pills:** Reserve `.pill` / `rounded-full` buttons strictly for **empty-state hero CTAs**, **onboarding**, or a **single main "Play" button**. Never use `.pill` in toolbars, header bars, lists, or dialogs.
-- **Desktop sizing:** Use compact `6–8px` radius controls tuned for mouse precision—never bloated mobile touch padding ("cactus padding") on desktop monitors.
-- **3 strict tiers:**
-  1. **Primary (`suggested-action` / solid accent):** **Max 1 per view.** No loud rainbow/purple-cyan gradients.
-  2. **Secondary:** Standard surface or subtle-border button.
-  3. **Tertiary / Flat:** Borderless icon or text button with crisp hover tint (toolbars, inline row actions).
-  - *Destructive:* Muted red text/outline by default; reserve solid red strictly for irreversible final-confirmation buttons.
+- Reserve `.pill` / `rounded-full` strictly for **empty-state hero CTAs**, **onboarding**, or a **single main "Play" button** — never in toolbars, header bars, lists, or dialogs.
+- Use compact `6–8px` desktop radii tuned for mouse precision (no bloated mobile padding).
+- **3 strict tiers:** (1) **Primary (`suggested-action`):** max 1 per view, zero rainbow/purple-cyan gradients; (2) **Secondary:** standard surface/subtle border; (3) **Tertiary / Flat:** borderless icon/text with crisp hover tint. *Destructive:* muted red text/outline by default; solid red only on irreversible final confirm.
 
 ### 2. Fresh Tonal Layering & Live System Accent (Zero Hardcoded Hexes)
 - Never hardcode light/dark grays or random hex backgrounds in app chrome.
-- Build visual freshness through **semantic tonal surface layers**: **Canvas → Sidebar / Panel → Elevated Card → Subtle `1px` hairline divider**, paired with the **live OS accent color** and crisp text contrast (high-contrast primary text + muted secondary metadata).
-- Guarantee **WCAG AA contrast** in both Light and Dark themes.
+- Layer **semantic tonal surfaces** (**Canvas → Sidebar/Panel → Elevated Card → `1px` hairline divider**) with the **live OS accent** and **WCAG AA contrast** in both Light and Dark themes.
 
 ### 3. Clean Multi-Pane Rhythm (Zero Card-in-Card Walls)
-- Structure workspaces with **multi-pane layouts** (fixed/collapsible sidebar + main workspace + optional collapsible inspector) and **grouped/boxed lists** for settings.
-- **Ban nested floating cards** (cards inside cards) and heavy drop shadows.
-- Anchor spacing to a consistent **4px / 8px grid**; communicate hierarchy primarily through **font weight, opacity, and alignment** rather than huge font-size jumps.
+- Use **multi-pane layouts** (collapsible sidebar + main workspace + optional inspector) and **grouped/boxed lists** for settings. **Ban nested floating cards** and heavy drop shadows.
+- Anchor spacing to a **4px / 8px grid**; drive hierarchy via **font weight, opacity, and alignment**.
 
 ### 4. Vector-First Artwork, Icons & Color-Blind Safety
-- **Vector-first:** Use crisp scalable SVGs everywhere (never blurry PNGs on 4K/HiDPI). Use **symbolic icons** in toolbars/menus and **crafted SVGs** (or Tier 2 `image-generator` illustrations/textures for games) in app icons, empty states, and game worlds.
-- **Load `art-direction` for asset creation:** Before creating, reforging, or polishing any SVG icon, illustration, game piece, or `image-generator` asset, read **`art-direction`** for your chosen visual style, Tiered SVG vs. Image Generator + Style Anchor policy, and closed-loop `render-contact-sheet.py` visual critique.
-- **Color-blind safe:** Never rely on color alone (red vs. green) to communicate state—always pair color with an **icon, shape, or short label**.
+- **Vector-first:** Crisp scalable SVGs everywhere (symbolic in toolbars/menus; crafted SVGs or Tier 2 `image-generator` art for app icons/empty states/games). Load **`art-direction`** before creating or polishing SVGs, icons, game pieces, or `image-generator` assets (includes `render-contact-sheet.py` critique).
+- **Color-blind safe:** Never communicate state by color alone — pair with an **icon, shape, or short label**.
 
 ### 5. Instant, Searchable Preferences & Progressive Disclosure
-- **Instant-apply:** Preferences persist immediately on change—never force an "Apply / Save Changes" button unless a service restart is genuinely required.
-- **Search threshold:** Any preferences window with **10+ options MUST include a search bar**.
-- **Progressive disclosure, never neutering:** Keep the default view calm and immediately usable; place power-user knobs inside clean expandable rows or an `Advanced` group instead of dumping 30 toggles on screen 1 or deleting useful options.
+- **Instant-apply** settings on change (skip "Apply/Save" unless a service restart is required). Any prefs window with **10+ options MUST include search**.
+- Keep defaults calm and usable; tuck power-user knobs in expandable rows or an `Advanced` group.
 
 ### 6. Toasts + Undo Over Modal Confirmation Nags
-- **Default to reversible flow:** For reversible actions (delete item, archive, clear, reset), execute immediately and show a **5–8s Toast with `[Undo]`** (`Ctrl/Cmd+Z`).
-- **Reserve confirmation dialogs strictly for irreversible actions**, and always label buttons with the exact verb (**`Delete Profile`** / **`Cancel`** — never vague `OK` / `Yes`).
+- Execute reversible actions immediately with a **5–8s Toast + `[Undo]`** (`Ctrl/Cmd+Z`).
+- Reserve confirmation dialogs strictly for irreversible actions with exact verbs (**`Delete Profile`** / **`Cancel`**, never `OK`/`Yes`).
 
 ### 7. Universal Desktop Ergonomics & Keyboard-First Flow
-- **Mandatory shortcuts:** `Esc` closes every modal/popover/overlay (and pauses games); `Ctrl/Cmd+,` opens Preferences; `Ctrl/Cmd+?` (or `F1`) opens Keyboard Shortcuts; `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` for undo/redo wherever state is edited.
-- **Zero mystery icons:** Every icon-only button must have an immediate, plain-English **tooltip** (including its shortcut when one exists) and an accessible label.
+- **Mandatory shortcuts:** `Esc` closes overlays (and pauses games); `Ctrl/Cmd+,` Preferences; `Ctrl/Cmd+?`/`F1` Keyboard Shortcuts; `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` undo/redo.
+- **Zero mystery icons:** Every icon-only button needs a plain-English **tooltip** (with shortcut) and accessible label. Never hardcode wide min-widths that break tiling splits.
 - **UI Copy & Casing Standard:**
-  - **Title Case:** App names, window/dialog headers, button labels, menu items, section headers, and crisp 2–4 word row subtitles (`Support, Feedback & Updates`, `Source Code & Releases`, `Bug Reports & Feature Requests`, `Project Homepage`).
-  - **Sentence case:** Full sentences, multi-word descriptions, banners, toasts, tooltips, empty states, and Legal paragraphs.
-- **Tiling & small-screen friendly:** Never hardcode giant minimum window widths that break half-screen splits or tiling window managers.
+  - **Title Case:** App names, window/dialog headers, button labels, menu items, section headers, and 2–4 word row subtitles (`Support, Feedback & Updates`, `Source Code & Releases`, `Bug Reports & Feature Requests`, `Project Homepage`).
+  - **Sentence case:** Full sentences, descriptions, banners, toasts, tooltips, empty states, and Legal paragraphs.
 
 ### 8. Intentional 4-State Screens & Welcoming Empty States
-Every view must explicitly design all **4 states**:
-1. **Empty:** Never print bare *"No data found."* Include **1 clean SVG icon/illustration + 1 friendly line explaining why + 1 immediate CTA button** (with shortcut hint).
-2. **Loading:** Sub-100ms feedback via subtle skeleton or spinner; never block the UI thread.
-3. **Active / Populated:** Scannable hierarchy, crisp hover/focus/selected states.
-4. **Error:** Plain-English explanation of what failed + actionable **Retry** and **Copy / Save Diagnostics** action (Pillar B).
+Design all **4 states** explicitly: (1) **Empty:** 1 SVG + 1 friendly reason + 1 CTA (never bare *"No data found"*); (2) **Loading:** sub-100ms non-blocking skeleton/spinner; (3) **Active:** scannable hierarchy + hover/focus/selected states; (4) **Error:** plain-English cause + **Retry** + **Copy / Save Diagnostics** (Pillar B).
 
 ### 9. Motion Budget & Earned "Juice"
-- **Utility Apps (Calm & Silent):** Keep micro-interactions fast and crisp (**`100–200ms` critically-damped**, zero bounce; `"Copied ✓"` morphs; **`200–250ms`** view/panel transitions; **100% silent**). Avoid idle, bouncy, or looping animations that cause eye fatigue.
-- **Games & Playful Surfaces:** Earn delight with **`dt`-independent spring physics**, drag lift/velocity tilt/growing contact shadows, staggered `30–50ms` cascades, crisp geometric particle bursts, and **optional subtle game sound effects** (with an obvious 1-click **Mute** toggle). Always teach via **"show, don't tell" silent tutorials**. See **`art-direction`** for full motion & keyframe-strip verification rules.
-- **Mandatory Reduced Motion:** Always honor OS reduced-motion settings (`prefers-reduced-motion` / OS animation toggle)—replace slides, zooms, and bounces with instant swaps or gentle opacity fades.
+- **Utility Apps (Calm & Silent):** **`100–200ms` critically-damped** micro-interactions (zero bounce; `"Copied ✓"` morphs), **`200–250ms`** view transitions, **100% silent**, zero idle/looping animations.
+- **Games & Playful Surfaces:** **`dt`-independent spring physics**, drag lift/tilt/contact shadows, `30–50ms` cascades, crisp geometric particles, optional game SFX with 1-click **Mute**, and **"show, don't tell" silent tutorials** (see **`art-direction`**).
+- **Reduced Motion:** Always honor `prefers-reduced-motion` / OS animation toggle (instant swaps or gentle opacity fades).
 
 ### 10. Anti-AI-Slop Pre-Ship Visual Audit Checklist
-Before marking any UI or polish pass done, verify all 8:
+Verify all 8 before marking UI work done:
 - [ ] Zero stray `.pill` buttons in toolbars, lists, or dialogs; max 1 Primary accent button per view.
 - [ ] Zero hardcoded light/dark background hexes; looks crisp in **both** Light and Dark modes.
 - [ ] Zero card-in-card walls or unnecessary heavy drop shadows.

@@ -4,6 +4,23 @@ All notable changes to **Antigravity-Foundry** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.6] - 2026-12-25
+
+### Added
+- **Locked 7 Studio Engineering Principles (`AGENTS.md.tmpl`, `agent.md`, `archetype-standards.md`, `templates/common/rules/`):** Anchored every forged workspace and Foundry itself around the 7 canonical principles — (1) Modularity (Thin Core, Swappable Adapters), (2) Optimized, Efficient, Organized Code, (3) Fail-Safe by Default, (4) Verifiable Before Live, (5) Zero-Leak Privacy & Honest Diagnostics, (6) Native Craft & Portability, and (7) Single Source of Truth (Zero Drift) — at negative net token growth.
+- **Hardware / Input Daemon Safety-Rail Standard (`stack-rust-core`, `/build-install`, `/verify`, `archetypes/rust-*`):** Requires any daemon grabbing OS input (`EVIOCGRAB`), HID, or display state to ship an independent-thread deadman/autorelease watchdog (never inside a potentially blocking event loop), pass a bounded foreground test (`env <APP>_AUTORELEASE_SECS=10 <bin> ...`) before enabling persistent services (`systemctl --user enable --now`), and print a 1-line keyboard Recovery Command directly above the test command.
+- **Mandatory Pre-Install Adversarial Gate (`/hub`, `/build-install`, `/verify`):** Requires a read-only adversarial Pass 4 + Pass 5 `/audit` on a higher-reasoning model tier (checking blocking I/O, fd flags, grab/ungrab lifecycle, error paths, and resource teardown) before the first live host install of any daemon, input/hardware tool, shell extension, or DB/auth boundary layer rather than relying solely on `hub_layer_builder`'s self-run tests.
+- **OS-Boundary & Behavioral Contract Tests (`/verify`, `stack-rust-core`, `stack-gnome-gjs`, `stack-web-ts`):** Upgraded Tier 1 verification and stack standards to require behavioral contract tests over real state transitions and I/O contracts (non-blocking `O_NONBLOCK` drain loops, arm/disarm grab release, device-capability filtering, protocol framing, teardown symmetry, schema/auth/storage recovery) beyond isolated pure helpers.
+- **Clean-Room Re-Forge OS/Protocol Parity Diff (`/newproject`, `reforge-and-unknown-stacks.md`, `/hub`, `/verify`):** Requires a read-only parity diff comparing critical OS/kernel/protocol invariants (`O_NONBLOCK`, device capability filters, IPC/audio/compositor contracts, teardown) against `_Legacy/<App>` before live testing any Re-Forge OS/protocol layer.
+
+### Changed
+- **Tier 2 Real Logger Wiring Check (`/verify`):** Inspects modified runtime modules for raw `eprintln!`/`println!`/`console.log` bypassing the rotating logger on lifecycle events (`start`, `grab`, `error`, `shutdown`) so diagnostic logs never go silently blank.
+- **Project-Scoped Meta Upgrade Chat Naming (`/hub`, `/upgrade-project`, `/meta`, `/mission-control`, `worker-brief-and-examples.md`):** Standardized disposable project-local Meta worker titles to **`🛠️ Meta (<Project>): <Scope>`** (e.g., `🛠️ Meta (<Project>): vX.Y.Z Upgrade`, completing to `✅ Meta (<Project>): vX.Y.Z Upgrade`) so project-local upgrades are never confused with Foundry's `🛠️ Meta: Foundry vX.Y` Hub.
+- **Zero-Net-Token-Growth Full-Foundry Tightening:** Reclaimed dead prose and cross-skill duplication across `AGENTS.md.tmpl`, `init-render.py`, Foundry `agent.md` (restoring Windows CRLF headroom under `3,500 B`), `archetype-standards.md`, and near-cap skills (`hub`, `brainstorm`, `mission-control`, `ui-ux`) at strictly negative net byte growth with zero loss of features, safety, or visual warmth.
+
+### Fixed
+- **Stale Topology Labels & Hash-Safe Legacy Pruning:** Updated stale `*(pinned)*` / `*(disposable)*` HQ labels in `registry/ecosystem.md`, updated `conversations_ctl.py` `--force` help text, appended the prior `templates/common/skills/meta/SKILL.md` SHA-256 to `LEGACY_CANONICAL_SKILL_HASHES` in `inspect-project.py` so older repos still prune cleanly, and tightened `mc_core/ledgers.py` `<details>` tag parsing.
+
 ## [1.1.5] - 2026-12-25
 
 ### Added

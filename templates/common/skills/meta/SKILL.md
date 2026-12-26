@@ -9,7 +9,7 @@ description: >-
 
 ## Step 0 — Hard Permanent Hub Airlock
 `/meta` is **NEVER** executed inside **`🎛️ Hub`**, **`💡 Brainstorming`**, or **`🛰️ Mission Control`**.
-- If running inside a permanent pinned hub, **STOP** immediately (`0` governance edits), politely decline in-place edits, and offer to spawn a fresh disposable **`🛠️ Meta — <Topic>`** worker chat (with `/meta` alone on the **very last line** of its starter prompt).
+- If running inside a permanent hub, **STOP** immediately (`0` governance edits), politely decline in-place edits, and offer to spawn a fresh disposable **`🛠️ Meta (<Project>): <Scope>`** worker chat (e.g., `🛠️ Meta (<Project>): vX.Y.Z Upgrade`, with `/meta` alone on the **very last line** of its starter prompt).
 
 ## Purpose
 Review, edit, or optimize project-local workspace governance files (`.agents/`, `.vscode/`, `.cargo/`, `.gitignore`, `.editorconfig`) that Foundry does not manage globally.

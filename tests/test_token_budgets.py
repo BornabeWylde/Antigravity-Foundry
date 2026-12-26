@@ -287,7 +287,10 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
                         self.assertEqual(srv["args"][0], "-3")
 
                     rendered_plugin = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
-                    self.assertEqual(rendered_plugin["version"], "1.1.5")
+                    self.assertEqual(rendered_plugin["version"], "1.1.6")
+                    self.assertIn("7 Studio Engineering Principles", agents_txt)
+                    self.assertIn("Fail-Safe by Default", agents_txt)
+                    self.assertIn("Verifiable Before Live", agents_txt)
                     self.assertIn("One-Decision-Per-Turn", agents_txt)
                     self.assertIn("Zero Skips (Consider Every Thought)", agents_txt)
                     self.assertIn("Focus Anchor & Anti-Drift Brake", agents_txt)
@@ -367,6 +370,7 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("bierner.markdown-preview-github-styles", pub_foundry_lib.UNIVERSAL_VSCODE_EXTENSIONS)
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.6]", changelog)
         self.assertIn("## [1.1.5]", changelog)
         self.assertIn("## [1.1.4]", changelog)
         self.assertIn("## [1.1.3]", changelog)
@@ -381,7 +385,25 @@ class TestPhase7TokenBudgetsAndContracts(unittest.TestCase):
         self.assertNotIn("## [0.1.", changelog)
 
         ptmpl = json.loads((REPO_ROOT / "standards" / "template" / "plugin.json.tmpl").read_text(encoding="utf-8"))
-        self.assertEqual(ptmpl["version"], "1.1.5")
+        self.assertEqual(ptmpl["version"], "1.1.6")
+
+        # v1.1.6 public safety-rail & clarity-polish contracts
+        for rel in (
+            "standards/template/skills/stack-rust-core/SKILL.md.tmpl",
+            "standards/template/skills/build-install/SKILL.md.tmpl",
+            "standards/template/skills/verify/SKILL.md.tmpl",
+        ):
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn("EVIOCGRAB", txt)
+            self.assertIn("_AUTORELEASE_SECS=10", txt)
+            self.assertIn("Recovery Command", txt)
+            self.assertNotIn("tlog", txt)
+        self.assertIn("Pass 4 + Pass 5 `/audit`", hub_tmpl)
+        self.assertIn("🛠️ Meta (<Project>):", hub_tmpl)
+        up_tmpl = (REPO_ROOT / "standards" / "template" / "skills" / "upgrade-project" / "SKILL.md.tmpl").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("🛠️ Meta (<Project>): vX.Y.Z Upgrade", up_tmpl)
 
         # Slice C public contracts: few-shot references, load_or_recover, and 4 native-first upgrades
         self.assertTrue((AGENTS_DIR / "skills" / "init" / "references" / "few-shot-examples.md").is_file())

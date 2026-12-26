@@ -15,7 +15,7 @@ Shall we scope **Layer 2** right here in this Hub?
 *(After Layer `N` verifies & Desk v2 ledgers sync, close with a crisp 1-line check-in — e.g. `Layer 1 is ✅ — reply "Start Layer 2" when ready.` — never a self-copy-paste prompt or stale standalone-Startup-chat rename notice.)*
 
 ## 2. Canonical 4-Block Worker / Subagent Brief Template
-Use for `hub_layer_builder` subagents (omit trailing `/command`), disposable `🛠️ Meta: <Scope>` sidebar chats, and `"check <Project>"` copy-paste prompts (place the executable `/command` **alone on the very last line** ONLY when intending to invoke that skill; for proposal-only or conversational follow-ups, use plain English like "hold for approval" so pasting never auto-triggers a skill pill):
+Use for `hub_layer_builder` subagents (omit trailing `/command`), disposable `🛠️ Meta (<Project>): <Scope>` sidebar chats (e.g., `🛠️ Meta (<Project>): vX.Y.Z Upgrade`), and `"check <Project>"` copy-paste prompts (place the executable `/command` **alone on the very last line** ONLY when intending to invoke that skill; for proposal-only or conversational follow-ups, use plain English like "hold for approval" so pasting never auto-triggers a skill pill):
 
 ```text
 Goal: <1-2 sentence vertical-layer objective and user-visible outcome>.

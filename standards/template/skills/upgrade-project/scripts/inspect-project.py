@@ -26,6 +26,7 @@ LEGACY_CANONICAL_SKILL_HASHES: dict[str, frozenset[str]] = {
         {
             "4019d8a8c3a5aaa9ff5441463fe874c3ca7898472f41d4346fba33121b2769e8",
             "702aa3d4e89a5d0f535b81698aaf3defb3521fa401554fa3eb8119e1f26768d4",
+            "2f5a629cbd2a529f7f8cff2d0798d669c66f212f679eaeaa9ea1ccfd28438286",
         }
     ),
 }

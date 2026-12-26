@@ -112,11 +112,12 @@ def parse_todo_roadmap(todo_path: Path) -> dict[str, Any]:
             continue
 
         if section == "done":
-            if "<details" in low:
+            stripped_low = stripped.lower()
+            if stripped_low.startswith("<details"):
                 in_done_details = True
                 seen_archive_sep = False
                 continue
-            if "</details>" in low:
+            if stripped_low.startswith("</details"):
                 in_done_details = False
                 seen_archive_sep = False
                 continue

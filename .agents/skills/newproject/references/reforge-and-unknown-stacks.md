@@ -9,7 +9,8 @@ Reference sub-guide for [newproject](../SKILL.md) (Beats 2 & 4). Load when runni
   2. **Hard-Won OS/Hardware/Protocol Truths:** Extract OS, driver, protocol, and config/CLI schemas worth preserving.
   3. **Clean-Room Elevation Plan:** Rebuild from scratch (zero spaghetti copy-paste) with stronger pure-core/adapter architecture, visual polish (`Visual-Brand.md` when present, `ui-ux`, `art-direction`), solidified menus/UX hierarchy, reusable pure assets (verified provenance), and shared diagnostics (`<studio_slug>-kit-<lang>` / Pillars B & D).
   4. **Explicitly Retired Debt:** Document anti-patterns to **retire** rather than repeat.
-- **Beat 4 Output:** Write `.Development/01-References/Legacy-Lessons.md` inside `<projects_root>/<Name>` (including the Feature Parity Checklist + Keep vs. Retire table) and instruct the Layer 1 Startup Prompt to read `Legacy-Lessons.md` FIRST.
+  5. **Mandatory Pre-Live OS/Protocol Parity Diff:** Before live testing any Re-Forge OS/protocol layer, require a read-only parity diff comparing critical OS/kernel/protocol invariants (`O_NONBLOCK`, device capability filters, IPC/D-Bus/audio/compositor/driver contracts, and teardown) against `<projects_root>/_Legacy/<App>` (or legacy source dir) so working host truths are never silently dropped.
+- **Beat 4 Output:** Write `.Development/01-References/Legacy-Lessons.md` inside `<projects_root>/<Name>` (including the Feature Parity Checklist, Keep vs. Retire table, and the Pre-Live OS/Protocol Parity Diff gate) and instruct the Layer 1 Startup Prompt to read `Legacy-Lessons.md` FIRST.
 
 ## 2. Dormant Stack Promotion vs. Unknown-Stack Synthesis
 - **Dormant Stack Promotion (`10` blueprints in `templates/stacks/`):**

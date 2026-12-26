@@ -1108,7 +1108,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_rename.add_argument("--current", action="store_true")
     p_rename.add_argument("--title", help="New title")
     p_rename.add_argument("--mark-done", action="store_true", help="Flip leading worker icon to ✅")
-    p_rename.add_argument("--force", action="store_true", help="Allow renaming a permanent pinned control chat")
+    p_rename.add_argument("--force", action="store_true", help="Allow renaming a permanent control Hub chat")
     p_rename.add_argument("--json", action="store_true")
 
     p_complete = sub.add_parser("complete", help="Flip a finished worker chat to '✅ ...' (and optionally archive)")
@@ -1116,7 +1116,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_complete.add_argument("--current", action="store_true")
     p_complete.add_argument("--title", help="Optional explicit base title before prefixing ✅")
     p_complete.add_argument("--archive", action="store_true", help="Also archive the completed worker chat")
-    p_complete.add_argument("--force", action="store_true", help="Allow completing a permanent pinned control chat")
+    p_complete.add_argument("--force", action="store_true", help="Allow completing a permanent control Hub chat")
     p_complete.add_argument("--json", action="store_true")
 
     p_arch = sub.add_parser("archive", help="Archive a conversation")

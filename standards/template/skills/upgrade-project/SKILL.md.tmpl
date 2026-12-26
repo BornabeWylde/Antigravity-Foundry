@@ -16,7 +16,7 @@ Deterministically align **this project** to the 3-Layer Single Source of Truth p
 ## 4-Beat Upgrade Flow
 
 ### Beat 1 — Inspect Read-Only
-1. State `[Stage: Meta | Mode: upgrade-project]`.
+1. State `[Stage: Meta | Mode: upgrade-project]`. *(When running in a disposable Meta chat spawned from a Project Hub, title it **`🛠️ Meta (<Project>): vX.Y.Z Upgrade`**, completing to **`✅ Meta (<Project>): vX.Y.Z Upgrade`** — distinct from Foundry's `🛠️ Meta: Foundry vX.Y`.)*
 2. Run this skill's bundled inspector read-only (resolve `<skill_dir>` to this `SKILL.md`'s folder inside `{{STANDARDS_PLUGIN_NAME}}` or `.agents/skills/upgrade-project`):
    ```bash
    {{PYTHON_CMD}} "<skill_dir>/scripts/inspect-project.py" --project-dir . --bundle "<skill_dir>/bundle" --json
